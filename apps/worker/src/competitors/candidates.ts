@@ -67,7 +67,22 @@ const NON_COMPETITOR_DOMAINS = [
 ];
 
 export function isNonCompetitorDomain(domain: string) {
-  return NON_COMPETITOR_DOMAINS.some((d) => domain === d || domain.endsWith(`.${d}`));
+  const host = domain.toLowerCase().replace(/^www\./, "");
+  return (
+    NON_COMPETITOR_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`)) ||
+    /(^|[.-])(directory|directories|listings?|bizfinder|businessfinder)([.-]|$)/.test(host)
+  );
+}
+
+/** Filters clear directory/search listing pages even when their domain is not in the host list. */
+export function isNonCompetitorHit(hit: SearchHit) {
+  const url = new URL(hit.url);
+  if (isNonCompetitorDomain(domainOf(hit.url) ?? "")) return true;
+  const path = url.pathname.toLowerCase();
+  if (/(^|\/)(directory|directories|listings?)(\/|$)/.test(path)) return true;
+  return /\b(directory|directories|business listings?|company listings?|list of (local )?businesses|local services marketplace)\b/i.test(
+    hit.title ?? "",
+  );
 }
 
 export interface DiscoveryQuery {
@@ -137,7 +152,7 @@ export function collectCandidates(
   for (const { query, hits } of results) {
     for (const hit of hits) {
       const domain = domainOf(hit.url);
-      if (!domain || isNonCompetitorDomain(domain) || known.has(domain)) continue;
+      if (!domain || isNonCompetitorHit(hit) || known.has(domain)) continue;
       if (
         exclude.ownDomain &&
         (domain === exclude.ownDomain || domain.endsWith(`.${exclude.ownDomain}`))

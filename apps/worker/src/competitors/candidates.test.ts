@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildDiscoveryQueries,
   collectCandidates,
+  isNonCompetitorHit,
   nameFromTitle,
   scoreCandidates,
   type DiscoveryQuery,
@@ -73,5 +74,26 @@ describe("competitor candidates", () => {
       confidence: 0.6,
       relationshipType: "direct",
     });
+  });
+
+  it("filters unfamiliar directory hosts and listing pages without rejecting ordinary businesses", () => {
+    expect(
+      isNonCompetitorHit({
+        url: "https://austin-directory.example/dentists",
+        title: "Dentists in Austin",
+      }),
+    ).toBe(true);
+    expect(
+      isNonCompetitorHit({
+        url: "https://austinbiz.example/directory/dentists",
+        title: "Dentists in Austin",
+      }),
+    ).toBe(true);
+    expect(
+      isNonCompetitorHit({
+        url: "https://brightteeth.example/",
+        title: "Bright Teeth | Dentist in Austin",
+      }),
+    ).toBe(false);
   });
 });

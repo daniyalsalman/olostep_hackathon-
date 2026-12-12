@@ -70,6 +70,33 @@ describe("OlostepClient", () => {
     });
   });
 
+  it("falls back to the HTML title or first Markdown heading when metadata title is blank", async () => {
+    const htmlClient = client([
+      json(200, {
+        id: "scrape_html_title",
+        result: {
+          html_content: "<html><head><title>Bright &amp; Clear</title></head></html>",
+          page_metadata: { title: "   " },
+        },
+      }),
+    ]).c;
+    await expect(
+      htmlClient.scrape({ url: "https://acme.com", formats: ["html"] }),
+    ).resolves.toMatchObject({
+      title: "Bright & Clear",
+    });
+
+    const markdownClient = client([
+      json(200, {
+        id: "scrape_markdown_title",
+        result: { markdown_content: "# Acme Dental\n\nWelcome to our clinic." },
+      }),
+    ]).c;
+    await expect(markdownClient.scrape({ url: "https://acme.com" })).resolves.toMatchObject({
+      title: "Acme Dental",
+    });
+  });
+
   it("retries retryable errors then succeeds", async () => {
     const { c, fetchMock } = client([
       json(504, { error: { code: "scrape_poll_timeout", message: "timeout" } }),

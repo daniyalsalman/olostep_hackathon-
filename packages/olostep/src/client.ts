@@ -40,6 +40,29 @@ const usageOf = (r: {
   costUsd: r.cost_usd ?? null,
 });
 
+function extractPageTitle(input: {
+  metadataTitle?: string | null;
+  html?: string | null;
+  markdown?: string | null;
+}) {
+  const metadataTitle = input.metadataTitle?.trim();
+  if (metadataTitle) return metadataTitle;
+
+  const htmlTitle = input.html
+    ?.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1]
+    ?.replace(/<[^>]*>/g, "")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .trim();
+  if (htmlTitle) return htmlTitle;
+
+  const markdownTitle = input.markdown?.match(/^\s{0,3}#\s+(.+?)\s*#*\s*$/m)?.[1]?.trim();
+  return markdownTitle || null;
+}
+
 /**
  * Thin, typed client for the documented Olostep REST API. Handles auth, timeouts, retries with
  * exponential backoff for retryable failures, response validation and pagination.
@@ -173,7 +196,11 @@ export class OlostepClient {
       markdown: r.result?.markdown_content ?? null,
       html: r.result?.html_content ?? null,
       text: r.result?.text_content ?? null,
-      title: r.result?.page_metadata?.title ?? null,
+      title: extractPageTitle({
+        metadataTitle: r.result?.page_metadata?.title,
+        html: r.result?.html_content,
+        markdown: r.result?.markdown_content,
+      }),
       statusCode: r.result?.page_metadata?.status_code ?? null,
       links: r.result?.links_on_page ?? [],
       usage: usageOf(r),
