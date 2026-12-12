@@ -4,6 +4,7 @@ import {
   foreignKey,
   index,
   integer,
+  smallint,
   jsonb,
   pgTable,
   boolean,
@@ -15,6 +16,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { businesses } from "./businesses";
 import { prompts } from "./prompts";
+import { monitoringRuns } from "./monitoring";
 import { jobs } from "./system";
 
 /** Append-only provider observations. Raw answers and citations are retained for auditability. */
@@ -29,6 +31,12 @@ export const llmObservations = pgTable(
     jobId: uuid("job_id")
       .notNull()
       .references(() => jobs.id, { onDelete: "cascade" }),
+    /** Set when the observation belongs to a monitoring run (Phase 7). */
+    monitoringRunId: uuid("monitoring_run_id").references(() => monitoringRuns.id, {
+      onDelete: "cascade",
+    }),
+    /** 1-based repetition within a run's sampling configuration. */
+    repetition: smallint("repetition").notNull().default(1),
     provider: text("provider").notNull(),
     model: text("model").notNull(),
     mode: text("mode").notNull(),
@@ -62,6 +70,9 @@ export const llmObservations = pgTable(
     unique("llm_observations_id_workspace_key").on(t.id, t.workspaceId),
     uniqueIndex("llm_observations_idempotency_key").on(t.idempotencyKey),
     index("llm_observations_business_observed_idx").on(t.businessId, t.observedAt.desc()),
+    index("llm_observations_run_idx")
+      .on(t.monitoringRunId)
+      .where(sql`${t.monitoringRunId} is not null`),
     index("llm_observations_prompt_observed_idx").on(t.promptId, t.observedAt.desc()),
     check(
       "llm_observations_provider_check",

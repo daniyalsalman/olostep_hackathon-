@@ -13,3 +13,4 @@ export * from "./repositories/competitors";
 export * from "./repositories/prompts";
 export * from "./repositories/llm-observations";
 export * from "./repositories/llm-observations";
+export * from "./repositories/monitoring";

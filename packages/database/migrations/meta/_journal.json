@@ -127,6 +127,20 @@
       "when": 1797099400442,
       "tag": "0017_llm_observation_job_fk",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797104931613,
+      "tag": "0018_monitoring",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797104936326,
+      "tag": "0019_monitoring_security",
+      "breakpoints": true
     }
   ]
 }
