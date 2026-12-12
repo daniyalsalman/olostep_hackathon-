@@ -60,3 +60,11 @@ export const JOB_STATUSES = [
   "awaiting_dependencies",
 ] as const;
 export type JobStatus = (typeof JOB_STATUSES)[number];
+
+/** Role hierarchy. Mirrored by `app.role_rank()` in the database (verified by a database test). */
+export const ROLE_RANK: Record<WorkspaceRole, number> = {
+  owner: 4,
+  admin: 3,
+  analyst: 2,
+  viewer: 1,
+};
