@@ -97,4 +97,19 @@ worker stores raw answer text and normalized citations/usage in workspace-scoped
 payloads contain IDs only. `mode` records the requested mode; `searchUsed` and `groundingUsed`
 record whether the provider response indicates its search tool ran.
 
+### AI Visibility Strategist
+
+| Method | Path | Body | Permission | Response |
+| ------ | ---- | ---- | ---------- | -------- |
+| GET | `/workspaces/:id/businesses/:businessId/recommendations` | — | `recommendations:read` | `{ recommendations: [{ ...recommendation, evidence }], jobs }` |
+| POST | `/workspaces/:id/businesses/:businessId/recommendations` | `{ idempotencyKey }` | `recommendations:manage` | 202 `{ jobId, created }`; queue `agent-analysis` |
+| PATCH | `/workspaces/:id/recommendations/:recommendationId` | `{ status }` | `recommendations:manage` | `{ updated: true }`; invalid transitions return 409 |
+
+The strategist currently emits only repeated discovery-gap and grounded-citation-gap findings.
+Candidates require at least two separate successful observation jobs for the same approved,
+non-branded prompt; evidence links to those observations. Recommendation text distinguishes observed
+facts, inferences, suggested actions and uncertainty. The worker does not make external changes.
+The review lifecycle is `suggested → approved → in_progress → completed`, with dismissal allowed
+from non-terminal states. Reuse the same UUID `idempotencyKey` when retrying a request.
+
 Not yet implemented: `DELETE /me` (needs the Supabase admin API). Tracked in `TASK_REGISTRY.md`.

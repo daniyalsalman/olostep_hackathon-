@@ -34,8 +34,10 @@ Browser ──► apps/web (Next.js on Vercel)
 
 `@avp/olostep` (Phase 3) and `@avp/llm-providers` (Phase 6) contain typed external-provider
 adapters. The worker owns provider calls; the web app creates authorized jobs and reads
-workspace-scoped observations. `intelligence` (Phases 4–8) and `analytics` (Phase 9) remain future
-packages.
+workspace-scoped observations. The Phase 11 strategist currently runs deterministic evidence
+analysis in `apps/worker/src/strategist`; recommendation records, observation evidence links and
+status history are tenant-scoped in `@avp/database`. It currently covers repeated discovery and
+grounded citation gaps. Broader intelligence analysis and analytics remain future work.
 
 ## Request path (web API)
 

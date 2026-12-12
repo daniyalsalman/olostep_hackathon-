@@ -134,3 +134,18 @@ and full workspace checks pass. Supabase and Redis end-to-end verification is al
 | ID     | Task                                                                                                   | Status    | Evidence / notes                                                |
 | ------ | ------------------------------------------------------------------------------------------------------ | --------- | --------------------------------------------------------------- |
 | P10-01 | Visibility dashboard: tiles with definitions + sample, trend, providers, competitors, prompts, sources | IN_REVIEW | Built and type-checked; not yet viewed with live data (no keys) |
+
+## Phase 11 — AI Visibility Strategist (initial deterministic core)
+
+| ID | Task | Status | Evidence / notes |
+| --- | --- | --- | --- |
+| P11-01 | Tenant-scoped recommendations, observation evidence, status history and RLS | COMPLETED (PGlite) | Migrations 0022–0023; analyst role checks, evidence provenance and lifecycle transition tests |
+| P11-02 | ID-only strategist job request, idempotency and `agent-analysis` worker | COMPLETED (PGlite) | Deterministic worker; repeat-run analysis and evidence persistence tests |
+| P11-03 | Discovery-gap and grounded-citation-gap analyzers | IN_REVIEW | Requires ≥2 separate successful observations for an approved non-branded prompt; literal verified-name/domain matching only |
+| P11-04 | Recommendations API and user review panel | IN_REVIEW | Read, generate, approve, dismiss, start and complete; full workspace checks pass |
+| P11-05 | Broader Phase 11 recommendation families and quality evaluation | BACKLOG | Content, entity consistency, reputation, factual and site gaps need reliable classifiers/metrics and labeled quality evaluation |
+| P11-06 | Live Supabase/Redis/provider end-to-end verification | BLOCKED | Requires project credentials and configured external services; PGlite and unit tests do not establish live integration |
+
+The initial strategist slice is not Phase 11 complete. Its findings are deterministic signals from
+observed answers, not population-wide rankings or proof of causation. Review `PHASE_11_STRATEGIST_PLAN.md`
+and ADR 0003 for the agreed scope and extension criteria.
