@@ -55,6 +55,11 @@ export const workerEnvSchema = z
     OPENROUTER_GEMINI_MODEL: optionalSecret,
     PERPLEXITY_API_KEY: optionalSecret,
     PROMPT_GENERATION_PROVIDER: z.enum(["openai", "anthropic", "gemini"]).optional(),
+    /** Alert emails (Module 17). Without both, alerts stay in-app and emails are marked skipped. */
+    RESEND_API_KEY: optionalSecret,
+    EMAIL_FROM: z.string().min(3).optional(),
+    /** Base URL used for links in alert emails. */
+    APP_URL: z.url().default("http://localhost:3000"),
   })
   .superRefine((env, ctx) => {
     const selected = env.PROMPT_GENERATION_PROVIDER;

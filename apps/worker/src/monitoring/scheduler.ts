@@ -11,7 +11,13 @@ export const SCHEDULER_INTERVAL_MS = 60_000;
  * duplicate runs; a run whose enqueue failed is re-enqueued on the next pass by job id.
  */
 export async function runSchedulerTick(
-  deps: { db: Database; enqueue: Enqueue; log: Pick<Logger, "info" | "warn" | "error"> },
+  deps: {
+    db: Database;
+    enqueue: Enqueue;
+    log: Pick<Logger, "info" | "warn" | "error">;
+    /** Housekeeping run on every tick (e.g. alert email delivery). Failures are logged only. */
+    afterTick?: () => Promise<unknown>;
+  },
   now = new Date(),
 ) {
   const due = await dueMonitoringConfigs(deps.db, now);
@@ -44,6 +50,13 @@ export async function runSchedulerTick(
         "scheduler failed for config",
       );
     }
+  }
+  if (deps.afterTick) {
+    await deps
+      .afterTick()
+      .catch((err: unknown) =>
+        deps.log.error({ err: (err as Error).message }, "scheduler housekeeping failed"),
+      );
   }
   return { due: due.length, created };
 }

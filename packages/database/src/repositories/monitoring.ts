@@ -1,7 +1,14 @@
 import { and, desc, eq, lte, ne, sql } from "drizzle-orm";
 import type { Database } from "../client";
 import { queryRows } from "../raw";
-import { jobs, llmObservations, monitoringConfigs, monitoringRuns, prompts } from "../schema";
+import {
+  businesses,
+  jobs,
+  llmObservations,
+  monitoringConfigs,
+  monitoringRuns,
+  prompts,
+} from "../schema";
 
 export const MONITORING_RUN_JOB = "monitoring_run";
 
@@ -168,6 +175,7 @@ export async function loadRunForJob(db: Database, jobId: string, workspaceId: st
         configHash: monitoringRuns.configHash,
         retryCount: monitoringRuns.retryCount,
         totalTasks: monitoringRuns.totalTasks,
+        businessName: businesses.name,
       },
     })
     .from(jobs)
@@ -175,6 +183,7 @@ export async function loadRunForJob(db: Database, jobId: string, workspaceId: st
       monitoringRuns,
       and(eq(monitoringRuns.jobId, jobs.id), eq(monitoringRuns.workspaceId, jobs.workspaceId)),
     )
+    .innerJoin(businesses, eq(businesses.id, monitoringRuns.businessId))
     .where(
       and(
         eq(jobs.id, jobId),

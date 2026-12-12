@@ -18,6 +18,7 @@ import {
 import { failureResponse, type LLMProvider, type TestingMode } from "@avp/llm-providers";
 import type { SupportedLlmProvider } from "@avp/shared";
 import type { Logger } from "pino";
+import { evaluateRunAlerts } from "../alerts/evaluate";
 import { classifyPendingObservations } from "../classification/run";
 import { errorInfo, PermanentJobError, RetryableJobError, toQueueError } from "../jobs/errors";
 import type { JobInput } from "../jobs/queue-worker";
@@ -169,6 +170,7 @@ export async function runMonitoringRun(deps: MonitoringRunDeps, input: JobInput)
       return cancelled(deps, input, run.id);
     const classified = await classifyPendingObservations(db, run.businessId, { runId: run.id });
     const final = await finalizeRun(db, run.id);
+    if (final) await evaluateRunAlerts(db, alertRun(run, input.workspaceId, final), log);
     const output = { tasks: tasks.length, attempted, classified, ...final };
     await markJobCompleted(db, input.jobId, output);
     await writeAudit(db, {
@@ -189,6 +191,17 @@ export async function runMonitoringRun(deps: MonitoringRunDeps, input: JobInput)
       const final = await finalizeRun(db, run.id);
       if (!final || final.succeeded === 0)
         await failRun(db, run.id, { code: info.code, message: info.message });
+      await evaluateRunAlerts(
+        db,
+        alertRun(
+          run,
+          input.workspaceId,
+          final && final.succeeded > 0
+            ? final
+            : { status: "failed", succeeded: 0, failed: run.totalTasks },
+        ),
+        log,
+      );
     }
     log.error(
       { jobId: input.jobId, runId: run.id, err: info, final: finalAttempt },
@@ -196,6 +209,20 @@ export async function runMonitoringRun(deps: MonitoringRunDeps, input: JobInput)
     );
     throw toQueueError(err, info);
   }
+}
+
+function alertRun(
+  run: { id: string; businessId: string; businessName: string },
+  workspaceId: string,
+  final: { status: string; succeeded: number; failed: number },
+) {
+  return {
+    ...final,
+    id: run.id,
+    workspaceId,
+    businessId: run.businessId,
+    businessName: run.businessName,
+  };
 }
 
 async function cancelled(deps: MonitoringRunDeps, input: JobInput, runId: string) {

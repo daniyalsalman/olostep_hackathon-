@@ -23,6 +23,8 @@ import { startScheduler } from "./monitoring/scheduler";
 import { startLLMObservationWorker } from "./observations/worker";
 import { startStrategistWorker } from "./strategist/worker";
 import { startReportWorker } from "./reports/worker";
+import { deliverPendingEmails } from "./alerts/evaluate";
+import { createResendSender } from "@avp/notifications";
 
 /**
  * Worker entrypoint: configuration, logging, Redis and database connectivity, health checks, queue
@@ -125,7 +127,17 @@ async function main(): Promise<void> {
       log,
     }),
   );
-  const scheduler = startScheduler({ db: database.db, enqueue: createEnqueue(redis), log });
+  const emailSender =
+    env.RESEND_API_KEY && env.EMAIL_FROM
+      ? createResendSender({ apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM })
+      : null;
+  if (!emailSender) log.warn("RESEND_API_KEY/EMAIL_FROM not set: alert emails are skipped");
+  const scheduler = startScheduler({
+    db: database.db,
+    enqueue: createEnqueue(redis),
+    log,
+    afterTick: () => deliverPendingEmails(database.db, emailSender, env.APP_URL, log),
+  });
   log.info({ enabledProviders: Object.keys(llmProviders) }, "LLM observation processor configured");
   if (env.OLOSTEP_API_KEY) {
     workers.push(

@@ -159,3 +159,13 @@ and ADR 0003 for the agreed scope and extension criteria.
 | P12-03 | `reporting` worker                                                         | COMPLETED (PGlite) | Idempotent on redelivery; failures mark report failed on final attempt        |
 | P12-04 | Reports API, list/generate page, report view, CSV/JSON export, print/PDF   | IN_REVIEW          | Service tests pass; not yet viewed with live data                             |
 | P12-05 | Server-side PDF, scheduled reports, email delivery                         | BACKLOG            | PDF via browser print for now; scheduling and email belong with notifications |
+
+## Phase 12b — Notifications and alerting (Module 17)
+
+| ID     | Task                                                                          | Status             | Evidence / notes                                                                               |
+| ------ | ----------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------- |
+| P12-06 | Notifications, preferences, alert thresholds; recipient-only RLS              | COMPLETED (PGlite) | Migrations 0026–0027; dedup per (user, key); preference privacy and admin-only threshold tests |
+| P12-07 | Run-comparison alert detector (declines, competitor gains, dropped queries)   | COMPLETED          | `@avp/shared` alerts.ts; min-sample + change thresholds; segments never merged; 4 unit tests   |
+| P12-08 | Worker: evaluate after every run, fan-out, email delivery on scheduler tick   | COMPLETED (PGlite) | Never fails a run; Resend when configured, otherwise `skipped`                                 |
+| P12-09 | API, header bell, preferences page, alert-threshold card                      | IN_REVIEW          | Service tests pass; not yet viewed live                                                        |
+| P12-10 | New-competitor, source-change, factual-error and usage alerts; Slack/webhooks | BACKLOG            | Types reserved in `NOTIFICATION_TYPES`; producers not wired yet                                |

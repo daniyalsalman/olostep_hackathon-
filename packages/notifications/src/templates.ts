@@ -40,3 +40,33 @@ export function invitationEmail(input: {
 </body></html>`,
   };
 }
+
+export function alertEmail(input: {
+  to: string;
+  title: string;
+  message: string;
+  businessName: string | null;
+  url: string;
+}): EmailMessage {
+  const subject = input.businessName ? `[${input.businessName}] ${input.title}` : input.title;
+  return {
+    to: input.to,
+    subject,
+    text: [
+      input.title,
+      "",
+      input.message,
+      "",
+      `Open the dashboard: ${input.url}`,
+      "",
+      "Changes are observed in AI model answers and are not proof of cause.",
+      "You can change which alerts you receive in notification preferences.",
+    ].join("\n"),
+    html: `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#111;line-height:1.5">
+<p style="font-size:16px"><strong>${escapeHtml(input.title)}</strong></p>
+<p>${escapeHtml(input.message)}</p>
+<p><a href="${escapeHtml(input.url)}" style="display:inline-block;background:#111;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Open dashboard</a></p>
+<p style="color:#666;font-size:13px">Changes are observed in AI model answers and are not proof of cause. You can change which alerts you receive in notification preferences.</p>
+</body></html>`,
+  };
+}

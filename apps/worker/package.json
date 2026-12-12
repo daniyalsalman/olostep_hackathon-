@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@avp/llm-providers": "workspace:*",
+    "@avp/notifications": "workspace:*",
     "bullmq": "6.7.14",
     "drizzle-orm": "0.45.4",
     "ioredis": "6.1.1",

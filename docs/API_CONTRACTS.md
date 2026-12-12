@@ -129,4 +129,23 @@ segments. CSV is long-format (`mode, cohort, scope, subject, metric, value, coun
 spreadsheet-formula neutralisation. PDF is produced from the print view in the browser (no server
 renderer yet).
 
+### Notifications and alerts
+
+| Method | Path                                                    | Body                                        | Permission          | Response                                 |
+| ------ | ------------------------------------------------------- | ------------------------------------------- | ------------------- | ---------------------------------------- |
+| GET    | `/workspaces/:id/notifications`                         | —                                           | member (own only)   | `{ items, unread }`                      |
+| POST   | `/workspaces/:id/notifications/read`                    | `{ ids? }`                                  | member (own only)   | `{ updated }`; omit `ids` to mark all    |
+| GET    | `/workspaces/:id/notification-preferences`              | —                                           | member (own only)   | `[{ type, inApp, email }]` with defaults |
+| PUT    | `/workspaces/:id/notification-preferences`              | `{ preferences: [{ type, inApp, email }] }` | member (own only)   | Updated preferences                      |
+| GET    | `/workspaces/:id/businesses/:businessId/alert-settings` | —                                           | `monitoring:read`   | `{ enabled, minSample, changePoints }`   |
+| PUT    | `/workspaces/:id/businesses/:businessId/alert-settings` | `{ enabled, minSample, changePoints }`      | `businesses:manage` | Updated settings                         |
+
+Alerts are evaluated by the worker after every monitoring run: run outcome (completed / failed) and,
+versus the previous run with the same configuration hash, per mode × cohort segment: mention and
+recommendation declines, competitor mention increases (both runs need `minSample` valid responses
+and an absolute change ≥ `changePoints`), and queries where the business went from always present
+to always absent (≥2 responses each). Each recipient gets at most one notification per
+`dedup_key`. Emails are sent via Resend when `RESEND_API_KEY` and `EMAIL_FROM` are configured on
+the worker; otherwise they are marked `skipped`. Notifications are visible only to their recipient.
+
 Not yet implemented: `DELETE /me` (needs the Supabase admin API). Tracked in `TASK_REGISTRY.md`.

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { Button } from "@/components/ui/button";
+import { NotificationBell } from "@/features/notifications/bell";
 import { UserBadge } from "@/features/workspaces/user-badge";
 
 /** Signed-in shell. The proxy guarantees a session before these pages render. */
@@ -14,6 +15,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             AI Visibility Intelligence
           </Link>
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <UserBadge />
             <form action="/auth/sign-out" method="post">
               <Button type="submit" size="sm" variant="ghost">

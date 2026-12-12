@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertSettingsCard } from "../notifications/alert-settings-card";
 import { can } from "@avp/auth";
 import { ArrowLeft, Play, RotateCcw, Square } from "lucide-react";
 import Link from "next/link";
@@ -407,6 +408,11 @@ export function MonitoringPage({
           </section>
         </>
       )}
+      <AlertSettingsCard
+        workspaceId={workspaceId}
+        businessId={businessId}
+        canManage={workspace.data ? can(workspace.data.role, "businesses:manage") : false}
+      />
     </div>
   );
 }

@@ -144,6 +144,9 @@ importers:
       '@avp/llm-providers':
         specifier: workspace:*
         version: link:../../packages/llm-providers
+      '@avp/notifications':
+        specifier: workspace:*
+        version: link:../../packages/notifications
       bullmq:
         specifier: 6.7.14
         version: 6.7.14(ioredis@6.1.1)

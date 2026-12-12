@@ -183,6 +183,20 @@
       "when": 1797108650172,
       "tag": "0025_reports_security",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797109184921,
+      "tag": "0026_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797109187690,
+      "tag": "0027_notifications_security",
+      "breakpoints": true
     }
   ]
 }
