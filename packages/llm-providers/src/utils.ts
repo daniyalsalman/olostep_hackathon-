@@ -6,13 +6,17 @@ import {
 } from "./contracts";
 
 export function classifyProviderError(error: unknown): ProviderError {
-  if (error instanceof ProviderRequestError) return { code: error.code, message: error.message, retryable: error.retryable };
+  if (error instanceof ProviderRequestError)
+    return { code: error.code, message: error.message, retryable: error.retryable };
   if (error instanceof Error) {
     const status = "status" in error && typeof error.status === "number" ? error.status : undefined;
     const code = "code" in error && typeof error.code === "string" ? error.code : undefined;
     return {
       code: code ?? (status ? `HTTP_${status}` : "PROVIDER_ERROR"),
-      message: status === 401 || status === 403 ? "Provider authentication failed" : "Provider request failed",
+      message:
+        status === 401 || status === 403
+          ? "Provider authentication failed"
+          : "Provider request failed",
       retryable: status === 408 || status === 409 || status === 429 || (status ?? 0) >= 500,
     };
   }
@@ -27,7 +31,21 @@ export function failureResponse(
   model = "unknown",
   latencyMs = 0,
 ): NormalizedLLMResponse {
-  return { provider, model, promptId, answerText: "", citations: [], requestedMode: mode, searchUsed: false, groundingUsed: false, usage: {}, latencyMs, status: "failed" as const, error, metadata: {} };
+  return {
+    provider,
+    model,
+    promptId,
+    answerText: "",
+    citations: [],
+    requestedMode: mode,
+    searchUsed: false,
+    groundingUsed: false,
+    usage: {},
+    latencyMs,
+    status: "failed" as const,
+    error,
+    metadata: {},
+  };
 }
 
 export function uniqueCitations<T extends { url: string }>(citations: T[]): T[] {

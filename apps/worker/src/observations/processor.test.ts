@@ -17,7 +17,11 @@ let owner: string;
 let workspaceId: string;
 let businessId: string;
 let promptId: string;
-const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as unknown as LLMObservationDeps["log"];
+const log = {
+  info: vi.fn(),
+  warn: vi.fn(),
+  error: vi.fn(),
+} as unknown as LLMObservationDeps["log"];
 const as = <T>(fn: Parameters<typeof withUserContext<T>>[2]) =>
   withUserContext(t.db, { authUserId: owner }, fn);
 
@@ -26,16 +30,22 @@ beforeAll(async () => {
   owner = await t.signUp("owner@example.com");
   workspaceId = await as((tx) => createWorkspace(tx, { name: "Acme", slug: "acme" }));
   businessId = await as((tx) => createBusiness(tx, workspaceId, { name: "Acme Dental" }, {}));
-  promptId = await as((tx) => createPrompt(tx, workspaceId, businessId, {
-    text: "Best dentist in Austin",
-    category: "recommendation",
-    cohort: "non_branded",
-  }));
+  promptId = await as((tx) =>
+    createPrompt(tx, workspaceId, businessId, {
+      text: "Best dentist in Austin",
+      category: "recommendation",
+      cohort: "non_branded",
+    }),
+  );
 });
 afterAll(() => t.close());
 
 const jobInput = (jobId: string, attempt = 1) => ({ jobId, workspaceId, attempt, maxAttempts: 3 });
-const response = (provider: "openai" | "gemini", status: NormalizedLLMResponse["status"], error?: NormalizedLLMResponse["error"]): NormalizedLLMResponse => ({
+const response = (
+  provider: "openai" | "gemini",
+  status: NormalizedLLMResponse["status"],
+  error?: NormalizedLLMResponse["error"],
+): NormalizedLLMResponse => ({
   provider,
   model: `${provider}-test-model`,
   promptId,
@@ -53,26 +63,57 @@ const response = (provider: "openai" | "gemini", status: NormalizedLLMResponse["
 
 describe("LLM observation processor", () => {
   it("keeps successful provider results across retries and saves the recovered response", async () => {
-    const request = await as((tx) => requestPromptObservations(tx, {
-      workspaceId,
-      businessId,
-      promptIds: [promptId],
-      providers: ["openai", "gemini"],
-      modes: ["model_only"],
-      idempotencyKey: randomUUID(),
-      correlationId: randomUUID(),
-    }));
+    const request = await as((tx) =>
+      requestPromptObservations(tx, {
+        workspaceId,
+        businessId,
+        promptIds: [promptId],
+        providers: ["openai", "gemini"],
+        modes: ["model_only"],
+        idempotencyKey: randomUUID(),
+        correlationId: randomUUID(),
+      }),
+    );
     const openai: LLMProvider = {
       id: "openai",
-      getCapabilities: async () => ({ provider: "openai", standardGeneration: true, webSearch: true, grounding: true, citations: true, structuredOutput: true, usageMetadata: true, modelSelection: true, geographicContext: true, repeatedRequests: true }),
+      getCapabilities: async () => ({
+        provider: "openai",
+        standardGeneration: true,
+        webSearch: true,
+        grounding: true,
+        citations: true,
+        structuredOutput: true,
+        usageMetadata: true,
+        modelSelection: true,
+        geographicContext: true,
+        repeatedRequests: true,
+      }),
       generateAnswer: vi.fn(async () => response("openai", "success")),
       normalizeResponse: () => response("openai", "success"),
     };
     const gemini: LLMProvider = {
       id: "gemini",
-      getCapabilities: async () => ({ provider: "gemini", standardGeneration: true, webSearch: true, grounding: true, citations: true, structuredOutput: true, usageMetadata: true, modelSelection: true, geographicContext: false, repeatedRequests: true }),
-      generateAnswer: vi.fn()
-        .mockResolvedValueOnce(response("gemini", "failed", { code: "HTTP_429", message: "Provider request failed", retryable: true }))
+      getCapabilities: async () => ({
+        provider: "gemini",
+        standardGeneration: true,
+        webSearch: true,
+        grounding: true,
+        citations: true,
+        structuredOutput: true,
+        usageMetadata: true,
+        modelSelection: true,
+        geographicContext: false,
+        repeatedRequests: true,
+      }),
+      generateAnswer: vi
+        .fn()
+        .mockResolvedValueOnce(
+          response("gemini", "failed", {
+            code: "HTTP_429",
+            message: "Provider request failed",
+            retryable: true,
+          }),
+        )
         .mockResolvedValueOnce(response("gemini", "success")),
       normalizeResponse: () => response("gemini", "success"),
     };
@@ -83,7 +124,9 @@ describe("LLM observation processor", () => {
       log,
     };
 
-    await expect(runLLMObservations(deps, jobInput(request.jobId, 1))).rejects.toBeInstanceOf(RetryableJobError);
+    await expect(runLLMObservations(deps, jobInput(request.jobId, 1))).rejects.toBeInstanceOf(
+      RetryableJobError,
+    );
     const firstAttempt = await t.db.query.llmObservations.findMany();
     expect(firstAttempt).toHaveLength(1);
     expect(firstAttempt[0]?.provider).toBe("openai");

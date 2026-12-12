@@ -59,15 +59,25 @@ export async function generatePromptsWithLLM(
   try {
     parsed = JSON.parse(response.answerText);
   } catch {
-    throw new PermanentJobError("INVALID_GENERATED_PROMPTS", "Provider did not return a JSON prompt list");
+    throw new PermanentJobError(
+      "INVALID_GENERATED_PROMPTS",
+      "Provider did not return a JSON prompt list",
+    );
   }
   const result = generatedPromptsSchema.safeParse(parsed);
   if (!result.success) {
-    throw new PermanentJobError("INVALID_GENERATED_PROMPTS", "Provider prompt list failed validation");
+    throw new PermanentJobError(
+      "INVALID_GENERATED_PROMPTS",
+      "Provider prompt list failed validation",
+    );
   }
 
-  const allowedServices = new Set([...input.services, ...input.products].map((value) => value.toLowerCase()));
-  const allowedLocations = new Set([...input.cities, ...input.business.serviceAreas].map((value) => value.toLowerCase()));
+  const allowedServices = new Set(
+    [...input.services, ...input.products].map((value) => value.toLowerCase()),
+  );
+  const allowedLocations = new Set(
+    [...input.cities, ...input.business.serviceAreas].map((value) => value.toLowerCase()),
+  );
   const seen = new Set<string>();
   const generated: GeneratedPrompt[] = [];
   for (const item of result.data) {
@@ -99,7 +109,10 @@ export async function generatePromptsWithLLM(
     if (generated.length >= MAX_PROMPTS) break;
   }
   if (generated.length === 0) {
-    throw new PermanentJobError("NO_VALID_PROMPTS", "Provider returned no usable prompts for this profile");
+    throw new PermanentJobError(
+      "NO_VALID_PROMPTS",
+      "Provider returned no usable prompts for this profile",
+    );
   }
   return generated;
 }

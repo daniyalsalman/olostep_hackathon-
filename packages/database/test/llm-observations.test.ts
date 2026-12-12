@@ -38,16 +38,21 @@ beforeAll(async () => {
   viewer = await t.signUp("viewer@example.com");
   stranger = await t.signUp("stranger@example.com");
   ws = await as(owner, (tx) => createWorkspace(tx, { name: "Acme", slug: "acme" }));
-  for (const [user, role] of [[analyst, "analyst"], [viewer, "viewer"]] as const) {
+  for (const [user, role] of [
+    [analyst, "analyst"],
+    [viewer, "viewer"],
+  ] as const) {
     await t.db.execute(sql`insert into public.workspace_members (workspace_id, user_id, role)
       values (${ws}, ${await t.profileId(user)}, ${role})`);
   }
   biz = await as(owner, (tx) => createBusiness(tx, ws, { name: "Acme Dental" }, {}));
-  approvedPrompt = await as(analyst, (tx) => createPrompt(tx, ws, biz, {
-    text: "Best dentist in Austin",
-    category: "recommendation",
-    cohort: "non_branded",
-  }));
+  approvedPrompt = await as(analyst, (tx) =>
+    createPrompt(tx, ws, biz, {
+      text: "Best dentist in Austin",
+      category: "recommendation",
+      cohort: "non_branded",
+    }),
+  );
 });
 afterAll(() => t.close());
 
@@ -64,24 +69,32 @@ describe("LLM observations", () => {
     };
     expect(await code(as(viewer, (tx) => requestPromptObservations(tx, input)))).toBe("42501");
     const requested = await as(analyst, (tx) => requestPromptObservations(tx, input));
-    const retried = await as(analyst, (tx) => requestPromptObservations(tx, { ...input, correlationId: randomUUID() }));
+    const retried = await as(analyst, (tx) =>
+      requestPromptObservations(tx, { ...input, correlationId: randomUUID() }),
+    );
     expect(requested.created).toBe(true);
     expect(retried).toEqual({ ...requested, created: false });
     const [job] = await t.db.select().from(jobs).where(eq(jobs.id, requested.jobId));
-    expect(job?.inputMetadata).toEqual({ promptIds: [approvedPrompt], providers: ["openai"], modes: ["model_only"] });
+    expect(job?.inputMetadata).toEqual({
+      promptIds: [approvedPrompt],
+      providers: ["openai"],
+      modes: ["model_only"],
+    });
     expect(await code(as(stranger, (tx) => requestPromptObservations(tx, input)))).toBe("42501");
   });
 
   it("persists append-only responses and exposes them only to workspace members", async () => {
-    const request = await as(analyst, (tx) => requestPromptObservations(tx, {
-      workspaceId: ws,
-      businessId: biz,
-      promptIds: [approvedPrompt],
-      providers: ["gemini"],
-      modes: ["web_grounded"],
-      idempotencyKey: randomUUID(),
-      correlationId: randomUUID(),
-    }));
+    const request = await as(analyst, (tx) =>
+      requestPromptObservations(tx, {
+        workspaceId: ws,
+        businessId: biz,
+        promptIds: [approvedPrompt],
+        providers: ["gemini"],
+        modes: ["web_grounded"],
+        idempotencyKey: randomUUID(),
+        correlationId: randomUUID(),
+      }),
+    );
     const idempotencyKey = `${request.jobId}:${approvedPrompt}:v1:gemini:web_grounded`;
     await saveLLMObservation(t.db, {
       workspaceId: ws,

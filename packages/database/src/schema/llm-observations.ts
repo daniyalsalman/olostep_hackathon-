@@ -26,7 +26,9 @@ export const llmObservations = pgTable(
     businessId: uuid("business_id").notNull(),
     promptId: uuid("prompt_id").notNull(),
     promptVersion: integer("prompt_version").notNull(),
-    jobId: uuid("job_id").notNull().references(() => jobs.id, { onDelete: "cascade" }),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
     provider: text("provider").notNull(),
     model: text("model").notNull(),
     mode: text("mode").notNull(),
@@ -35,7 +37,10 @@ export const llmObservations = pgTable(
     answerText: text("answer_text").notNull().default(""),
     citations: jsonb("citations").$type<Array<Record<string, unknown>>>().notNull().default([]),
     usage: jsonb("usage").$type<Record<string, unknown>>().notNull().default({}),
-    providerMetadata: jsonb("provider_metadata").$type<Record<string, unknown>>().notNull().default({}),
+    providerMetadata: jsonb("provider_metadata")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
     error: jsonb("error").$type<{ code: string; message: string; retryable: boolean }>(),
     searchUsed: boolean("search_used").notNull().default(false),
     groundingUsed: boolean("grounding_used").notNull().default(false),
@@ -58,7 +63,10 @@ export const llmObservations = pgTable(
     uniqueIndex("llm_observations_idempotency_key").on(t.idempotencyKey),
     index("llm_observations_business_observed_idx").on(t.businessId, t.observedAt.desc()),
     index("llm_observations_prompt_observed_idx").on(t.promptId, t.observedAt.desc()),
-    check("llm_observations_provider_check", sql`${t.provider} in ('openai', 'anthropic', 'gemini')`),
+    check(
+      "llm_observations_provider_check",
+      sql`${t.provider} in ('openai', 'anthropic', 'gemini')`,
+    ),
     check("llm_observations_mode_check", sql`${t.mode} in ('model_only', 'web_grounded')`),
     check("llm_observations_status_check", sql`${t.status} in ('success', 'partial', 'failed')`),
     check("llm_observations_latency_check", sql`${t.latencyMs} >= 0`),

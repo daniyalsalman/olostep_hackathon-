@@ -53,7 +53,9 @@ export const generateAnswerInputSchema = z.object({
   promptText: z.string().min(3).max(20_000),
   mode: testingModeSchema,
   model: z.string().min(1).max(200).optional(),
-  geographicContext: z.object({ city: z.string().max(200).optional(), country: z.string().length(2).optional() }).optional(),
+  geographicContext: z
+    .object({ city: z.string().max(200).optional(), country: z.string().length(2).optional() })
+    .optional(),
   timeoutMs: z.number().int().min(1_000).max(120_000).default(45_000),
 });
 export type ProviderId = z.infer<typeof providerIdSchema>;
@@ -71,7 +73,11 @@ export interface LLMProvider {
   normalizeResponse(response: unknown, input: GenerateAnswerInput): NormalizedLLMResponse;
 }
 export class ProviderRequestError extends Error {
-  constructor(message: string, readonly code: string, readonly retryable: boolean) {
+  constructor(
+    message: string,
+    readonly code: string,
+    readonly retryable: boolean,
+  ) {
     super(message);
     this.name = "ProviderRequestError";
   }

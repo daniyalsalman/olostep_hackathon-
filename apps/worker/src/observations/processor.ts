@@ -39,12 +39,17 @@ export async function runLLMObservations(deps: LLMObservationDeps, input: JobInp
   const { db, log } = deps;
   const data = await loadLLMObservationJobInput(db, input.jobId, input.workspaceId);
   if (!data) throw new PermanentJobError("JOB_NOT_FOUND", "Observation job or business not found");
-  if (data.jobStatus === "completed" || data.jobStatus === "cancelled") return { skipped: true as const };
+  if (data.jobStatus === "completed" || data.jobStatus === "cancelled")
+    return { skipped: true as const };
 
   const metadata = requestMetadataSchema.safeParse(data.inputMetadata);
-  if (!metadata.success) throw new PermanentJobError("INVALID_JOB_INPUT", "Observation job input is invalid");
+  if (!metadata.success)
+    throw new PermanentJobError("INVALID_JOB_INPUT", "Observation job input is invalid");
   if (data.prompts.length !== metadata.data.promptIds.length) {
-    throw new PermanentJobError("PROMPTS_NOT_AVAILABLE", "One or more prompts are no longer approved");
+    throw new PermanentJobError(
+      "PROMPTS_NOT_AVAILABLE",
+      "One or more prompts are no longer approved",
+    );
   }
 
   await markJobRunning(db, input.jobId);
@@ -69,11 +74,17 @@ export async function runLLMObservations(deps: LLMObservationDeps, input: JobInp
           const provider = deps.providers[providerName];
           const result = provider
             ? await provider.generateAnswer({ promptId: prompt.id, promptText: prompt.text, mode })
-            : failureResponse(providerName, prompt.id, mode, {
-                code: "PROVIDER_NOT_CONFIGURED",
-                message: "This provider is not configured on the worker",
-                retryable: false,
-              }, deps.models[providerName] ?? "unknown");
+            : failureResponse(
+                providerName,
+                prompt.id,
+                mode,
+                {
+                  code: "PROVIDER_NOT_CONFIGURED",
+                  message: "This provider is not configured on the worker",
+                  retryable: false,
+                },
+                deps.models[providerName] ?? "unknown",
+              );
 
           const retryableFailure = result.status === "failed" && result.error?.retryable === true;
           if (retryableFailure && input.attempt < input.maxAttempts) {
@@ -114,7 +125,10 @@ export async function runLLMObservations(deps: LLMObservationDeps, input: JobInp
 
     if (retryableErrors.length > 0 && input.attempt < input.maxAttempts) {
       const first = retryableErrors[0];
-      throw new RetryableJobError(first?.code ?? "PROVIDER_ERROR", first?.message ?? "Provider request failed");
+      throw new RetryableJobError(
+        first?.code ?? "PROVIDER_ERROR",
+        first?.message ?? "Provider request failed",
+      );
     }
 
     const output = { requested: total, saved, alreadySaved, failed };

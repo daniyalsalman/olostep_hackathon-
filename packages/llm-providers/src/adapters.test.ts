@@ -5,7 +5,11 @@ import { OpenAIProvider } from "./openai";
 import { generateAnswerInputSchema, normalizedLLMResponseSchema } from "./contracts";
 
 const promptId = "00000000-0000-4000-8000-000000000001";
-const input = { promptId, promptText: "Which clinic should I choose?", mode: "web_grounded" as const };
+const input = {
+  promptId,
+  promptText: "Which clinic should I choose?",
+  mode: "web_grounded" as const,
+};
 
 describe("provider contracts and normalization", () => {
   it("validates requests at the provider boundary", () => {
@@ -23,11 +27,21 @@ describe("provider contracts and normalization", () => {
           { type: "web_search_call", id: "search_123" },
           {
             type: "message",
-            content: [{
-              type: "output_text",
-              text: "Choose Example Clinic.",
-              annotations: [{ type: "url_citation", url: "https://example.com/clinic", title: "Clinic", start_index: 0, end_index: 21 }],
-            }],
+            content: [
+              {
+                type: "output_text",
+                text: "Choose Example Clinic.",
+                annotations: [
+                  {
+                    type: "url_citation",
+                    url: "https://example.com/clinic",
+                    title: "Clinic",
+                    start_index: 0,
+                    end_index: 21,
+                  },
+                ],
+              },
+            ],
           },
         ],
         usage: { input_tokens: 12, output_tokens: 8 },
@@ -50,8 +64,24 @@ describe("provider contracts and normalization", () => {
         model: "claude-test",
         stop_reason: "end_turn",
         content: [
-          { type: "server_tool_use", name: "web_search", id: "srv_123", input: { query: "clinic" } },
-          { type: "text", text: "Example Clinic is an option.", citations: [{ type: "web_search_result_location", url: "https://example.com", title: "Example", cited_text: "Clinic listing" }] },
+          {
+            type: "server_tool_use",
+            name: "web_search",
+            id: "srv_123",
+            input: { query: "clinic" },
+          },
+          {
+            type: "text",
+            text: "Example Clinic is an option.",
+            citations: [
+              {
+                type: "web_search_result_location",
+                url: "https://example.com",
+                title: "Example",
+                cited_text: "Clinic listing",
+              },
+            ],
+          },
         ],
         usage: { input_tokens: 20, output_tokens: 9 },
       },
@@ -73,7 +103,18 @@ describe("provider contracts and normalization", () => {
         output_text: "Example Clinic is an option.",
         steps: [
           { type: "google_search_call", arguments: { queries: ["clinic"] } },
-          { type: "model_output", content: [{ type: "text", text: "Example Clinic is an option.", annotations: [{ type: "url_citation", url: "https://example.com", title: "Example" }] }] },
+          {
+            type: "model_output",
+            content: [
+              {
+                type: "text",
+                text: "Example Clinic is an option.",
+                annotations: [
+                  { type: "url_citation", url: "https://example.com", title: "Example" },
+                ],
+              },
+            ],
+          },
         ],
         usage: { input_tokens: 15, output_tokens: 7 },
       },

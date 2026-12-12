@@ -14,7 +14,10 @@ const rawSchema = z.object({
   id: z.string(),
   model: z.string(),
   content: z.array(z.unknown()),
-  usage: z.object({ input_tokens: z.number().int().nonnegative(), output_tokens: z.number().int().nonnegative() }),
+  usage: z.object({
+    input_tokens: z.number().int().nonnegative(),
+    output_tokens: z.number().int().nonnegative(),
+  }),
   stop_reason: z.string().nullable().optional(),
 });
 const blockSchema = z.object({
@@ -34,7 +37,11 @@ export class AnthropicProvider implements LLMProvider {
   readonly id = "anthropic" as const;
   private readonly client: Anthropic;
 
-  constructor(apiKey: string, private readonly defaultModel: string, timeoutMs = 45_000) {
+  constructor(
+    apiKey: string,
+    private readonly defaultModel: string,
+    timeoutMs = 45_000,
+  ) {
     this.client = new Anthropic({ apiKey, timeout: timeoutMs, maxRetries: 0 });
   }
 
@@ -64,19 +71,26 @@ export class AnthropicProvider implements LLMProvider {
           messages: [{ role: "user", content: parsed.promptText }],
           ...(parsed.mode === "web_grounded"
             ? {
-                tools: [{
-                  type: "web_search_20250305" as const,
-                  name: "web_search",
-                  ...(parsed.geographicContext && (parsed.geographicContext.city || parsed.geographicContext.country)
-                    ? {
-                        user_location: {
-                          type: "approximate" as const,
-                          ...(parsed.geographicContext.city ? { city: parsed.geographicContext.city } : {}),
-                          ...(parsed.geographicContext.country ? { country: parsed.geographicContext.country } : {}),
-                        },
-                      }
-                    : {}),
-                }],
+                tools: [
+                  {
+                    type: "web_search_20250305" as const,
+                    name: "web_search",
+                    ...(parsed.geographicContext &&
+                    (parsed.geographicContext.city || parsed.geographicContext.country)
+                      ? {
+                          user_location: {
+                            type: "approximate" as const,
+                            ...(parsed.geographicContext.city
+                              ? { city: parsed.geographicContext.city }
+                              : {}),
+                            ...(parsed.geographicContext.country
+                              ? { country: parsed.geographicContext.country }
+                              : {}),
+                          },
+                        }
+                      : {}),
+                  },
+                ],
               }
             : {}),
         },
@@ -84,11 +98,22 @@ export class AnthropicProvider implements LLMProvider {
       );
       return this.normalizeResponse(response, parsed, Date.now() - started);
     } catch (error) {
-      return failureResponse(this.id, parsed.promptId, parsed.mode, classifyProviderError(error), parsed.model ?? this.defaultModel, Date.now() - started);
+      return failureResponse(
+        this.id,
+        parsed.promptId,
+        parsed.mode,
+        classifyProviderError(error),
+        parsed.model ?? this.defaultModel,
+        Date.now() - started,
+      );
     }
   }
 
-  normalizeResponse(response: unknown, input: GenerateAnswerInput, latencyMs = 0): NormalizedLLMResponse {
+  normalizeResponse(
+    response: unknown,
+    input: GenerateAnswerInput,
+    latencyMs = 0,
+  ): NormalizedLLMResponse {
     const raw = rawSchema.parse(response);
     const answerParts: string[] = [];
     const citations: Array<{ url: string; title?: string; snippet?: string }> = [];
@@ -97,7 +122,8 @@ export class AnthropicProvider implements LLMProvider {
       const block = blockSchema.safeParse(value);
       if (!block.success) continue;
       if (block.data.type === "text" && block.data.text) answerParts.push(block.data.text);
-      if (block.data.type === "server_tool_use" && block.data.name === "web_search") searchUsed = true;
+      if (block.data.type === "server_tool_use" && block.data.name === "web_search")
+        searchUsed = true;
       for (const valueCitation of block.data.citations ?? []) {
         const citation = citationSchema.safeParse(valueCitation);
         if (citation.success && citation.data.url) {

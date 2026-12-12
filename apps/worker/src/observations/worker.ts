@@ -19,11 +19,15 @@ export function startLLMObservationWorker(opts: {
     log: opts.log,
     concurrency: 1,
     lockDuration: 300_000,
-    process: (input, log) => runLLMObservations({
-      db: opts.db,
-      providers: opts.providers,
-      models: opts.models,
-      log,
-    }, input),
+    process: (input, log) =>
+      runLLMObservations(
+        {
+          db: opts.db,
+          providers: opts.providers,
+          models: opts.models,
+          log,
+        },
+        input,
+      ),
   });
 }

@@ -15,6 +15,7 @@ export function startPromptGenerationWorker(opts: {
     queue: "prompt-intelligence",
     connection: opts.connection,
     log: opts.log,
-    process: (input, log) => runPromptGeneration({ db: opts.db, log, llmProvider: opts.llmProvider }, input),
+    process: (input, log) =>
+      runPromptGeneration({ db: opts.db, log, llmProvider: opts.llmProvider }, input),
   });
 }

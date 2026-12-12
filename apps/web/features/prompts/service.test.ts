@@ -114,7 +114,9 @@ describe("prompt service", () => {
       idempotencyKey: "00000000-0000-4000-8000-000000000001",
     });
     const enqueue = vi.fn<Enqueue>(async () => undefined);
-    expect(await code(startPromptObservations(owner, null, ws, biz, input))).toBe("SERVICE_UNAVAILABLE");
+    expect(await code(startPromptObservations(owner, null, ws, biz, input))).toBe(
+      "SERVICE_UNAVAILABLE",
+    );
     const first = await startPromptObservations(owner, enqueue, ws, biz, input);
     const retry = await startPromptObservations(owner, enqueue, ws, biz, input);
     expect(first.created).toBe(true);
@@ -123,7 +125,10 @@ describe("prompt service", () => {
       "llm-monitoring",
       expect.objectContaining({ jobId: first.jobId, workspaceId: ws }),
     );
-    const [storedJob] = await t.db.select().from(schema.jobs).where(eq(schema.jobs.id, first.jobId));
+    const [storedJob] = await t.db
+      .select()
+      .from(schema.jobs)
+      .where(eq(schema.jobs.id, first.jobId));
     expect(storedJob?.inputMetadata).toEqual({
       promptIds: [promptRow!.id],
       providers: ["openai", "gemini"],

@@ -14,7 +14,13 @@ const rawSchema = z.object({
   id: z.string(),
   model: z.string(),
   output: z.array(z.unknown()),
-  usage: z.object({ input_tokens: z.number().int().nonnegative(), output_tokens: z.number().int().nonnegative() }).nullable().optional(),
+  usage: z
+    .object({
+      input_tokens: z.number().int().nonnegative(),
+      output_tokens: z.number().int().nonnegative(),
+    })
+    .nullable()
+    .optional(),
 });
 const outputMessageSchema = z.object({
   type: z.string(),
@@ -37,7 +43,11 @@ export class OpenAIProvider implements LLMProvider {
   readonly id = "openai" as const;
   private readonly client: OpenAI;
 
-  constructor(apiKey: string, private readonly defaultModel: string, timeoutMs = 45_000) {
+  constructor(
+    apiKey: string,
+    private readonly defaultModel: string,
+    timeoutMs = 45_000,
+  ) {
     this.client = new OpenAI({ apiKey, timeout: timeoutMs, maxRetries: 0 });
   }
 
@@ -66,12 +76,20 @@ export class OpenAIProvider implements LLMProvider {
           input: parsed.promptText,
           ...(parsed.mode === "web_grounded"
             ? {
-                tools: [{
-                  type: "web_search" as const,
-                  ...(parsed.geographicContext && (parsed.geographicContext.city || parsed.geographicContext.country)
-                    ? { user_location: { type: "approximate" as const, ...parsed.geographicContext } }
-                    : {}),
-                }],
+                tools: [
+                  {
+                    type: "web_search" as const,
+                    ...(parsed.geographicContext &&
+                    (parsed.geographicContext.city || parsed.geographicContext.country)
+                      ? {
+                          user_location: {
+                            type: "approximate" as const,
+                            ...parsed.geographicContext,
+                          },
+                        }
+                      : {}),
+                  },
+                ],
               }
             : {}),
         },
@@ -79,14 +97,30 @@ export class OpenAIProvider implements LLMProvider {
       );
       return this.normalizeResponse(response, parsed, Date.now() - started);
     } catch (error) {
-      return failureResponse(this.id, parsed.promptId, parsed.mode, classifyProviderError(error), parsed.model ?? this.defaultModel, Date.now() - started);
+      return failureResponse(
+        this.id,
+        parsed.promptId,
+        parsed.mode,
+        classifyProviderError(error),
+        parsed.model ?? this.defaultModel,
+        Date.now() - started,
+      );
     }
   }
 
-  normalizeResponse(response: unknown, input: GenerateAnswerInput, latencyMs = 0): NormalizedLLMResponse {
+  normalizeResponse(
+    response: unknown,
+    input: GenerateAnswerInput,
+    latencyMs = 0,
+  ): NormalizedLLMResponse {
     const raw = rawSchema.parse(response);
     const answerParts: string[] = [];
-    const citations: Array<{ url: string; title?: string; startIndex?: number; endIndex?: number }> = [];
+    const citations: Array<{
+      url: string;
+      title?: string;
+      startIndex?: number;
+      endIndex?: number;
+    }> = [];
     let searchUsed = false;
     for (const output of raw.output) {
       const item = outputMessageSchema.safeParse(output);
@@ -96,15 +130,20 @@ export class OpenAIProvider implements LLMProvider {
       for (const block of item.data.content ?? []) {
         const content = contentSchema.safeParse(block);
         if (!content.success) continue;
-        if (content.data.type === "output_text" && content.data.text) answerParts.push(content.data.text);
+        if (content.data.type === "output_text" && content.data.text)
+          answerParts.push(content.data.text);
         for (const annotation of content.data.annotations ?? []) {
           const citation = citationSchema.safeParse(annotation);
           if (citation.success) {
             citations.push({
               url: citation.data.url,
               ...(citation.data.title ? { title: citation.data.title } : {}),
-              ...(citation.data.start_index !== undefined ? { startIndex: citation.data.start_index } : {}),
-              ...(citation.data.end_index !== undefined ? { endIndex: citation.data.end_index } : {}),
+              ...(citation.data.start_index !== undefined
+                ? { startIndex: citation.data.start_index }
+                : {}),
+              ...(citation.data.end_index !== undefined
+                ? { endIndex: citation.data.end_index }
+                : {}),
             });
           }
         }
@@ -120,10 +159,17 @@ export class OpenAIProvider implements LLMProvider {
       requestedMode: input.mode,
       searchUsed,
       groundingUsed: searchUsed,
-      usage: raw.usage ? { inputTokens: raw.usage.input_tokens, outputTokens: raw.usage.output_tokens } : {},
+      usage: raw.usage
+        ? { inputTokens: raw.usage.input_tokens, outputTokens: raw.usage.output_tokens }
+        : {},
       latencyMs,
       status: answerParts.length > 0 ? "success" : "partial",
-      metadata: { outputTypes: raw.output.flatMap((item) => { const parsed = outputMessageSchema.safeParse(item); return parsed.success ? [parsed.data.type] : []; }) },
+      metadata: {
+        outputTypes: raw.output.flatMap((item) => {
+          const parsed = outputMessageSchema.safeParse(item);
+          return parsed.success ? [parsed.data.type] : [];
+        }),
+      },
     });
   }
 }

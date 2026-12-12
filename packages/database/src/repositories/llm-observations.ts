@@ -36,7 +36,13 @@ export async function loadLLMObservationJobInput(db: Database, jobId: string, wo
   const [job] = await db
     .select({ businessId: jobs.businessId, inputMetadata: jobs.inputMetadata, status: jobs.status })
     .from(jobs)
-    .where(and(eq(jobs.id, jobId), eq(jobs.workspaceId, workspaceId), eq(jobs.jobType, LLM_OBSERVATION_JOB)));
+    .where(
+      and(
+        eq(jobs.id, jobId),
+        eq(jobs.workspaceId, workspaceId),
+        eq(jobs.jobType, LLM_OBSERVATION_JOB),
+      ),
+    );
   if (!job?.businessId) return null;
   const promptIds = Array.isArray(job.inputMetadata.promptIds)
     ? job.inputMetadata.promptIds.filter((id): id is string => typeof id === "string")
@@ -45,12 +51,14 @@ export async function loadLLMObservationJobInput(db: Database, jobId: string, wo
     ? await db
         .select({ id: prompts.id, text: prompts.text, promptVersion: prompts.promptVersion })
         .from(prompts)
-        .where(and(
-          eq(prompts.workspaceId, workspaceId),
-          eq(prompts.businessId, job.businessId),
-          eq(prompts.status, "approved"),
-          inArray(prompts.id, promptIds),
-        ))
+        .where(
+          and(
+            eq(prompts.workspaceId, workspaceId),
+            eq(prompts.businessId, job.businessId),
+            eq(prompts.status, "approved"),
+            inArray(prompts.id, promptIds),
+          ),
+        )
     : [];
   return {
     jobStatus: job.status,
@@ -80,7 +88,12 @@ export async function saveLLMObservation(db: Database, observation: LLMObservati
   return row?.id ?? null;
 }
 
-export function listLLMObservations(db: Database, workspaceId: string, businessId: string, limit = 100) {
+export function listLLMObservations(
+  db: Database,
+  workspaceId: string,
+  businessId: string,
+  limit = 100,
+) {
   return db
     .select({
       id: llmObservations.id,
@@ -101,7 +114,9 @@ export function listLLMObservations(db: Database, workspaceId: string, businessI
       observedAt: llmObservations.observedAt,
     })
     .from(llmObservations)
-    .where(and(eq(llmObservations.workspaceId, workspaceId), eq(llmObservations.businessId, businessId)))
+    .where(
+      and(eq(llmObservations.workspaceId, workspaceId), eq(llmObservations.businessId, businessId)),
+    )
     .orderBy(desc(llmObservations.observedAt))
     .limit(limit);
 }

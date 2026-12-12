@@ -15,7 +15,12 @@ const rawSchema = z.object({
   model: z.string().optional(),
   output_text: z.string().optional(),
   steps: z.array(z.unknown()).optional(),
-  usage: z.object({ input_tokens: z.number().int().nonnegative().optional(), output_tokens: z.number().int().nonnegative().optional() }).optional(),
+  usage: z
+    .object({
+      input_tokens: z.number().int().nonnegative().optional(),
+      output_tokens: z.number().int().nonnegative().optional(),
+    })
+    .optional(),
 });
 const stepSchema = z.object({ type: z.string(), content: z.array(z.unknown()).optional() });
 const citationSchema = z.object({
@@ -30,7 +35,10 @@ export class GeminiProvider implements LLMProvider {
   readonly id = "gemini" as const;
   private readonly client: GoogleGenAI;
 
-  constructor(apiKey: string, private readonly defaultModel: string) {
+  constructor(
+    apiKey: string,
+    private readonly defaultModel: string,
+  ) {
     this.client = new GoogleGenAI({ apiKey });
   }
 
@@ -53,39 +61,68 @@ export class GeminiProvider implements LLMProvider {
     const parsed = generateAnswerInputSchema.parse(input);
     const started = Date.now();
     try {
-      const response = await this.client.interactions.create({
-        model: parsed.model ?? this.defaultModel,
-        input: parsed.promptText,
-        ...(parsed.mode === "web_grounded" ? { tools: [{ type: "google_search" as const }] } : {}),
-      }, { timeout: parsed.timeoutMs });
+      const response = await this.client.interactions.create(
+        {
+          model: parsed.model ?? this.defaultModel,
+          input: parsed.promptText,
+          ...(parsed.mode === "web_grounded"
+            ? { tools: [{ type: "google_search" as const }] }
+            : {}),
+        },
+        { timeout: parsed.timeoutMs },
+      );
       return this.normalizeResponse(response, parsed, Date.now() - started);
     } catch (error) {
-      return failureResponse(this.id, parsed.promptId, parsed.mode, classifyProviderError(error), parsed.model ?? this.defaultModel, Date.now() - started);
+      return failureResponse(
+        this.id,
+        parsed.promptId,
+        parsed.mode,
+        classifyProviderError(error),
+        parsed.model ?? this.defaultModel,
+        Date.now() - started,
+      );
     }
   }
 
-  normalizeResponse(response: unknown, input: GenerateAnswerInput, latencyMs = 0): NormalizedLLMResponse {
+  normalizeResponse(
+    response: unknown,
+    input: GenerateAnswerInput,
+    latencyMs = 0,
+  ): NormalizedLLMResponse {
     const raw = rawSchema.parse(response);
     const answerParts: string[] = raw.output_text ? [raw.output_text] : [];
-    const citations: Array<{ url: string; title?: string; startIndex?: number; endIndex?: number }> = [];
+    const citations: Array<{
+      url: string;
+      title?: string;
+      startIndex?: number;
+      endIndex?: number;
+    }> = [];
     let searchUsed = false;
     for (const value of raw.steps ?? []) {
       const step = stepSchema.safeParse(value);
       if (!step.success) continue;
-      if (step.data.type === "google_search_call" || step.data.type === "google_search_result") searchUsed = true;
+      if (step.data.type === "google_search_call" || step.data.type === "google_search_result")
+        searchUsed = true;
       if (step.data.type !== "model_output") continue;
       for (const content of step.data.content ?? []) {
-        const parsed = z.object({ text: z.string().optional(), annotations: z.array(z.unknown()).optional() }).safeParse(content);
+        const parsed = z
+          .object({ text: z.string().optional(), annotations: z.array(z.unknown()).optional() })
+          .safeParse(content);
         if (!parsed.success) continue;
         if (parsed.data.text && answerParts.length === 0) answerParts.push(parsed.data.text);
         for (const valueCitation of parsed.data.annotations ?? []) {
           const citation = citationSchema.safeParse(valueCitation);
-          if (citation.success) citations.push({
-            url: citation.data.url,
-            ...(citation.data.title ? { title: citation.data.title } : {}),
-            ...(citation.data.start_index !== undefined ? { startIndex: citation.data.start_index } : {}),
-            ...(citation.data.end_index !== undefined ? { endIndex: citation.data.end_index } : {}),
-          });
+          if (citation.success)
+            citations.push({
+              url: citation.data.url,
+              ...(citation.data.title ? { title: citation.data.title } : {}),
+              ...(citation.data.start_index !== undefined
+                ? { startIndex: citation.data.start_index }
+                : {}),
+              ...(citation.data.end_index !== undefined
+                ? { endIndex: citation.data.end_index }
+                : {}),
+            });
         }
       }
     }
@@ -111,11 +148,18 @@ export class GeminiProvider implements LLMProvider {
       groundingUsed: searchUsed,
       usage: {
         ...(raw.usage?.input_tokens !== undefined ? { inputTokens: raw.usage.input_tokens } : {}),
-        ...(raw.usage?.output_tokens !== undefined ? { outputTokens: raw.usage.output_tokens } : {}),
+        ...(raw.usage?.output_tokens !== undefined
+          ? { outputTokens: raw.usage.output_tokens }
+          : {}),
       },
       latencyMs,
       status: answerParts.length > 0 ? "success" : "partial",
-      metadata: { stepTypes: (raw.steps ?? []).flatMap((value) => { const step = stepSchema.safeParse(value); return step.success ? [step.data.type] : []; }) },
+      metadata: {
+        stepTypes: (raw.steps ?? []).flatMap((value) => {
+          const step = stepSchema.safeParse(value);
+          return step.success ? [step.data.type] : [];
+        }),
+      },
     });
   }
 }

@@ -70,14 +70,14 @@ Spec 8.4 uses `/competitors/:id`; it is nested under the workspace here, like bu
 
 ### Prompts
 
-| Method | Path                                                      | Body                        | Permission       | Response                                                              |
-| ------ | --------------------------------------------------------- | --------------------------- | ---------------- | --------------------------------------------------------------------- |
-| GET    | `/workspaces/:id/businesses/:businessId/prompts?status=`  | —                           | `prompts:read`   | `{ prompts, jobs }`; status is optional                               |
-| POST   | `/workspaces/:id/businesses/:businessId/prompts`          | `createPromptSchema`        | `prompts:manage` | 201 prompt; manual prompts are approved by default                    |
-| PATCH  | `/workspaces/:id/prompts/:promptId`                       | `updatePromptSchema`        | `prompts:manage` | updated prompt; text edits increment `promptVersion`                  |
-| DELETE | `/workspaces/:id/prompts/:promptId`                       | —                           | `prompts:manage` | `{ deleted: true }`                                                    |
-| POST   | `/workspaces/:id/businesses/:businessId/prompts/status`   | `{ promptIds, status }`     | `prompts:manage` | `{ updated, promptIds }`; bulk approve/reject/pause/archive            |
-| POST   | `/workspaces/:id/businesses/:businessId/prompts/generate` | —                           | `prompts:manage` | 202 `{ jobId, created }`; generation runs in the worker               |
+| Method | Path                                                      | Body                    | Permission       | Response                                                    |
+| ------ | --------------------------------------------------------- | ----------------------- | ---------------- | ----------------------------------------------------------- |
+| GET    | `/workspaces/:id/businesses/:businessId/prompts?status=`  | —                       | `prompts:read`   | `{ prompts, jobs }`; status is optional                     |
+| POST   | `/workspaces/:id/businesses/:businessId/prompts`          | `createPromptSchema`    | `prompts:manage` | 201 prompt; manual prompts are approved by default          |
+| PATCH  | `/workspaces/:id/prompts/:promptId`                       | `updatePromptSchema`    | `prompts:manage` | updated prompt; text edits increment `promptVersion`        |
+| DELETE | `/workspaces/:id/prompts/:promptId`                       | —                       | `prompts:manage` | `{ deleted: true }`                                         |
+| POST   | `/workspaces/:id/businesses/:businessId/prompts/status`   | `{ promptIds, status }` | `prompts:manage` | `{ updated, promptIds }`; bulk approve/reject/pause/archive |
+| POST   | `/workspaces/:id/businesses/:businessId/prompts/generate` | —                       | `prompts:manage` | 202 `{ jobId, created }`; generation runs in the worker     |
 
 Template generation is the default. The worker can use a configured OpenAI, Anthropic or Gemini
 provider for prompt drafts by setting `PROMPT_GENERATION_PROVIDER`; both that provider's key and
@@ -85,10 +85,10 @@ model must also be configured. Generated prompts remain drafts for user approval
 
 ### LLM observations
 
-| Method | Path                                                     | Body                                       | Permission       | Response                                                                                     |
-| ------ | -------------------------------------------------------- | ------------------------------------------ | ---------------- | -------------------------------------------------------------------------------------------- |
-| POST   | `/workspaces/:id/businesses/:businessId/observations`   | `{ promptIds, providers, modes, idempotencyKey }` | `prompts:manage` | 202 `{ jobId, created }`; prompts must be approved; queue `llm-monitoring`                   |
-| GET    | `/workspaces/:id/businesses/:businessId/observations`   | —                                          | `prompts:read`   | `{ observations, jobs }`; answers include citations, usage, mode and status                 |
+| Method | Path                                                  | Body                                              | Permission       | Response                                                                    |
+| ------ | ----------------------------------------------------- | ------------------------------------------------- | ---------------- | --------------------------------------------------------------------------- |
+| POST   | `/workspaces/:id/businesses/:businessId/observations` | `{ promptIds, providers, modes, idempotencyKey }` | `prompts:manage` | 202 `{ jobId, created }`; prompts must be approved; queue `llm-monitoring`  |
+| GET    | `/workspaces/:id/businesses/:businessId/observations` | —                                                 | `prompts:read`   | `{ observations, jobs }`; answers include citations, usage, mode and status |
 
 `providers` accepts `openai`, `anthropic` and `gemini`; `modes` accepts `model_only` and
 `web_grounded`. Requests are limited to 60 prompt/provider/mode combinations. Reuse the same

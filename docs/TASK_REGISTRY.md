@@ -70,30 +70,30 @@ A task is COMPLETED only with verification evidence (see AGENTS.md, definition o
 
 ## Phase 5 — Prompt intelligence
 
-| ID    | Task                                                                                      | Status             | Evidence / notes                                                            |
-| ----- | ----------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------- |
-| P5-01 | `prompts` table: lifecycle, DB-managed versioning/approval stamps, case-insensitive dedup | COMPLETED (PGlite) | Migrations 0013–0014; users can only insert `manual` prompts                |
-| P5-02 | Template prompt generation with explainable priority (not search volume)                  | COMPLETED          | Worker queue `prompt-intelligence`; drafts need approval; 24 worker tests   |
-| P5-03 | Prompts API: list/add/edit/delete, bulk status, generate                                  | COMPLETED (PGlite) | Analyst+ manage; 409 duplicates; idempotent generation job                  |
-| P5-04 | Prompt library page (review drafts, approve all, pause, add custom)                       | IN_REVIEW          | Built and type-checked; needs live Redis + worker for generation end to end |
+| ID    | Task                                                                                      | Status             | Evidence / notes                                                                                       |
+| ----- | ----------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
+| P5-01 | `prompts` table: lifecycle, DB-managed versioning/approval stamps, case-insensitive dedup | COMPLETED (PGlite) | Migrations 0013–0014; users can only insert `manual` prompts                                           |
+| P5-02 | Template prompt generation with explainable priority (not search volume)                  | COMPLETED          | Worker queue `prompt-intelligence`; drafts need approval; 24 worker tests                              |
+| P5-03 | Prompts API: list/add/edit/delete, bulk status, generate                                  | COMPLETED (PGlite) | Analyst+ manage; 409 duplicates; idempotent generation job                                             |
+| P5-04 | Prompt library page (review drafts, approve all, pause, add custom)                       | IN_REVIEW          | Built and type-checked; needs live Redis + worker for generation end to end                            |
 | P5-05 | LLM-assisted prompt generation                                                            | COMPLETED          | Optional worker provider setting; validates output, recalculates priority and stores drafts; mock test |
 
 ## Phase 6 — LLM provider integration
 
-| ID    | Task                                                           | Status                       | Evidence / notes                                                                                         |
-| ----- | -------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
-| P6-01 | Common adapter contract and Zod provider boundaries             | COMPLETED                    | `@avp/llm-providers`; normalized response and capability schemas                                          |
-| P6-02 | OpenAI Responses adapter                                        | COMPLETED (mocked response)  | Web Search tool, citations, usage and approximate user location normalized; live key not verified         |
-| P6-03 | Anthropic Messages adapter                                      | COMPLETED (mocked response)  | Web Search tool, citations, usage and approximate user location normalized; live key not verified         |
-| P6-04 | Gemini Gen AI adapter                                           | COMPLETED (mocked response)  | Interactions API, Google Search grounding, annotations and usage normalized; live key not verified        |
-| P6-05 | Testing modes and capability reporting                          | COMPLETED                    | Requested mode remains distinct from observed search/grounding; Gemini reports no geo-context support     |
-| P6-06 | Citation normalization and usage capture                        | COMPLETED                    | Adapter normalization tests cover URL citations and token usage                                           |
-| P6-07 | Model pricing and provider cost estimates                       | BACKLOG                      | Exact rates and grounded-search fees vary by model/provider; no pricing registry implemented              |
-| P6-08 | Provider retries, worker execution and idempotency              | IN_REVIEW                    | BullMQ retries; successful results survive retries; provider-specific rate limits not yet implemented     |
-| P6-09 | Observation persistence, RLS and request API                    | COMPLETED (PGlite)            | Migrations 0015–0017; approved prompts only; job payload IDs only; tenant/read and idempotency tests       |
-| P6-10 | Provider health and availability reporting                      | BACKLOG                      | Startup configuration is logged safely; no live provider health check endpoint                            |
-| P6-11 | Live provider integration tests                                 | BLOCKED                      | Requires OpenAI, Anthropic and Gemini credentials; mocked tests do not establish live API connectivity    |
-| P6-12 | Phase 6 regression and package checks                           | IN_REVIEW                    | Provider, validation, database and worker checks run; full workspace build/typecheck remains to verify     |
+| ID    | Task                                                | Status                      | Evidence / notes                                                                                       |
+| ----- | --------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| P6-01 | Common adapter contract and Zod provider boundaries | COMPLETED                   | `@avp/llm-providers`; normalized response and capability schemas                                       |
+| P6-02 | OpenAI Responses adapter                            | COMPLETED (mocked response) | Web Search tool, citations, usage and approximate user location normalized; live key not verified      |
+| P6-03 | Anthropic Messages adapter                          | COMPLETED (mocked response) | Web Search tool, citations, usage and approximate user location normalized; live key not verified      |
+| P6-04 | Gemini Gen AI adapter                               | COMPLETED (mocked response) | Interactions API, Google Search grounding, annotations and usage normalized; live key not verified     |
+| P6-05 | Testing modes and capability reporting              | COMPLETED                   | Requested mode remains distinct from observed search/grounding; Gemini reports no geo-context support  |
+| P6-06 | Citation normalization and usage capture            | COMPLETED                   | Adapter normalization tests cover URL citations and token usage                                        |
+| P6-07 | Model pricing and provider cost estimates           | BACKLOG                     | Exact rates and grounded-search fees vary by model/provider; no pricing registry implemented           |
+| P6-08 | Provider retries, worker execution and idempotency  | IN_REVIEW                   | BullMQ retries; successful results survive retries; provider-specific rate limits not yet implemented  |
+| P6-09 | Observation persistence, RLS and request API        | COMPLETED (PGlite)          | Migrations 0015–0017; approved prompts only; job payload IDs only; tenant/read and idempotency tests   |
+| P6-10 | Provider health and availability reporting          | BACKLOG                     | Startup configuration is logged safely; no live provider health check endpoint                         |
+| P6-11 | Live provider integration tests                     | BLOCKED                     | Requires OpenAI, Anthropic and Gemini credentials; mocked tests do not establish live API connectivity |
+| P6-12 | Phase 6 regression and package checks               | IN_REVIEW                   | Provider, validation, database and worker checks run; full workspace build/typecheck remains to verify |
 
 Phase 6 is not complete until pricing/health work is resolved, configured providers pass live smoke tests,
 and full workspace checks pass. Supabase and Redis end-to-end verification is also still pending.

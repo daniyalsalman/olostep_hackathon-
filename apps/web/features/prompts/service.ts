@@ -161,7 +161,8 @@ export async function startPromptObservations(
   businessId: string,
   input: RequestPromptObservationsInput,
 ) {
-  if (!enqueue) throw new ApiError("SERVICE_UNAVAILABLE", "Background processing is not configured.");
+  if (!enqueue)
+    throw new ApiError("SERVICE_UNAVAILABLE", "Background processing is not configured.");
   const correlationId = randomUUID();
   const { jobId, created } = await withUserContext(ctx.db, ctx, async (tx) => {
     assertCan(await requireMembership(tx, workspaceId), "prompts:manage");
@@ -193,7 +194,11 @@ export async function startPromptObservations(
   return { jobId, created };
 }
 
-export function getPromptObservations(ctx: RequestContext, workspaceId: string, businessId: string) {
+export function getPromptObservations(
+  ctx: RequestContext,
+  workspaceId: string,
+  businessId: string,
+) {
   return withUserContext(ctx.db, ctx, async (tx) => {
     assertCan(await requireMembership(tx, workspaceId), "prompts:read");
     await requireBusiness(tx, workspaceId, businessId);

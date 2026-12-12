@@ -9,7 +9,12 @@ import { startHealthServer } from "./health/server";
 import { startCompetitorDiscoveryWorker } from "./competitors/worker";
 import { startPromptGenerationWorker } from "./prompts/worker";
 import { startBusinessResearchWorker } from "./research/worker";
-import { OpenAIProvider, AnthropicProvider, GeminiProvider, type LLMProvider } from "@avp/llm-providers";
+import {
+  OpenAIProvider,
+  AnthropicProvider,
+  GeminiProvider,
+  type LLMProvider,
+} from "@avp/llm-providers";
 import type { SupportedLlmProvider } from "@avp/shared";
 import { startLLMObservationWorker } from "./observations/worker";
 
@@ -72,13 +77,23 @@ async function main(): Promise<void> {
   if (env.PROMPT_GENERATION_PROVIDER && promptGenerationProvider) {
     log.info({ provider: env.PROMPT_GENERATION_PROVIDER }, "LLM prompt generation enabled");
   }
-  workers.push(startPromptGenerationWorker({
-    connection: redis,
-    db: database.db,
-    log,
-    llmProvider: promptGenerationProvider,
-  }));
-  workers.push(startLLMObservationWorker({ connection: redis, db: database.db, providers: llmProviders, models, log }));
+  workers.push(
+    startPromptGenerationWorker({
+      connection: redis,
+      db: database.db,
+      log,
+      llmProvider: promptGenerationProvider,
+    }),
+  );
+  workers.push(
+    startLLMObservationWorker({
+      connection: redis,
+      db: database.db,
+      providers: llmProviders,
+      models,
+      log,
+    }),
+  );
   log.info({ enabledProviders: Object.keys(llmProviders) }, "LLM observation processor configured");
   if (env.OLOSTEP_API_KEY) {
     workers.push(

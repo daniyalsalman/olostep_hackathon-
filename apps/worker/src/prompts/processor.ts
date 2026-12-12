@@ -49,7 +49,12 @@ export async function runPromptGeneration(deps: PromptGenerationDeps, input: Job
       generated,
       method,
     );
-    const output = { method, generated: generated.length, added, duplicates: generated.length - added };
+    const output = {
+      method,
+      generated: generated.length,
+      added,
+      duplicates: generated.length - added,
+    };
     await markJobCompleted(db, input.jobId, output);
     await writeAudit(db, {
       workspaceId: input.workspaceId,

@@ -23,10 +23,12 @@ describe("parseEnv", () => {
   });
 
   it("requires a key and model when LLM prompt generation is explicitly enabled", () => {
-    expect(() => parseEnv(workerEnvSchema, {
-      ...validWorker,
-      PROMPT_GENERATION_PROVIDER: "openai",
-    })).toThrow(/PROMPT_GENERATION_PROVIDER/);
+    expect(() =>
+      parseEnv(workerEnvSchema, {
+        ...validWorker,
+        PROMPT_GENERATION_PROVIDER: "openai",
+      }),
+    ).toThrow(/PROMPT_GENERATION_PROVIDER/);
     const configured = parseEnv(workerEnvSchema, {
       ...validWorker,
       PROMPT_GENERATION_PROVIDER: "openai",
