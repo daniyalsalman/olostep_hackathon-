@@ -43,7 +43,8 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     url.searchParams.set("next", pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
-  if (authenticated && (pathname === "/sign-in" || pathname === "/sign-up")) {
+  // Signed-in visitors skip the landing and auth pages and go straight to the app.
+  if (authenticated && (pathname === "/" || pathname === "/sign-in" || pathname === "/sign-up")) {
     const url = request.nextUrl.clone();
     url.pathname = APP_HOME;
     url.search = "";

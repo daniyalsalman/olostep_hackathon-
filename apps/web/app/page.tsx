@@ -1,4 +1,6 @@
 import { BarChart3, FileSearch, Lightbulb, Radar, Tags, Users } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 const workflow = [
   { icon: FileSearch, title: "Research", body: "Map your website and public presence." },
@@ -25,6 +27,14 @@ export default function HomePage() {
           Results reflect observed API outputs under documented test conditions. They do not
           guarantee what every user sees.
         </p>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link href="/sign-up">Create account</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/sign-in">Sign in</Link>
+          </Button>
+        </div>
       </section>
 
       <section aria-labelledby="workflow-heading" className="flex flex-col gap-6">
