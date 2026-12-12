@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/feedback/states";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ApiClientError } from "@/lib/api/client";
+import { CompetitorsPanel } from "../competitors/competitors-panel";
 import { ResearchPanel } from "../research/research-panel";
 import { useWorkspace } from "../workspaces/hooks";
 import { useBusiness, useBusinessVersions, useDeleteBusiness } from "./hooks";
@@ -51,6 +52,9 @@ export function BusinessProfile({
   const del = useDeleteBusiness(workspaceId);
   const canManage = workspace.data ? can(workspace.data.role, "businesses:manage") : false;
   const canResearch = workspace.data ? can(workspace.data.role, "research:run") : false;
+  const canManageCompetitors = workspace.data
+    ? can(workspace.data.role, "competitors:manage")
+    : false;
 
   if (q.isPending) return <Skeleton className="h-64" />;
   if (q.isError) {
@@ -150,6 +154,12 @@ export function BusinessProfile({
         businessId={b.id}
         hasWebsite={!!b.website}
         canRun={canResearch}
+      />
+
+      <CompetitorsPanel
+        workspaceId={workspaceId}
+        businessId={b.id}
+        canManage={canManageCompetitors}
       />
 
       <div className="grid gap-6 sm:grid-cols-2">

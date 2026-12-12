@@ -38,7 +38,7 @@ const path = (ws: string, id: string) =>
 const key = (ws: string, id: string) => [...businessKeys.detail(ws, id), "research"] as const;
 const ACTIVE = new Set(["queued", "delayed", "running"]);
 
-export const isActiveJob = (job: ResearchJobDto | undefined) => !!job && ACTIVE.has(job.status);
+export const isActiveJob = (job: { status: string } | undefined) => !!job && ACTIVE.has(job.status);
 
 export function useBusinessResearch(ws: string, id: string) {
   const qc = useQueryClient();
