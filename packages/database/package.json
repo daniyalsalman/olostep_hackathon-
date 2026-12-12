@@ -1,0 +1,33 @@
+{
+  "name": "@avp/database",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:check": "drizzle-kit check"
+  },
+  "dependencies": {
+    "@avp/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "postgres": "4.3.0"
+  },
+  "devDependencies": {
+    "@avp/eslint-config": "workspace:*",
+    "@electric-sql/pglite": "0.6.3",
+    "@types/node": "24.19.5",
+    "drizzle-kit": "0.31.11",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
