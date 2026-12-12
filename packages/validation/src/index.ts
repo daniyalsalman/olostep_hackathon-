@@ -6,3 +6,4 @@ export * from "./prompts";
 export * from "./llm";
 export * from "./monitoring";
 export * from "./visibility";
+export * from "./recommendations";
