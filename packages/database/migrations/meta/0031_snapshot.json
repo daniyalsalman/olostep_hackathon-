@@ -176,12 +176,8 @@
           "name": "workspace_invitations_workspace_id_workspaces_id_fk",
           "tableFrom": "workspace_invitations",
           "tableTo": "workspaces",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -189,12 +185,8 @@
           "name": "workspace_invitations_invited_by_users_id_fk",
           "tableFrom": "workspace_invitations",
           "tableTo": "users",
-          "columnsFrom": [
-            "invited_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["invited_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -305,12 +297,8 @@
           "name": "workspace_members_workspace_id_workspaces_id_fk",
           "tableFrom": "workspace_members",
           "tableTo": "workspaces",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -318,12 +306,8 @@
           "name": "workspace_members_user_id_users_id_fk",
           "tableFrom": "workspace_members",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -422,12 +406,8 @@
           "name": "workspaces_owner_user_id_users_id_fk",
           "tableFrom": "workspaces",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -531,12 +511,8 @@
           "name": "audit_logs_workspace_id_workspaces_id_fk",
           "tableFrom": "audit_logs",
           "tableTo": "workspaces",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -544,12 +520,8 @@
           "name": "audit_logs_actor_id_users_id_fk",
           "tableFrom": "audit_logs",
           "tableTo": "users",
-          "columnsFrom": [
-            "actor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["actor_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -773,12 +745,8 @@
           "name": "jobs_workspace_id_workspaces_id_fk",
           "tableFrom": "jobs",
           "tableTo": "workspaces",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -786,12 +754,8 @@
           "name": "jobs_initiated_by_users_id_fk",
           "tableFrom": "jobs",
           "tableTo": "users",
-          "columnsFrom": [
-            "initiated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["initiated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -910,14 +874,8 @@
           "name": "brand_aliases_business_fk",
           "tableFrom": "brand_aliases",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1047,14 +1005,8 @@
           "name": "business_identifiers_business_fk",
           "tableFrom": "business_identifiers",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1208,14 +1160,8 @@
           "name": "business_locations_business_fk",
           "tableFrom": "business_locations",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1322,14 +1268,8 @@
           "name": "business_products_business_fk",
           "tableFrom": "business_products",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1430,12 +1370,8 @@
           "name": "business_profiles_changed_by_users_id_fk",
           "tableFrom": "business_profiles",
           "tableTo": "users",
-          "columnsFrom": [
-            "changed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["changed_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1443,14 +1379,8 @@
           "name": "business_profiles_business_fk",
           "tableFrom": "business_profiles",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1552,14 +1482,8 @@
           "name": "business_services_business_fk",
           "tableFrom": "business_services",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1751,12 +1675,8 @@
           "name": "businesses_workspace_id_workspaces_id_fk",
           "tableFrom": "businesses",
           "tableTo": "workspaces",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1764,12 +1684,8 @@
           "name": "businesses_created_by_users_id_fk",
           "tableFrom": "businesses",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1779,10 +1695,7 @@
         "businesses_id_workspace_key": {
           "name": "businesses_id_workspace_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "workspace_id"
-          ]
+          "columns": ["id", "workspace_id"]
         }
       },
       "policies": {},
@@ -1932,12 +1845,8 @@
           "name": "crawled_pages_job_id_jobs_id_fk",
           "tableFrom": "crawled_pages",
           "tableTo": "jobs",
-          "columnsFrom": [
-            "job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["job_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1945,14 +1854,8 @@
           "name": "crawled_pages_business_fk",
           "tableFrom": "crawled_pages",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2047,12 +1950,8 @@
           "name": "discovered_urls_job_id_jobs_id_fk",
           "tableFrom": "discovered_urls",
           "tableTo": "jobs",
-          "columnsFrom": [
-            "job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["job_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2060,14 +1959,8 @@
           "name": "discovered_urls_business_fk",
           "tableFrom": "discovered_urls",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2155,12 +2048,8 @@
           "name": "competitor_observations_job_id_jobs_id_fk",
           "tableFrom": "competitor_observations",
           "tableTo": "jobs",
-          "columnsFrom": [
-            "job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["job_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2168,14 +2057,8 @@
           "name": "competitor_observations_competitor_fk",
           "tableFrom": "competitor_observations",
           "tableTo": "competitors",
-          "columnsFrom": [
-            "competitor_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["competitor_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2368,12 +2251,8 @@
           "name": "competitors_discovered_by_job_id_jobs_id_fk",
           "tableFrom": "competitors",
           "tableTo": "jobs",
-          "columnsFrom": [
-            "discovered_by_job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["discovered_by_job_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2381,12 +2260,8 @@
           "name": "competitors_created_by_users_id_fk",
           "tableFrom": "competitors",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2394,14 +2269,8 @@
           "name": "competitors_business_fk",
           "tableFrom": "competitors",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2411,10 +2280,7 @@
         "competitors_id_workspace_key": {
           "name": "competitors_id_workspace_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "workspace_id"
-          ]
+          "columns": ["id", "workspace_id"]
         }
       },
       "policies": {},
@@ -2650,12 +2516,8 @@
           "name": "prompts_generation_job_id_jobs_id_fk",
           "tableFrom": "prompts",
           "tableTo": "jobs",
-          "columnsFrom": [
-            "generation_job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["generation_job_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2663,12 +2525,8 @@
           "name": "prompts_created_by_users_id_fk",
           "tableFrom": "prompts",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2676,12 +2534,8 @@
           "name": "prompts_approved_by_users_id_fk",
           "tableFrom": "prompts",
           "tableTo": "users",
-          "columnsFrom": [
-            "approved_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["approved_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2689,14 +2543,8 @@
           "name": "prompts_business_fk",
           "tableFrom": "prompts",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2706,10 +2554,7 @@
         "prompts_id_workspace_key": {
           "name": "prompts_id_workspace_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "workspace_id"
-          ]
+          "columns": ["id", "workspace_id"]
         }
       },
       "policies": {},
@@ -2973,12 +2818,8 @@
           "name": "llm_observations_job_id_jobs_id_fk",
           "tableFrom": "llm_observations",
           "tableTo": "jobs",
-          "columnsFrom": [
-            "job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["job_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2986,12 +2827,8 @@
           "name": "llm_observations_monitoring_run_id_monitoring_runs_id_fk",
           "tableFrom": "llm_observations",
           "tableTo": "monitoring_runs",
-          "columnsFrom": [
-            "monitoring_run_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["monitoring_run_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2999,14 +2836,8 @@
           "name": "llm_observations_business_fk",
           "tableFrom": "llm_observations",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3014,14 +2845,8 @@
           "name": "llm_observations_prompt_fk",
           "tableFrom": "llm_observations",
           "tableTo": "prompts",
-          "columnsFrom": [
-            "prompt_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["prompt_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3031,19 +2856,12 @@
         "llm_observations_id_workspace_key": {
           "name": "llm_observations_id_workspace_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "workspace_id"
-          ]
+          "columns": ["id", "workspace_id"]
         },
         "llm_observations_id_workspace_business_key": {
           "name": "llm_observations_id_workspace_business_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "workspace_id",
-            "business_id"
-          ]
+          "columns": ["id", "workspace_id", "business_id"]
         }
       },
       "policies": {},
@@ -3210,12 +3028,8 @@
           "name": "monitoring_configs_updated_by_users_id_fk",
           "tableFrom": "monitoring_configs",
           "tableTo": "users",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3223,14 +3037,8 @@
           "name": "monitoring_configs_business_fk",
           "tableFrom": "monitoring_configs",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3432,12 +3240,8 @@
           "name": "monitoring_runs_triggered_by_users_id_fk",
           "tableFrom": "monitoring_runs",
           "tableTo": "users",
-          "columnsFrom": [
-            "triggered_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["triggered_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3445,12 +3249,8 @@
           "name": "monitoring_runs_job_id_jobs_id_fk",
           "tableFrom": "monitoring_runs",
           "tableTo": "jobs",
-          "columnsFrom": [
-            "job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["job_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3458,14 +3258,8 @@
           "name": "monitoring_runs_business_fk",
           "tableFrom": "monitoring_runs",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3475,10 +3269,7 @@
         "monitoring_runs_id_workspace_key": {
           "name": "monitoring_runs_id_workspace_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "workspace_id"
-          ]
+          "columns": ["id", "workspace_id"]
         }
       },
       "policies": {},
@@ -3619,12 +3410,8 @@
           "name": "observation_citations_competitor_id_competitors_id_fk",
           "tableFrom": "observation_citations",
           "tableTo": "competitors",
-          "columnsFrom": [
-            "competitor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["competitor_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3632,14 +3419,8 @@
           "name": "observation_citations_observation_fk",
           "tableFrom": "observation_citations",
           "tableTo": "llm_observations",
-          "columnsFrom": [
-            "observation_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["observation_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3843,12 +3624,8 @@
           "name": "observation_entities_competitor_id_competitors_id_fk",
           "tableFrom": "observation_entities",
           "tableTo": "competitors",
-          "columnsFrom": [
-            "competitor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["competitor_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3856,12 +3633,8 @@
           "name": "observation_entities_corrected_by_users_id_fk",
           "tableFrom": "observation_entities",
           "tableTo": "users",
-          "columnsFrom": [
-            "corrected_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["corrected_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3869,14 +3642,8 @@
           "name": "observation_entities_observation_fk",
           "tableFrom": "observation_entities",
           "tableTo": "llm_observations",
-          "columnsFrom": [
-            "observation_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["observation_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3988,16 +3755,8 @@
           "name": "recommendation_evidence_recommendation_fk",
           "tableFrom": "recommendation_evidence",
           "tableTo": "recommendations",
-          "columnsFrom": [
-            "recommendation_id",
-            "workspace_id",
-            "business_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id",
-            "business_id"
-          ],
+          "columnsFrom": ["recommendation_id", "workspace_id", "business_id"],
+          "columnsTo": ["id", "workspace_id", "business_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4005,16 +3764,8 @@
           "name": "recommendation_evidence_observation_fk",
           "tableFrom": "recommendation_evidence",
           "tableTo": "llm_observations",
-          "columnsFrom": [
-            "observation_id",
-            "workspace_id",
-            "business_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id",
-            "business_id"
-          ],
+          "columnsFrom": ["observation_id", "workspace_id", "business_id"],
+          "columnsTo": ["id", "workspace_id", "business_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4110,12 +3861,8 @@
           "name": "recommendation_status_history_changed_by_users_id_fk",
           "tableFrom": "recommendation_status_history",
           "tableTo": "users",
-          "columnsFrom": [
-            "changed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["changed_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4123,16 +3870,8 @@
           "name": "recommendation_status_history_recommendation_fk",
           "tableFrom": "recommendation_status_history",
           "tableTo": "recommendations",
-          "columnsFrom": [
-            "recommendation_id",
-            "workspace_id",
-            "business_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id",
-            "business_id"
-          ],
+          "columnsFrom": ["recommendation_id", "workspace_id", "business_id"],
+          "columnsTo": ["id", "workspace_id", "business_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4325,12 +4064,8 @@
           "name": "recommendations_generation_job_id_jobs_id_fk",
           "tableFrom": "recommendations",
           "tableTo": "jobs",
-          "columnsFrom": [
-            "generation_job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["generation_job_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4338,12 +4073,8 @@
           "name": "recommendations_created_by_users_id_fk",
           "tableFrom": "recommendations",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4351,14 +4082,8 @@
           "name": "recommendations_business_fk",
           "tableFrom": "recommendations",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4368,11 +4093,7 @@
         "recommendations_id_workspace_business_key": {
           "name": "recommendations_id_workspace_business_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "workspace_id",
-            "business_id"
-          ]
+          "columns": ["id", "workspace_id", "business_id"]
         }
       },
       "policies": {},
@@ -4493,12 +4214,8 @@
           "name": "report_schedules_created_by_users_id_fk",
           "tableFrom": "report_schedules",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4506,14 +4223,8 @@
           "name": "report_schedules_business_fk",
           "tableFrom": "report_schedules",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4523,10 +4234,7 @@
         "report_schedules_business_type_key": {
           "name": "report_schedules_business_type_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "business_id",
-            "report_type"
-          ]
+          "columns": ["business_id", "report_type"]
         }
       },
       "policies": {},
@@ -4695,12 +4403,8 @@
           "name": "reports_job_id_jobs_id_fk",
           "tableFrom": "reports",
           "tableTo": "jobs",
-          "columnsFrom": [
-            "job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["job_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4708,12 +4412,8 @@
           "name": "reports_schedule_id_report_schedules_id_fk",
           "tableFrom": "reports",
           "tableTo": "report_schedules",
-          "columnsFrom": [
-            "schedule_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["schedule_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4721,12 +4421,8 @@
           "name": "reports_created_by_users_id_fk",
           "tableFrom": "reports",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4734,14 +4430,8 @@
           "name": "reports_business_fk",
           "tableFrom": "reports",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4751,10 +4441,7 @@
         "reports_id_workspace_key": {
           "name": "reports_id_workspace_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "workspace_id"
-          ]
+          "columns": ["id", "workspace_id"]
         }
       },
       "policies": {},
@@ -4821,14 +4508,8 @@
           "name": "alert_settings_business_fk",
           "tableFrom": "alert_settings",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id",
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id",
-            "workspace_id"
-          ],
+          "columnsFrom": ["business_id", "workspace_id"],
+          "columnsTo": ["id", "workspace_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4904,12 +4585,8 @@
           "name": "notification_preferences_workspace_id_workspaces_id_fk",
           "tableFrom": "notification_preferences",
           "tableTo": "workspaces",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4917,12 +4594,8 @@
           "name": "notification_preferences_user_id_users_id_fk",
           "tableFrom": "notification_preferences",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4932,11 +4605,7 @@
         "notification_preferences_key": {
           "name": "notification_preferences_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "workspace_id",
-            "user_id",
-            "notification_type"
-          ]
+          "columns": ["workspace_id", "user_id", "notification_type"]
         }
       },
       "policies": {},
@@ -5081,12 +4750,8 @@
           "name": "notifications_workspace_id_workspaces_id_fk",
           "tableFrom": "notifications",
           "tableTo": "workspaces",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5094,12 +4759,8 @@
           "name": "notifications_user_id_users_id_fk",
           "tableFrom": "notifications",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5107,12 +4768,8 @@
           "name": "notifications_business_id_businesses_id_fk",
           "tableFrom": "notifications",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["business_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5122,10 +4779,7 @@
         "notifications_user_dedup_key": {
           "name": "notifications_user_dedup_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "user_id",
-            "dedup_key"
-          ]
+          "columns": ["user_id", "dedup_key"]
         }
       },
       "policies": {},
@@ -5275,12 +4929,8 @@
           "name": "usage_events_workspace_id_workspaces_id_fk",
           "tableFrom": "usage_events",
           "tableTo": "workspaces",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5288,12 +4938,8 @@
           "name": "usage_events_business_id_businesses_id_fk",
           "tableFrom": "usage_events",
           "tableTo": "businesses",
-          "columnsFrom": [
-            "business_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["business_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -5301,12 +4947,8 @@
           "name": "usage_events_job_id_jobs_id_fk",
           "tableFrom": "usage_events",
           "tableTo": "jobs",
-          "columnsFrom": [
-            "job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["job_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -5365,12 +5007,8 @@
           "name": "workspace_limits_workspace_id_workspaces_id_fk",
           "tableFrom": "workspace_limits",
           "tableTo": "workspaces",
-          "columnsFrom": [
-            "workspace_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5399,20 +5037,12 @@
     "public.member_status": {
       "name": "member_status",
       "schema": "public",
-      "values": [
-        "active",
-        "suspended"
-      ]
+      "values": ["active", "suspended"]
     },
     "public.workspace_role": {
       "name": "workspace_role",
       "schema": "public",
-      "values": [
-        "owner",
-        "admin",
-        "analyst",
-        "viewer"
-      ]
+      "values": ["owner", "admin", "analyst", "viewer"]
     },
     "public.job_status": {
       "name": "job_status",
@@ -5443,70 +5073,37 @@
     "public.business_model": {
       "name": "business_model",
       "schema": "public",
-      "values": [
-        "b2b",
-        "b2c",
-        "both"
-      ]
+      "values": ["b2b", "b2c", "both"]
     },
     "public.data_source": {
       "name": "data_source",
       "schema": "public",
-      "values": [
-        "user",
-        "inferred"
-      ]
+      "values": ["user", "inferred"]
     },
     "public.identifier_type": {
       "name": "identifier_type",
       "schema": "public",
-      "values": [
-        "domain",
-        "social",
-        "directory",
-        "google_business",
-        "other"
-      ]
+      "values": ["domain", "social", "directory", "google_business", "other"]
     },
     "public.operating_scope": {
       "name": "operating_scope",
       "schema": "public",
-      "values": [
-        "local",
-        "regional",
-        "national",
-        "international"
-      ]
+      "values": ["local", "regional", "national", "international"]
     },
     "public.profile_status": {
       "name": "profile_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "active",
-        "archived"
-      ]
+      "values": ["draft", "active", "archived"]
     },
     "public.competitor_relationship": {
       "name": "competitor_relationship",
       "schema": "public",
-      "values": [
-        "direct",
-        "indirect",
-        "geographic",
-        "product",
-        "service",
-        "alternative"
-      ]
+      "values": ["direct", "indirect", "geographic", "product", "service", "alternative"]
     },
     "public.competitor_status": {
       "name": "competitor_status",
       "schema": "public",
-      "values": [
-        "suggested",
-        "approved",
-        "rejected"
-      ]
+      "values": ["suggested", "approved", "rejected"]
     },
     "public.prompt_category": {
       "name": "prompt_category",
@@ -5529,40 +5126,22 @@
     "public.prompt_cohort": {
       "name": "prompt_cohort",
       "schema": "public",
-      "values": [
-        "branded",
-        "non_branded"
-      ]
+      "values": ["branded", "non_branded"]
     },
     "public.prompt_generation_method": {
       "name": "prompt_generation_method",
       "schema": "public",
-      "values": [
-        "manual",
-        "template",
-        "llm"
-      ]
+      "values": ["manual", "template", "llm"]
     },
     "public.prompt_status": {
       "name": "prompt_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "approved",
-        "paused",
-        "rejected",
-        "archived"
-      ]
+      "values": ["draft", "approved", "paused", "rejected", "archived"]
     },
     "public.monitoring_frequency": {
       "name": "monitoring_frequency",
       "schema": "public",
-      "values": [
-        "manual",
-        "daily",
-        "weekly",
-        "monthly"
-      ]
+      "values": ["manual", "daily", "weekly", "monthly"]
     },
     "public.monitoring_run_status": {
       "name": "monitoring_run_status",
@@ -5581,19 +5160,12 @@
     "public.monitoring_trigger": {
       "name": "monitoring_trigger",
       "schema": "public",
-      "values": [
-        "manual",
-        "scheduled"
-      ]
+      "values": ["manual", "scheduled"]
     },
     "public.citation_source_type": {
       "name": "citation_source_type",
       "schema": "public",
-      "values": [
-        "business",
-        "competitor",
-        "third_party"
-      ]
+      "values": ["business", "competitor", "third_party"]
     },
     "public.entity_match_level": {
       "name": "entity_match_level",
@@ -5610,10 +5182,7 @@
     "public.entity_type": {
       "name": "entity_type",
       "schema": "public",
-      "values": [
-        "target",
-        "competitor"
-      ]
+      "values": ["target", "competitor"]
     },
     "public.recommendation_status": {
       "name": "recommendation_status",
@@ -5630,13 +5199,7 @@
     "public.sentiment": {
       "name": "sentiment",
       "schema": "public",
-      "values": [
-        "positive",
-        "neutral",
-        "negative",
-        "mixed",
-        "unknown"
-      ]
+      "values": ["positive", "neutral", "negative", "mixed", "unknown"]
     },
     "public.strategist_category": {
       "name": "strategist_category",
@@ -5653,49 +5216,27 @@
     "public.strategist_effort": {
       "name": "strategist_effort",
       "schema": "public",
-      "values": [
-        "low",
-        "medium",
-        "high"
-      ]
+      "values": ["low", "medium", "high"]
     },
     "public.strategist_priority": {
       "name": "strategist_priority",
       "schema": "public",
-      "values": [
-        "low",
-        "medium",
-        "high",
-        "critical"
-      ]
+      "values": ["low", "medium", "high", "critical"]
     },
     "public.strategist_status": {
       "name": "strategist_status",
       "schema": "public",
-      "values": [
-        "suggested",
-        "approved",
-        "in_progress",
-        "completed",
-        "dismissed"
-      ]
+      "values": ["suggested", "approved", "in_progress", "completed", "dismissed"]
     },
     "public.report_frequency": {
       "name": "report_frequency",
       "schema": "public",
-      "values": [
-        "weekly",
-        "monthly"
-      ]
+      "values": ["weekly", "monthly"]
     },
     "public.report_status": {
       "name": "report_status",
       "schema": "public",
-      "values": [
-        "generating",
-        "ready",
-        "failed"
-      ]
+      "values": ["generating", "ready", "failed"]
     },
     "public.report_type": {
       "name": "report_type",
@@ -5713,12 +5254,7 @@
     "public.email_status": {
       "name": "email_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "sent",
-        "failed",
-        "skipped"
-      ]
+      "values": ["pending", "sent", "failed", "skipped"]
     },
     "public.notification_type": {
       "name": "notification_type",
