@@ -1,0 +1,107 @@
+import type { MetricObservation } from "@avp/shared";
+import { and, desc, eq, gte, inArray } from "drizzle-orm";
+import type { Database } from "../client";
+import { llmObservations, observationCitations, observationEntities, prompts } from "../schema";
+
+export const MAX_METRIC_OBSERVATIONS = 5_000;
+
+/**
+ * Loads observations with their classifications in the shape `computeMetrics` expects.
+ * Member-facing: call inside withUserContext (RLS limits rows to the caller's workspaces).
+ */
+export async function loadMetricObservations(
+  tx: Database,
+  businessId: string,
+  filters: { since?: Date; runId?: string } = {},
+): Promise<MetricObservation[]> {
+  const rows = await tx
+    .select({
+      id: llmObservations.id,
+      status: llmObservations.status,
+      provider: llmObservations.provider,
+      mode: llmObservations.mode,
+      runId: llmObservations.monitoringRunId,
+      observedAt: llmObservations.observedAt,
+      classifiedAt: llmObservations.classifiedAt,
+      promptId: prompts.id,
+      promptText: prompts.text,
+      cohort: prompts.cohort,
+      category: prompts.category,
+    })
+    .from(llmObservations)
+    .innerJoin(prompts, eq(prompts.id, llmObservations.promptId))
+    .where(
+      and(
+        eq(llmObservations.businessId, businessId),
+        filters.since ? gte(llmObservations.observedAt, filters.since) : undefined,
+        filters.runId ? eq(llmObservations.monitoringRunId, filters.runId) : undefined,
+      ),
+    )
+    .orderBy(desc(llmObservations.observedAt))
+    .limit(MAX_METRIC_OBSERVATIONS);
+  const ids = rows.map((r) => r.id);
+  const [entities, citations] = ids.length
+    ? await Promise.all([
+        tx
+          .select({
+            observationId: observationEntities.observationId,
+            entityType: observationEntities.entityType,
+            competitorId: observationEntities.competitorId,
+            name: observationEntities.entityName,
+            mentioned: observationEntities.mentioned,
+            recommendationStatus: observationEntities.recommendationStatus,
+            sentiment: observationEntities.sentiment,
+            listPosition: observationEntities.listPosition,
+          })
+          .from(observationEntities)
+          .where(inArray(observationEntities.observationId, ids)),
+        tx
+          .select({
+            observationId: observationCitations.observationId,
+            domain: observationCitations.domain,
+            sourceType: observationCitations.sourceType,
+          })
+          .from(observationCitations)
+          .where(inArray(observationCitations.observationId, ids)),
+      ])
+    : [[], []];
+
+  const entitiesBy = new Map<string, typeof entities>();
+  for (const e of entities)
+    entitiesBy.set(e.observationId, [...(entitiesBy.get(e.observationId) ?? []), e]);
+  const citesBy = new Map<string, typeof citations>();
+  for (const c of citations)
+    citesBy.set(c.observationId, [...(citesBy.get(c.observationId) ?? []), c]);
+
+  return rows.map((r) => {
+    const ents = entitiesBy.get(r.id) ?? [];
+    const toResult = (e: (typeof ents)[number]) => ({
+      key: e.competitorId ?? "target",
+      name: e.name,
+      mentioned: e.mentioned,
+      recommendationStatus: e.recommendationStatus,
+      sentiment: e.sentiment,
+      listPosition: e.listPosition,
+    });
+    const target = ents.find((e) => e.entityType === "target");
+    return {
+      id: r.id,
+      status: r.status as MetricObservation["status"],
+      provider: r.provider,
+      mode: r.mode,
+      cohort: r.cohort,
+      category: r.category,
+      promptId: r.promptId,
+      promptText: r.promptText,
+      runId: r.runId,
+      observedAt: r.observedAt.toISOString(),
+      classified: !!r.classifiedAt,
+      target: target ? toResult(target) : null,
+      competitors: ents.filter((e) => e.entityType === "competitor").map(toResult),
+      citationDomains: (citesBy.get(r.id) ?? []).map((c) => ({
+        domain: c.domain,
+        sourceType: c.sourceType,
+      })),
+    };
+  });
+}
