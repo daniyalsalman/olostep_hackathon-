@@ -61,7 +61,7 @@ export function WorkspaceList() {
           {data.map((ws) => (
             <li key={ws.id}>
               <Link
-                href={`/workspaces/${ws.id}/settings`}
+                href={`/workspaces/${ws.id}/businesses`}
                 className="flex items-center justify-between px-4 py-3 hover:bg-muted focus-visible:bg-muted"
               >
                 <div className="flex flex-col">
