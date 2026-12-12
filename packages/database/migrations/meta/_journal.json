@@ -92,6 +92,20 @@
       "when": 1797091270276,
       "tag": "0012_competitors_security",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797092380696,
+      "tag": "0013_prompts",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797092383518,
+      "tag": "0014_prompts_security",
+      "breakpoints": true
     }
   ]
 }

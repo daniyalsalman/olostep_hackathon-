@@ -10,3 +10,4 @@ export * from "./repositories/businesses";
 export * from "./repositories/research";
 export * from "./repositories/jobs";
 export * from "./repositories/competitors";
+export * from "./repositories/prompts";

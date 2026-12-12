@@ -4,3 +4,4 @@ export * from "./system";
 export * from "./businesses";
 export * from "./sources";
 export * from "./competitors";
+export * from "./prompts";
