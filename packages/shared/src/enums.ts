@@ -53,6 +53,32 @@ export type PromptCategory = (typeof PROMPT_CATEGORIES)[number];
 export const PROMPT_COHORTS = ["branded", "non_branded"] as const;
 export type PromptCohort = (typeof PROMPT_COHORTS)[number];
 
+/** Lifecycle for evidence-backed strategist recommendations. */
+export const STRATEGIST_STATUSES = [
+  "suggested",
+  "approved",
+  "in_progress",
+  "completed",
+  "dismissed",
+] as const;
+export type StrategistStatus = (typeof STRATEGIST_STATUSES)[number];
+
+export const STRATEGIST_CATEGORIES = [
+  "content",
+  "citations",
+  "entity_consistency",
+  "reputation",
+  "technical",
+  "competitive_gap",
+] as const;
+export type StrategistCategory = (typeof STRATEGIST_CATEGORIES)[number];
+
+export const STRATEGIST_PRIORITIES = ["low", "medium", "high", "critical"] as const;
+export type StrategistPriority = (typeof STRATEGIST_PRIORITIES)[number];
+
+export const STRATEGIST_EFFORTS = ["low", "medium", "high"] as const;
+export type StrategistEffort = (typeof STRATEGIST_EFFORTS)[number];
+
 /** Persistent job states (PostgreSQL is the audit record; BullMQ only executes). */
 export const JOB_STATUSES = [
   "queued",

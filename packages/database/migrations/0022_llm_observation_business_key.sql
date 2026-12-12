@@ -1,0 +1,1 @@
+ALTER TABLE "llm_observations" ADD CONSTRAINT "llm_observations_id_workspace_business_key" UNIQUE("id","workspace_id","business_id");

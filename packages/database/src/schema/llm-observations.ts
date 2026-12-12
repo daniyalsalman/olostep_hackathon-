@@ -71,6 +71,7 @@ export const llmObservations = pgTable(
       foreignColumns: [prompts.id, prompts.workspaceId],
     }).onDelete("cascade"),
     unique("llm_observations_id_workspace_key").on(t.id, t.workspaceId),
+    unique("llm_observations_id_workspace_business_key").on(t.id, t.workspaceId, t.businessId),
     uniqueIndex("llm_observations_idempotency_key").on(t.idempotencyKey),
     index("llm_observations_business_observed_idx").on(t.businessId, t.observedAt.desc()),
     index("llm_observations_run_idx")

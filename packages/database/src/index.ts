@@ -16,3 +16,4 @@ export * from "./repositories/llm-observations";
 export * from "./repositories/monitoring";
 export * from "./repositories/classification";
 export * from "./repositories/visibility";
+export * from "./repositories/recommendations";

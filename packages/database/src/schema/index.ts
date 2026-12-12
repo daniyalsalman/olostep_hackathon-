@@ -8,3 +8,4 @@ export * from "./prompts";
 export * from "./llm-observations";
 export * from "./monitoring";
 export * from "./classification";
+export * from "./recommendations";

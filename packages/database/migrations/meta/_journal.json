@@ -155,6 +155,20 @@
       "when": 1797105613700,
       "tag": "0021_classification_security",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797107556392,
+      "tag": "0022_llm_observation_business_key",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797107586804,
+      "tag": "0023_strategist_recommendations",
+      "breakpoints": true
     }
   ]
 }
