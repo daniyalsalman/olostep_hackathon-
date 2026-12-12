@@ -149,3 +149,13 @@ and full workspace checks pass. Supabase and Redis end-to-end verification is al
 The initial strategist slice is not Phase 11 complete. Its findings are deterministic signals from
 observed answers, not population-wide rankings or proof of causation. Review `PHASE_11_STRATEGIST_PLAN.md`
 and ADR 0003 for the agreed scope and extension criteria.
+
+## Phase 12 — Reports (Module 16)
+
+| ID     | Task                                                                       | Status             | Evidence / notes                                                              |
+| ------ | -------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| P12-01 | `reports` table, RLS, `app.request_report` (analyst+, bounded period)      | COMPLETED (PGlite) | Migrations 0024–0025; write-once snapshot, tenant isolation and role tests    |
+| P12-02 | Pure snapshot builder (7 report types, segments never merged) + CSV export | COMPLETED          | `@avp/shared` reports.ts; 4 unit tests incl. CSV escaping / formula injection |
+| P12-03 | `reporting` worker                                                         | COMPLETED (PGlite) | Idempotent on redelivery; failures mark report failed on final attempt        |
+| P12-04 | Reports API, list/generate page, report view, CSV/JSON export, print/PDF   | IN_REVIEW          | Service tests pass; not yet viewed with live data                             |
+| P12-05 | Server-side PDF, scheduled reports, email delivery                         | BACKLOG            | PDF via browser print for now; scheduling and email belong with notifications |

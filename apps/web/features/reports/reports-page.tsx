@@ -1,0 +1,151 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { FileText } from "lucide-react";
+import { can } from "@avp/auth";
+import {
+  REPORT_DEFAULT_DAYS,
+  REPORT_TYPE_LABELS,
+  REPORT_TYPES,
+  type ReportType,
+} from "@avp/shared";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { EmptyState, ErrorState, Skeleton } from "@/components/feedback/states";
+import { useWorkspace } from "../workspaces/hooks";
+import { useCreateReport, useReports } from "./hooks";
+
+const PERIODS = [7, 30, 90] as const;
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString();
+
+const STATUS_STYLE = {
+  generating: "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100",
+  ready: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100",
+  failed: "bg-red-100 text-red-900 dark:bg-red-900/40 dark:text-red-100",
+} as const;
+
+export function ReportsPage({
+  workspaceId,
+  businessId,
+}: {
+  workspaceId: string;
+  businessId: string;
+}) {
+  const workspace = useWorkspace(workspaceId);
+  const canGenerate = workspace.data ? can(workspace.data.role, "reports:generate") : false;
+  const reports = useReports(workspaceId, businessId);
+  const create = useCreateReport(workspaceId, businessId);
+  const [type, setType] = useState<ReportType>("visibility_audit");
+  const [days, setDays] = useState<number>(REPORT_DEFAULT_DAYS.visibility_audit);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-semibold">Reports</h1>
+          <p className="text-muted-foreground text-sm">
+            Reports are frozen when generated: later monitoring never changes them.
+          </p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/workspaces/${workspaceId}/businesses/${businessId}`}>Back to business</Link>
+        </Button>
+      </div>
+
+      {canGenerate && (
+        <form
+          className="flex flex-wrap items-end gap-3 rounded-lg border p-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            create.mutate({ reportType: type, days });
+          }}
+        >
+          <label className="flex flex-col gap-1 text-sm">
+            Report type
+            <select
+              className="bg-background h-9 rounded-md border px-2"
+              value={type}
+              onChange={(e) => {
+                const t = e.target.value as ReportType;
+                setType(t);
+                setDays(REPORT_DEFAULT_DAYS[t]);
+              }}
+            >
+              {REPORT_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {REPORT_TYPE_LABELS[t]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            Period
+            <select
+              className="bg-background h-9 rounded-md border px-2"
+              value={days}
+              onChange={(e) => setDays(Number(e.target.value))}
+            >
+              {PERIODS.map((d) => (
+                <option key={d} value={d}>
+                  Last {d} days
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit" disabled={create.isPending}>
+            <FileText aria-hidden /> {create.isPending ? "Requesting…" : "Generate report"}
+          </Button>
+          {create.error && <Alert>{create.error.message}</Alert>}
+        </form>
+      )}
+
+      {reports.isPending ? (
+        <Skeleton className="h-32" />
+      ) : reports.error ? (
+        <ErrorState message={reports.error.message} onRetry={() => void reports.refetch()} />
+      ) : reports.data.length === 0 ? (
+        <EmptyState title="No reports yet">
+          Generate a report to capture visibility metrics for a period.
+        </EmptyState>
+      ) : (
+        <ul className="divide-y rounded-lg border">
+          {reports.data.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
+              <div>
+                <p className="font-medium">
+                  {r.status === "ready" ? (
+                    <Link
+                      className="underline-offset-4 hover:underline"
+                      href={`/workspaces/${workspaceId}/reports/${r.id}`}
+                    >
+                      {r.title}
+                    </Link>
+                  ) : (
+                    REPORT_TYPE_LABELS[r.reportType]
+                  )}
+                </p>
+                <p className="text-muted-foreground text-sm">
+                  {fmtDate(r.periodStart)} – {fmtDate(r.periodEnd)}
+                  {r.generatedAt && ` · generated ${new Date(r.generatedAt).toLocaleString()}`}
+                </p>
+                {r.error && (
+                  <p className="text-sm text-red-700 dark:text-red-300">{r.error.message}</p>
+                )}
+              </div>
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[r.status]}`}
+              >
+                {r.status === "generating"
+                  ? "Generating…"
+                  : r.status === "ready"
+                    ? "Ready"
+                    : "Failed"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

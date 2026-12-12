@@ -1,7 +1,7 @@
 "use client";
 
 import { can } from "@avp/auth";
-import { Activity, ArrowLeft, BarChart3, MessageSquareText, Pencil } from "lucide-react";
+import { Activity, ArrowLeft, BarChart3, FileText, MessageSquareText, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -109,6 +109,11 @@ export function BusinessProfile({
           <Button asChild size="sm" variant="outline">
             <Link href={`/workspaces/${workspaceId}/businesses/${b.id}/monitoring`}>
               <Activity aria-hidden /> Monitoring
+            </Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href={`/workspaces/${workspaceId}/businesses/${b.id}/reports`}>
+              <FileText aria-hidden /> Reports
             </Link>
           </Button>
           {canManage && (

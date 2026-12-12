@@ -112,4 +112,21 @@ facts, inferences, suggested actions and uncertainty. The worker does not make e
 The review lifecycle is `suggested → approved → in_progress → completed`, with dismissal allowed
 from non-terminal states. Reuse the same UUID `idempotencyKey` when retrying a request.
 
+### Reports
+
+| Method | Path                                                  | Body                    | Permission         | Response                                                       |
+| ------ | ----------------------------------------------------- | ----------------------- | ------------------ | -------------------------------------------------------------- |
+| GET    | `/workspaces/:id/businesses/:businessId/reports`      | —                       | `reports:read`     | `[{ id, reportType, status, title, periodStart, periodEnd }]`  |
+| POST   | `/workspaces/:id/businesses/:businessId/reports`      | `{ reportType, days? }` | `reports:generate` | 202 `{ reportId, jobId }`; queue `reporting`                   |
+| GET    | `/workspaces/:id/reports/:reportId`                   | —                       | `reports:read`     | `{ ...report, snapshot }`                                      |
+| GET    | `/workspaces/:id/reports/:reportId/export?format=csv` | —                       | `reports:read`     | File download (`csv` or `json`); 409 until the report is ready |
+
+Report types: `visibility_audit`, `weekly_summary`, `monthly_competitive`, `platform_comparison`,
+`prompt_performance`, `citation_analysis`, `action_plan`. The period ends at request time and
+defaults per type (7 or 30 days, max 365). The worker writes the snapshot once (`report-1`,
+`metrics-1`); later monitoring never changes a generated report. Modes and cohorts are separate
+segments. CSV is long-format (`mode, cohort, scope, subject, metric, value, count, sample`) with
+spreadsheet-formula neutralisation. PDF is produced from the print view in the browser (no server
+renderer yet).
+
 Not yet implemented: `DELETE /me` (needs the Supabase admin API). Tracked in `TASK_REGISTRY.md`.
