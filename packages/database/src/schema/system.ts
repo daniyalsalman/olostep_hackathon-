@@ -26,6 +26,8 @@ export const jobs = pgTable(
     workspaceId: uuid("workspace_id")
       .notNull()
       .references(() => workspaces.id, { onDelete: "cascade" }),
+    /** Optional subject of the job, for listing a business's research history. */
+    businessId: uuid("business_id"),
     jobType: text("job_type").notNull(),
     queueName: text("queue_name").notNull(),
     externalJobId: text("external_job_id"),
@@ -45,6 +47,9 @@ export const jobs = pgTable(
   (t) => [
     index("jobs_workspace_created_idx").on(t.workspaceId, t.createdAt.desc()),
     index("jobs_workspace_status_idx").on(t.workspaceId, t.status),
+    index("jobs_business_created_idx")
+      .on(t.businessId, t.createdAt.desc())
+      .where(sql`${t.businessId} is not null`),
     uniqueIndex("jobs_workspace_idempotency_key")
       .on(t.workspaceId, t.idempotencyKey)
       .where(sql`${t.idempotencyKey} is not null`),
