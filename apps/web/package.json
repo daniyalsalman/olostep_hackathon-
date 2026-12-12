@@ -16,6 +16,7 @@
     "@avp/auth": "workspace:*",
     "@avp/config": "workspace:*",
     "@avp/database": "workspace:*",
+    "@avp/notifications": "workspace:*",
     "@avp/observability": "workspace:*",
     "@avp/shared": "workspace:*",
     "@avp/validation": "workspace:*",

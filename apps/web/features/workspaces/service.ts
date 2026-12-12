@@ -44,7 +44,7 @@ function run<T>(ctx: RequestContext, fn: (tx: Database) => Promise<T>) {
 }
 
 /** Caller's role in a workspace; unknown, foreign and deleted workspaces are all "not found". */
-async function requireMembership(tx: Database, workspaceId: string): Promise<WorkspaceRole> {
+export async function requireMembership(tx: Database, workspaceId: string): Promise<WorkspaceRole> {
   if (!UUID_RE.test(workspaceId)) throw notFound();
   const [row] = await tx
     .select({ role: schema.workspaceMembers.role })

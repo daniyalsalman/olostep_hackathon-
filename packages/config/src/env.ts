@@ -22,10 +22,14 @@ export const publicEnvSchema = z.object({
 export const webServerEnvSchema = publicEnvSchema.extend({
   NODE_ENV: nodeEnv,
   LOG_LEVEL: logLevel,
-  SUPABASE_SECRET_KEY: z.string().min(1),
   DATABASE_URL: z.url(),
-  REDIS_URL: z.url(),
+  // Optional until the features that need them ship (admin auth operations, job enqueueing).
+  SUPABASE_SECRET_KEY: optionalSecret,
+  REDIS_URL: z.url().optional(),
   SENTRY_DSN: z.url().optional(),
+  // Transactional email (Resend). Without a key, invitations fall back to copyable links.
+  RESEND_API_KEY: optionalSecret,
+  EMAIL_FROM: z.string().min(3).optional(),
 });
 
 /** Variables for the background worker. Provider keys are optional until each adapter ships. */

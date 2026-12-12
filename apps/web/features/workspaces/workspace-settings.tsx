@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { ApiClientError } from "@/lib/api/client";
+import { InvitationsSection } from "./invitations-section";
 import { useMe, useMembers, useRemoveMember, useUpdateWorkspace, useWorkspace } from "./hooks";
 import type { MemberDto, WorkspaceDetailDto } from "./types";
 
@@ -43,6 +44,9 @@ export function WorkspaceSettings({ workspaceId }: { workspaceId: string }) {
         <>
           <GeneralSection workspace={workspace.data} />
           <MembersSection workspace={workspace.data} />
+          {can(workspace.data.role, "members:manage") && (
+            <InvitationsSection workspaceId={workspace.data.id} />
+          )}
         </>
       )}
     </div>
