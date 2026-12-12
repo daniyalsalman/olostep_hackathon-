@@ -1,0 +1,19 @@
+node_modules
+.pnpm-store
+.turbo
+dist
+.next
+out
+coverage
+playwright-report
+test-results
+*.tsbuildinfo
+next-env.d.ts
+
+# env files: never commit secrets
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log
