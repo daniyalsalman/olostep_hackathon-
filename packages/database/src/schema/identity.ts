@@ -4,10 +4,9 @@ import { memberStatus, workspaceRole } from "./enums";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date()),
+  // Maintained by the app.set_updated_at trigger (migration 0003), not by the client, so that
+  // column-scoped UPDATE grants for end users do not need to include it.
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 };
 
 /**
