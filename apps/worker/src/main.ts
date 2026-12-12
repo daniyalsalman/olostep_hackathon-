@@ -21,6 +21,7 @@ import type { SupportedLlmProvider } from "@avp/shared";
 import { startMonitoringRunWorker } from "./monitoring/worker";
 import { startScheduler } from "./monitoring/scheduler";
 import { startLLMObservationWorker } from "./observations/worker";
+import { startStrategistWorker } from "./strategist/worker";
 
 /**
  * Worker entrypoint: configuration, logging, Redis and database connectivity, health checks, queue
@@ -111,6 +112,7 @@ async function main(): Promise<void> {
       models,
       log,
     }),
+    startStrategistWorker({ connection: redis, db: database.db, log }),
   );
   workers.push(
     startMonitoringRunWorker({
