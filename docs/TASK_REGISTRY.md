@@ -80,20 +80,20 @@ A task is COMPLETED only with verification evidence (see AGENTS.md, definition o
 
 ## Phase 6 — LLM provider integration
 
-| ID    | Task                                                | Status                      | Evidence / notes                                                                                       |
-| ----- | --------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| P6-01 | Common adapter contract and Zod provider boundaries | COMPLETED                   | `@avp/llm-providers`; normalized response and capability schemas                                       |
-| P6-02 | OpenAI Responses adapter                            | COMPLETED (mocked response) | Web Search tool, citations, usage and approximate user location normalized; live key not verified      |
-| P6-03 | Anthropic Messages adapter                          | COMPLETED (mocked response) | Web Search tool, citations, usage and approximate user location normalized; live key not verified      |
-| P6-04 | Gemini Gen AI adapter                               | COMPLETED (mocked response) | Interactions API, Google Search grounding, annotations and usage normalized; live key not verified     |
-| P6-05 | Testing modes and capability reporting              | COMPLETED                   | Requested mode remains distinct from observed search/grounding; Gemini reports no geo-context support  |
-| P6-06 | Citation normalization and usage capture            | COMPLETED                   | Adapter normalization tests cover URL citations and token usage                                        |
-| P6-07 | Model pricing and provider cost estimates           | BACKLOG                     | Exact rates and grounded-search fees vary by model/provider; no pricing registry implemented           |
-| P6-08 | Provider retries, worker execution and idempotency  | IN_REVIEW                   | BullMQ retries; successful results survive retries; provider-specific rate limits not yet implemented  |
-| P6-09 | Observation persistence, RLS and request API        | COMPLETED (PGlite)          | Migrations 0015–0017; approved prompts only; job payload IDs only; tenant/read and idempotency tests   |
-| P6-10 | Provider health and availability reporting          | BACKLOG                     | Startup configuration is logged safely; no live provider health check endpoint                         |
-| P6-11 | Live provider integration tests                     | BLOCKED                     | Requires OpenAI, Anthropic and Gemini credentials; mocked tests do not establish live API connectivity |
-| P6-12 | Phase 6 regression and package checks               | IN_REVIEW                   | Provider, validation, database and worker checks run; full workspace build/typecheck remains to verify |
+| ID    | Task                                                | Status                      | Evidence / notes                                                                                        |
+| ----- | --------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| P6-01 | Common adapter contract and Zod provider boundaries | COMPLETED                   | `@avp/llm-providers`; normalized response and capability schemas                                        |
+| P6-02 | OpenAI Responses adapter                            | COMPLETED (mocked response) | Web Search tool, citations, usage and approximate user location normalized; live key not verified       |
+| P6-03 | Anthropic Messages adapter                          | COMPLETED (mocked response) | Web Search tool, citations, usage and approximate user location normalized; live key not verified       |
+| P6-04 | Gemini Gen AI adapter                               | COMPLETED (mocked response) | Interactions API, Google Search grounding, annotations and usage normalized; live key not verified      |
+| P6-05 | Testing modes and capability reporting              | COMPLETED                   | Requested mode remains distinct from observed search/grounding; Gemini reports no geo-context support   |
+| P6-06 | Citation normalization and usage capture            | COMPLETED                   | Adapter normalization tests cover URL citations and token usage                                         |
+| P6-07 | Model pricing and provider cost estimates           | BACKLOG                     | Exact rates and grounded-search fees vary by model/provider; no pricing registry implemented            |
+| P6-08 | Provider retries, worker execution and idempotency  | IN_REVIEW                   | BullMQ retries; successful results survive retries; provider-specific rate limits not yet implemented   |
+| P6-09 | Observation persistence, RLS and request API        | COMPLETED (PGlite)          | Migrations 0015–0017; approved prompts only; job payload IDs only; tenant/read and idempotency tests    |
+| P6-10 | Provider health and availability reporting          | BACKLOG                     | Startup configuration is logged safely; no live provider health check endpoint                          |
+| P6-11 | Live provider integration tests                     | BLOCKED                     | Requires OpenAI, Anthropic and Gemini credentials; mocked tests do not establish live API connectivity  |
+| P6-12 | Phase 6 regression and package checks               | IN_REVIEW                   | Full workspace typecheck, lint, tests and build pass; live Supabase/Redis/provider verification remains |
 
 Phase 6 is not complete until pricing/health work is resolved, configured providers pass live smoke tests,
 and full workspace checks pass. Supabase and Redis end-to-end verification is also still pending.
@@ -137,14 +137,14 @@ and full workspace checks pass. Supabase and Redis end-to-end verification is al
 
 ## Phase 11 — AI Visibility Strategist (initial deterministic core)
 
-| ID | Task | Status | Evidence / notes |
-| --- | --- | --- | --- |
-| P11-01 | Tenant-scoped recommendations, observation evidence, status history and RLS | COMPLETED (PGlite) | Migrations 0022–0023; analyst role checks, evidence provenance and lifecycle transition tests |
-| P11-02 | ID-only strategist job request, idempotency and `agent-analysis` worker | COMPLETED (PGlite) | Deterministic worker; repeat-run analysis and evidence persistence tests |
-| P11-03 | Discovery-gap and grounded-citation-gap analyzers | IN_REVIEW | Requires ≥2 separate successful observations for an approved non-branded prompt; literal verified-name/domain matching only |
-| P11-04 | Recommendations API and user review panel | IN_REVIEW | Read, generate, approve, dismiss, start and complete; full workspace checks pass |
-| P11-05 | Broader Phase 11 recommendation families and quality evaluation | BACKLOG | Content, entity consistency, reputation, factual and site gaps need reliable classifiers/metrics and labeled quality evaluation |
-| P11-06 | Live Supabase/Redis/provider end-to-end verification | BLOCKED | Requires project credentials and configured external services; PGlite and unit tests do not establish live integration |
+| ID     | Task                                                                                     | Status             | Evidence / notes                                                                                                                    |
+| ------ | ---------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| P11-01 | Tenant-scoped recommendations, observation evidence, status history and RLS              | COMPLETED (PGlite) | Migrations 0022–0023; analyst role checks, evidence provenance and lifecycle transition tests                                       |
+| P11-02 | ID-only strategist job request, idempotency and `agent-analysis` worker                  | COMPLETED (PGlite) | Deterministic worker; repeat-run analysis and evidence persistence tests                                                            |
+| P11-03 | Discovery-gap and grounded-citation-gap analyzers                                        | IN_REVIEW          | Requires ≥2 separate successful observations for an approved non-branded prompt; literal verified-name/domain matching only         |
+| P11-04 | Recommendations API and user review panel                                                | IN_REVIEW          | Read, generate, approve, dismiss, start and complete; full workspace checks pass                                                    |
+| P11-05 | Integrate monitoring, classifications and visibility metrics; evaluate candidate quality | BACKLOG            | Phases 7–10 now provide structured signals; strategist currently uses literal answer/domain matching and does not use metric trends |
+| P11-06 | Live Supabase/Redis/provider end-to-end verification                                     | BLOCKED            | Requires project credentials and configured external services; PGlite and unit tests do not establish live integration              |
 
 The initial strategist slice is not Phase 11 complete. Its findings are deterministic signals from
 observed answers, not population-wide rankings or proof of causation. Review `PHASE_11_STRATEGIST_PLAN.md`
