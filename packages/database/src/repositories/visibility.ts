@@ -1,5 +1,5 @@
 import type { MetricObservation } from "@avp/shared";
-import { and, desc, eq, gte, inArray } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt } from "drizzle-orm";
 import type { Database } from "../client";
 import { llmObservations, observationCitations, observationEntities, prompts } from "../schema";
 
@@ -12,7 +12,7 @@ export const MAX_METRIC_OBSERVATIONS = 5_000;
 export async function loadMetricObservations(
   tx: Database,
   businessId: string,
-  filters: { since?: Date; runId?: string } = {},
+  filters: { since?: Date; until?: Date; runId?: string } = {},
 ): Promise<MetricObservation[]> {
   const rows = await tx
     .select({
@@ -34,6 +34,7 @@ export async function loadMetricObservations(
       and(
         eq(llmObservations.businessId, businessId),
         filters.since ? gte(llmObservations.observedAt, filters.since) : undefined,
+        filters.until ? lt(llmObservations.observedAt, filters.until) : undefined,
         filters.runId ? eq(llmObservations.monitoringRunId, filters.runId) : undefined,
       ),
     )

@@ -17,3 +17,4 @@ export * from "./repositories/monitoring";
 export * from "./repositories/classification";
 export * from "./repositories/visibility";
 export * from "./repositories/recommendations";
+export * from "./repositories/reports";

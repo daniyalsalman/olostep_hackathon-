@@ -22,6 +22,7 @@ import { startMonitoringRunWorker } from "./monitoring/worker";
 import { startScheduler } from "./monitoring/scheduler";
 import { startLLMObservationWorker } from "./observations/worker";
 import { startStrategistWorker } from "./strategist/worker";
+import { startReportWorker } from "./reports/worker";
 
 /**
  * Worker entrypoint: configuration, logging, Redis and database connectivity, health checks, queue
@@ -113,6 +114,7 @@ async function main(): Promise<void> {
       log,
     }),
     startStrategistWorker({ connection: redis, db: database.db, log }),
+    startReportWorker({ connection: redis, db: database.db, log }),
   );
   workers.push(
     startMonitoringRunWorker({
