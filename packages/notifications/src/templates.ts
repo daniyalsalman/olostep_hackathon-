@@ -47,8 +47,11 @@ export function alertEmail(input: {
   message: string;
   businessName: string | null;
   url: string;
+  /** Button label; defaults to the dashboard wording used by alerts. */
+  cta?: string;
 }): EmailMessage {
   const subject = input.businessName ? `[${input.businessName}] ${input.title}` : input.title;
+  const cta = input.cta ?? "Open dashboard";
   return {
     to: input.to,
     subject,
@@ -57,7 +60,7 @@ export function alertEmail(input: {
       "",
       input.message,
       "",
-      `Open the dashboard: ${input.url}`,
+      `${cta}: ${input.url}`,
       "",
       "Changes are observed in AI model answers and are not proof of cause.",
       "You can change which alerts you receive in notification preferences.",
@@ -65,7 +68,7 @@ export function alertEmail(input: {
     html: `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#111;line-height:1.5">
 <p style="font-size:16px"><strong>${escapeHtml(input.title)}</strong></p>
 <p>${escapeHtml(input.message)}</p>
-<p><a href="${escapeHtml(input.url)}" style="display:inline-block;background:#111;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Open dashboard</a></p>
+<p><a href="${escapeHtml(input.url)}" style="display:inline-block;background:#111;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">${escapeHtml(cta)}</a></p>
 <p style="color:#666;font-size:13px">Changes are observed in AI model answers and are not proof of cause. You can change which alerts you receive in notification preferences.</p>
 </body></html>`,
   };

@@ -95,9 +95,12 @@ export async function deliverPendingEmails(
       await markNotificationEmail(db, n.id, "skipped", "email delivery is not configured");
       continue;
     }
-    const url = n.businessId
-      ? `${appUrl}/workspaces/${n.workspaceId}/businesses/${n.businessId}/visibility`
-      : `${appUrl}/workspaces/${n.workspaceId}/businesses`;
+    const reportId = typeof n.metadata?.reportId === "string" ? n.metadata.reportId : null;
+    const url = reportId
+      ? `${appUrl}/workspaces/${n.workspaceId}/reports/${reportId}`
+      : n.businessId
+        ? `${appUrl}/workspaces/${n.workspaceId}/businesses/${n.businessId}/visibility`
+        : `${appUrl}/workspaces/${n.workspaceId}/businesses`;
     const res = await sender.send(
       alertEmail({
         to: n.to,
@@ -105,6 +108,7 @@ export async function deliverPendingEmails(
         message: n.message,
         businessName: n.businessName,
         url,
+        cta: reportId ? "Open report" : undefined,
       }),
     );
     if (res.delivered) {

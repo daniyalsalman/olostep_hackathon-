@@ -2,6 +2,7 @@ import {
   createBusiness,
   createWorkspace,
   getReport,
+  listMyNotifications,
   requestReport,
   withUserContext,
 } from "@avp/database";
@@ -44,6 +45,9 @@ describe("report generation processor", () => {
     expect(report?.status).toBe("ready");
     expect(report?.snapshot?.title).toBe("AI visibility audit: Acme Dental");
     expect(report?.snapshot?.limitations.length).toBeGreaterThan(3);
+    const mine = await as((tx) => listMyNotifications(tx, ws));
+    expect(mine.items[0]).toMatchObject({ notificationType: "report_ready" });
+    expect(mine.items[0]?.metadata).toMatchObject({ reportId, reportType: "visibility_audit" });
     expect(await runReportGeneration({ db: t.db, log }, input)).toEqual({ skipped: true });
   });
 

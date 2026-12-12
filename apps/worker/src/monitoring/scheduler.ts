@@ -1,4 +1,10 @@
-import { createScheduledRun, dueMonitoringConfigs, type Database } from "@avp/database";
+import {
+  createScheduledReport,
+  createScheduledRun,
+  dueMonitoringConfigs,
+  dueReportSchedules,
+  type Database,
+} from "@avp/database";
 import type { Enqueue } from "@avp/queue";
 import { randomUUID } from "node:crypto";
 import type { Logger } from "pino";
@@ -6,9 +12,9 @@ import type { Logger } from "pino";
 export const SCHEDULER_INTERVAL_MS = 60_000;
 
 /**
- * One scheduler pass: creates a run for each due daily/weekly/monthly config and enqueues it.
- * Slots are deterministic (`scheduled:<due time>`), so concurrent or repeated passes never create
- * duplicate runs; a run whose enqueue failed is re-enqueued on the next pass by job id.
+ * One scheduler pass: creates a run for each due daily/weekly/monthly config, creates a report for
+ * each due report schedule, and enqueues both. Slots are deterministic, so concurrent or repeated
+ * passes never create duplicates; work whose enqueue failed is picked up on the next pass by job id.
  */
 export async function runSchedulerTick(
   deps: {
@@ -51,6 +57,7 @@ export async function runSchedulerTick(
       );
     }
   }
+  const reports = await enqueueDueReports(deps, now);
   if (deps.afterTick) {
     await deps
       .afterTick()
@@ -58,7 +65,41 @@ export async function runSchedulerTick(
         deps.log.error({ err: (err as Error).message }, "scheduler housekeeping failed"),
       );
   }
-  return { due: due.length, created };
+  return { due: due.length, created, ...reports };
+}
+
+/** Creates and enqueues one report per due schedule slot. Failures are logged, never thrown. */
+async function enqueueDueReports(
+  deps: { db: Database; enqueue: Enqueue; log: Pick<Logger, "info" | "warn" | "error"> },
+  now: Date,
+) {
+  const schedules = await dueReportSchedules(deps.db, now);
+  let created = 0;
+  for (const schedule of schedules) {
+    if (!schedule.nextRunAt) continue;
+    const correlationId = randomUUID();
+    try {
+      const { jobId } = await createScheduledReport(
+        deps.db,
+        { ...schedule, nextRunAt: schedule.nextRunAt },
+        correlationId,
+      );
+      if (!jobId) continue;
+      await deps.enqueue("reporting", {
+        jobId,
+        workspaceId: schedule.workspaceId,
+        correlationId,
+        requestedAt: now.toISOString(),
+      });
+      created++;
+    } catch (err) {
+      deps.log.error(
+        { scheduleId: schedule.id, err: (err as Error).message },
+        "scheduled report failed",
+      );
+    }
+  }
+  return { reportsDue: schedules.length, reportsCreated: created };
 }
 
 export function startScheduler(deps: Parameters<typeof runSchedulerTick>[0]) {

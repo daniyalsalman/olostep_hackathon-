@@ -198,10 +198,14 @@ describe("monitoring run processor", () => {
     expect(await runSchedulerTick({ db: t.db, enqueue, log }, later)).toEqual({
       due: 1,
       created: 1,
+      reportsDue: 0,
+      reportsCreated: 0,
     });
     expect(await runSchedulerTick({ db: t.db, enqueue, log }, later)).toEqual({
       due: 0,
       created: 0,
+      reportsDue: 0,
+      reportsCreated: 0,
     });
     expect(enqueue).toHaveBeenCalledWith(
       "monitoring-runs",

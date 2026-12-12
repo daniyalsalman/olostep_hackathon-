@@ -7,6 +7,7 @@ import {
   markJobCompleted,
   markJobFailed,
   markJobRunning,
+  notifyWorkspace,
   writeAudit,
   type Database,
 } from "@avp/database";
@@ -61,6 +62,24 @@ export async function runReportGeneration(deps: ReportDeps, input: JobInput) {
       resourceId: job.reportId,
       metadata: { jobId: input.jobId, observations: observations.length },
     });
+    // Alerting must never fail a generated report: the snapshot is already frozen.
+    try {
+      const day = (d: Date) => d.toISOString().slice(0, 10);
+      await notifyWorkspace(db, { workspaceId: input.workspaceId, businessId: job.business.id }, [
+        {
+          type: "report_ready",
+          dedupKey: `report_ready:${job.reportId}`,
+          title: `${job.business.name} report is ready`,
+          message: `"${snapshot.title}" covers ${day(job.periodStart)} to ${day(job.periodEnd)}. Open it to read it or download the PDF.`,
+          metadata: { reportId: job.reportId, reportType: job.reportType },
+        },
+      ]);
+    } catch (err) {
+      log.error(
+        { jobId: input.jobId, err: (err as Error).message },
+        "report-ready notification failed",
+      );
+    }
     log.info({ jobId: input.jobId, ...output }, "report generated");
     return { skipped: false as const, ...output };
   } catch (err) {
