@@ -28,9 +28,18 @@ Browser ──► apps/web (Next.js on Vercel)
 | `@avp/queue`         | `QUEUE_NAMES`, retry/backoff defaults, per-queue concurrency, `baseJobPayloadSchema`, payload size guard, `createRedisConnection`                               | bullmq, ioredis, zod |
 | `@avp/eslint-config` | Shared flat ESLint config                                                                                                                                       | typescript-eslint    |
 
-Planned with their phases (not created yet): `database` (Drizzle schema, migrations, RLS policies;
-Phase 1), `auth` (Phase 1), `validation` (API contracts; Phase 1–2), `olostep` (Phase 3),
-`llm-providers` (Phase 6), `intelligence` (Phases 4–8), `analytics` (Phase 9).
+| `@avp/database` | Drizzle schema, split migrations, RLS security migration, `withUserContext`, workspace repositories, PGlite test harness (`@avp/database/testing`) | drizzle-orm, postgres |
+| `@avp/auth` | Role permission model (`can`, `assertCan`, `canAssignRole`, `canManageMember`) | @avp/shared |
+| `@avp/validation` | API envelope, error codes, `parseInput`, request schemas | zod |
+
+Planned with their phases (not created yet): `olostep` (Phase 3), `llm-providers` (Phase 6),
+`intelligence` (Phases 4–8), `analytics` (Phase 9).
+
+## Request path (web API)
+
+`route.ts` (thin) → `requireContext()` (Supabase `getClaims()` → verified user id) →
+`features/*/service.ts` (framework-free use cases) → `withUserContext` (RLS as the user) →
+repositories. See `SECURITY.md` and `API_CONTRACTS.md`.
 
 ## Build model
 

@@ -20,15 +20,18 @@ A task is COMPLETED only with verification evidence (see AGENTS.md, definition o
 | P0-11 | Playwright run locally                                              | COMPLETED | 2/2 smoke tests pass against `next start`                                                 |
 | P0-12 | Docs: README, AGENTS, ARCHITECTURE, METHODOLOGY, ADR 0001, registry | COMPLETED |                                                                                           |
 
-## Phase 1 — Database, authentication, multi-tenancy (next)
+## Phase 1 — Database, authentication, multi-tenancy
 
-| ID    | Task                                                                      | Status  | Depends on                                                               |
-| ----- | ------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------ |
-| P1-01 | Supabase project (dev) + credentials in local env                         | BLOCKED | Owner decision: hosted dev project vs. local Supabase CLI (needs Docker) |
-| P1-02 | `packages/database`: Drizzle setup, identity/workspace schema, migrations | READY   | P0                                                                       |
-| P1-03 | RLS policies for workspace tables + tenant isolation tests                | READY   | P1-02 (tests need P1-01)                                                 |
-| P1-04 | `packages/auth`: session helpers, role permissions matrix                 | READY   | P1-02                                                                    |
-| P1-05 | Auth screens (sign up, verify, sign in, reset) with `@supabase/ssr`       | BACKLOG | P1-01, P1-04                                                             |
-| P1-06 | Workspace create/switch/members/invitations                               | BACKLOG | P1-03, P1-04                                                             |
-| P1-07 | Persistent `jobs` table + audit log foundation                            | BACKLOG | P1-02                                                                    |
-| P1-08 | Redis for local dev                                                       | BLOCKED | Docker not installed; use a hosted Redis or install Docker               |
+| ID     | Task                                                                     | Status             | Evidence / notes                                                                                           |
+| ------ | ------------------------------------------------------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| P1-01  | Supabase project (dev) and credentials                                   | BLOCKED            | Owner will provide keys later                                                                              |
+| P1-02  | `packages/database`: Drizzle schema, migrations 0000–0003                | COMPLETED          | Migrations apply on PGlite; `drizzle-kit check` OK. Not yet applied to Supabase                            |
+| P1-03  | RLS policies and tenant isolation tests                                  | COMPLETED (PGlite) | 24 DB tests; re-run against Supabase when P1-01 lands                                                      |
+| P1-04  | `packages/auth` permission model                                         | COMPLETED          | 9 tests; `app.role_rank` sync test                                                                         |
+| P1-04b | `packages/validation`: API envelope, workspace schemas                   | COMPLETED          | 10 tests                                                                                                   |
+| P1-04c | `/api/v1` me and workspace endpoints                                     | IN_REVIEW          | Service layer tested end to end on PGlite (10 tests); the live Supabase session path is unverified (P1-01) |
+| P1-05  | Auth screens (sign up, verify, sign in, reset) and session-refresh proxy | READY              |                                                                                                            |
+| P1-06  | Workspace UI: create, switch, members; invitations with token and email  | BACKLOG            | Needs an email provider decision for invites                                                               |
+| P1-07  | `jobs` table and audit log foundation                                    | COMPLETED (schema) | Writers arrive with the first worker jobs                                                                  |
+| P1-08  | Redis for local dev                                                      | BLOCKED            | Owner will provide later                                                                                   |
+| P1-09  | `DELETE /api/v1/me` (account deletion)                                   | BACKLOG            | Needs SUPABASE_SECRET_KEY admin API; owners must transfer/delete workspaces first                          |
