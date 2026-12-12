@@ -1,11 +1,11 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { serverEnv } from "../env";
+import { publicEnv } from "../public-env";
 
 /** Supabase client bound to the request cookies (publishable key; RLS applies). */
 export async function createSupabaseServerClient() {
-  const env = serverEnv();
+  const env = publicEnv();
   const cookieStore = await cookies();
   return createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
