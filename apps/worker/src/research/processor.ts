@@ -10,20 +10,13 @@ import {
   writeAudit,
   type Database,
 } from "@avp/database";
-import { OlostepError, type OlostepClient } from "@avp/olostep";
+import type { OlostepClient } from "@avp/olostep";
 import type { Logger } from "pino";
+import { errorInfo, PermanentJobError, toQueueError } from "../jobs/errors";
+import type { JobInput } from "../jobs/queue-worker";
 import { contentHash, extractSocialProfiles, sameSiteUrls, selectKeyPages } from "./extract";
 
-/** Errors that retrying cannot fix (bad input, missing business). The queue must not retry. */
-export class PermanentJobError extends Error {
-  constructor(
-    public readonly code: string,
-    message: string,
-  ) {
-    super(message);
-    this.name = "PermanentJobError";
-  }
-}
+export { PermanentJobError };
 
 export interface ResearchDeps {
   db: Database;
@@ -31,13 +24,7 @@ export interface ResearchDeps {
   log: Pick<Logger, "info" | "warn" | "error">;
 }
 
-export interface ResearchInput {
-  jobId: string;
-  workspaceId: string;
-  /** 1-based attempt number and the queue's attempt limit, to know when a failure is final. */
-  attempt: number;
-  maxAttempts: number;
-}
+export type ResearchInput = JobInput;
 
 export const MAP_URL_LIMIT = 200;
 export const MAX_KEY_PAGES = 6;
@@ -136,22 +123,6 @@ export async function runBusinessResearch(deps: ResearchDeps, input: ResearchInp
     const final = !info.retryable || input.attempt >= input.maxAttempts;
     await markJobFailed(db, input.jobId, info, final);
     log.error({ jobId: input.jobId, err: info, final }, "business research failed");
-    throw err instanceof PermanentJobError || info.retryable
-      ? err
-      : new PermanentJobError(info.code, info.message);
+    throw toQueueError(err, info);
   }
-}
-
-function errorInfo(err: unknown): { code: string; message: string; retryable: boolean } {
-  if (err instanceof PermanentJobError) {
-    return { code: err.code, message: err.message, retryable: false };
-  }
-  if (err instanceof OlostepError) {
-    return {
-      code: err.code || `OLOSTEP_${err.status}`,
-      message: err.message,
-      retryable: err.retryable,
-    };
-  }
-  return { code: "INTERNAL", message: "Unexpected error during research", retryable: true };
 }

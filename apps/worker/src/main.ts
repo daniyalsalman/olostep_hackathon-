@@ -6,6 +6,7 @@ import type { Worker } from "bullmq";
 import { sql } from "drizzle-orm";
 import { loadEnv } from "./bootstrap/env";
 import { startHealthServer } from "./health/server";
+import { startCompetitorDiscoveryWorker } from "./competitors/worker";
 import { startBusinessResearchWorker } from "./research/worker";
 
 /**
@@ -47,9 +48,15 @@ async function main(): Promise<void> {
         olostepApiKey: env.OLOSTEP_API_KEY,
         log,
       }),
+      startCompetitorDiscoveryWorker({
+        connection: redis,
+        db: database.db,
+        olostepApiKey: env.OLOSTEP_API_KEY,
+        log,
+      }),
     );
   } else {
-    log.warn("OLOSTEP_API_KEY not set: business research processor disabled");
+    log.warn("OLOSTEP_API_KEY not set: research and competitor discovery processors disabled");
   }
 
   log.info(
