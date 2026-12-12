@@ -1,14 +1,7 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { Database } from "../client";
-import { queryRows } from "../raw";
-import {
-  auditLogs,
-  businesses,
-  businessIdentifiers,
-  crawledPages,
-  discoveredUrls,
-  jobs,
-} from "../schema";
+import { businesses, businessIdentifiers, crawledPages, discoveredUrls, jobs } from "../schema";
+import { listBusinessJobs, requestBusinessJob } from "./jobs";
 
 export const BUSINESS_RESEARCH_JOB = "business_research";
 
@@ -17,39 +10,17 @@ export const BUSINESS_RESEARCH_JOB = "business_research";
 // ---------------------------------------------------------------------------------------------
 
 /** Creates (or reuses an in-flight) research job. Throws 42501 / P0002 from the database. */
-export async function requestBusinessResearch(
+export function requestBusinessResearch(
   tx: Database,
   workspaceId: string,
   businessId: string,
   correlationId: string,
 ) {
-  const [row] = await queryRows<{ job_id: string; created: boolean }>(
-    tx,
-    sql`select * from app.request_business_research(${workspaceId}, ${businessId}, ${correlationId})`,
-  );
-  if (!row) throw new Error("request_business_research returned no row");
-  return { jobId: row.job_id, created: row.created };
+  return requestBusinessJob(tx, workspaceId, businessId, BUSINESS_RESEARCH_JOB, correlationId);
 }
 
-const jobColumns = {
-  id: jobs.id,
-  status: jobs.status,
-  progress: jobs.progress,
-  attempts: jobs.attempts,
-  error: jobs.error,
-  outputMetadata: jobs.outputMetadata,
-  createdAt: jobs.createdAt,
-  startedAt: jobs.startedAt,
-  completedAt: jobs.completedAt,
-};
-
 export function listResearchJobs(tx: Database, businessId: string, limit = 20) {
-  return tx
-    .select(jobColumns)
-    .from(jobs)
-    .where(and(eq(jobs.businessId, businessId), eq(jobs.jobType, BUSINESS_RESEARCH_JOB)))
-    .orderBy(desc(jobs.createdAt))
-    .limit(limit);
+  return listBusinessJobs(tx, businessId, BUSINESS_RESEARCH_JOB, limit);
 }
 
 export function listDiscoveredUrls(tx: Database, businessId: string, limit = 200) {
@@ -112,53 +83,6 @@ export async function loadResearchTarget(db: Database, jobId: string, workspaceI
   return row ?? null;
 }
 
-export async function markJobRunning(db: Database, jobId: string) {
-  await db
-    .update(jobs)
-    .set({ status: "running", startedAt: sql`now()`, attempts: sql`${jobs.attempts} + 1` })
-    .where(eq(jobs.id, jobId));
-}
-
-export async function setJobProgress(db: Database, jobId: string, progress: number) {
-  await db
-    .update(jobs)
-    .set({ progress: Math.max(0, Math.min(100, Math.round(progress))) })
-    .where(eq(jobs.id, jobId));
-}
-
-export async function markJobCompleted(
-  db: Database,
-  jobId: string,
-  outputMetadata: Record<string, unknown>,
-) {
-  await db
-    .update(jobs)
-    .set({
-      status: "completed",
-      progress: 100,
-      outputMetadata,
-      error: null,
-      completedAt: sql`now()`,
-    })
-    .where(eq(jobs.id, jobId));
-}
-
-export async function markJobFailed(
-  db: Database,
-  jobId: string,
-  error: { code: string; message: string; retryable?: boolean },
-  final: boolean,
-) {
-  await db
-    .update(jobs)
-    .set({
-      status: final ? "failed" : "queued",
-      error,
-      ...(final ? { completedAt: sql`now()` } : {}),
-    })
-    .where(eq(jobs.id, jobId));
-}
-
 export async function upsertDiscoveredUrls(
   db: Database,
   target: { workspaceId: string; businessId: string; jobId: string },
@@ -197,8 +121,4 @@ export async function addInferredIdentifiers(
     .onConflictDoNothing()
     .returning({ id: businessIdentifiers.id });
   return inserted.length;
-}
-
-export async function writeAudit(db: Database, entry: typeof auditLogs.$inferInsert) {
-  await db.insert(auditLogs).values(entry);
 }

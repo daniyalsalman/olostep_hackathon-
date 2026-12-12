@@ -78,6 +78,20 @@
       "when": 1797090188737,
       "tag": "0010_research_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797091267412,
+      "tag": "0011_competitors",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797091270276,
+      "tag": "0012_competitors_security",
+      "breakpoints": true
     }
   ]
 }

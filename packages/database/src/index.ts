@@ -8,3 +8,5 @@ export * from "./repositories/invitations";
 export * from "./tokens";
 export * from "./repositories/businesses";
 export * from "./repositories/research";
+export * from "./repositories/jobs";
+export * from "./repositories/competitors";
