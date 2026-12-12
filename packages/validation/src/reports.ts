@@ -8,5 +8,5 @@ export const createReportSchema = z.object({
 });
 export type CreateReportInput = z.infer<typeof createReportSchema>;
 
-export const reportExportQuerySchema = z.object({ format: z.enum(["json", "csv"]) });
+export const reportExportQuerySchema = z.object({ format: z.enum(["json", "csv", "pdf"]) });
 export type ReportExportQuery = z.infer<typeof reportExportQuerySchema>;

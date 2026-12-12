@@ -118,20 +118,20 @@ from non-terminal states. Reuse the same UUID `idempotencyKey` when retrying a r
 
 ### Reports
 
-| Method | Path                                                  | Body                    | Permission         | Response                                                       |
-| ------ | ----------------------------------------------------- | ----------------------- | ------------------ | -------------------------------------------------------------- |
-| GET    | `/workspaces/:id/businesses/:businessId/reports`      | —                       | `reports:read`     | `[{ id, reportType, status, title, periodStart, periodEnd }]`  |
-| POST   | `/workspaces/:id/businesses/:businessId/reports`      | `{ reportType, days? }` | `reports:generate` | 202 `{ reportId, jobId }`; queue `reporting`                   |
-| GET    | `/workspaces/:id/reports/:reportId`                   | —                       | `reports:read`     | `{ ...report, snapshot }`                                      |
-| GET    | `/workspaces/:id/reports/:reportId/export?format=csv` | —                       | `reports:read`     | File download (`csv` or `json`); 409 until the report is ready |
+| Method | Path                                                  | Body                    | Permission         | Response                                                                 |
+| ------ | ----------------------------------------------------- | ----------------------- | ------------------ | ------------------------------------------------------------------------ |
+| GET    | `/workspaces/:id/businesses/:businessId/reports`      | —                       | `reports:read`     | `[{ id, reportType, status, title, periodStart, periodEnd }]`            |
+| POST   | `/workspaces/:id/businesses/:businessId/reports`      | `{ reportType, days? }` | `reports:generate` | 202 `{ reportId, jobId }`; queue `reporting`                             |
+| GET    | `/workspaces/:id/reports/:reportId`                   | —                       | `reports:read`     | `{ ...report, snapshot }`                                                |
+| GET    | `/workspaces/:id/reports/:reportId/export?format=csv` | —                       | `reports:read`     | File download (`csv`, `json`, or server-rendered `pdf`); 409 until ready |
 
 Report types: `visibility_audit`, `weekly_summary`, `monthly_competitive`, `platform_comparison`,
 `prompt_performance`, `citation_analysis`, `action_plan`. The period ends at request time and
 defaults per type (7 or 30 days, max 365). The worker writes the snapshot once (`report-1`,
 `metrics-1`); later monitoring never changes a generated report. Modes and cohorts are separate
 segments. CSV is long-format (`mode, cohort, scope, subject, metric, value, count, sample`) with
-spreadsheet-formula neutralisation. PDF is produced from the print view in the browser (no server
-renderer yet).
+spreadsheet-formula neutralisation. PDF is generated server-side from the frozen report snapshot;
+the browser print view remains available.
 
 ### Notifications and alerts
 

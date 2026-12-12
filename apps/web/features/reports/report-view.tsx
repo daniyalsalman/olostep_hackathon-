@@ -136,7 +136,12 @@ export function ReportView({ workspaceId, reportId }: { workspaceId: string; rep
           </Button>
           <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={() => window.print()}>
-              <Printer aria-hidden /> Print / PDF
+              <Printer aria-hidden /> Print
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <a href={reportExportUrl(workspaceId, reportId, "pdf")}>
+                <Download aria-hidden /> PDF
+              </a>
             </Button>
             <Button asChild size="sm" variant="outline">
               <a href={reportExportUrl(workspaceId, reportId, "csv")}>

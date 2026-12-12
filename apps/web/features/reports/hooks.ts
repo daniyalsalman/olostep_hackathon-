@@ -24,8 +24,11 @@ export interface ReportDetailDto extends ReportSummaryDto {
 
 const ws = (workspaceId: string) =>
   `/api/v1/workspaces/${encodeURIComponent(workspaceId)}` as const;
-export const reportExportUrl = (workspaceId: string, reportId: string, format: "csv" | "json") =>
-  `${ws(workspaceId)}/reports/${encodeURIComponent(reportId)}/export?format=${format}`;
+export const reportExportUrl = (
+  workspaceId: string,
+  reportId: string,
+  format: "csv" | "json" | "pdf",
+) => `${ws(workspaceId)}/reports/${encodeURIComponent(reportId)}/export?format=${format}`;
 
 const listKey = (workspaceId: string, businessId: string) => [
   ...businessKeys.detail(workspaceId, businessId),

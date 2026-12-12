@@ -12,6 +12,7 @@ import { REPORT_DEFAULT_DAYS, reportToCsv } from "@avp/shared";
 import { ApiError, type CreateReportInput, type ReportExportQuery } from "@avp/validation";
 import { randomUUID } from "node:crypto";
 import { requireMembership, type RequestContext } from "../workspaces/service";
+import { generateReportPdf } from "./pdf";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const notFound = () => new ApiError("RESOURCE_NOT_FOUND", "The requested resource was not found.");
@@ -75,7 +76,29 @@ export function getReportDetail(ctx: RequestContext, workspaceId: string, report
   });
 }
 
+type ReportPdfFile = { filename: string; contentType: "application/pdf"; body: Uint8Array };
+type ReportTextFile = { filename: string; contentType: string; body: string };
+type ReportExportFile = ReportPdfFile | ReportTextFile;
+
 /** Exports a ready report from its frozen snapshot (never recomputed). */
+export function exportReport(
+  ctx: RequestContext,
+  workspaceId: string,
+  reportId: string,
+  query: ReportExportQuery & { format: "pdf" },
+): Promise<ReportPdfFile>;
+export function exportReport(
+  ctx: RequestContext,
+  workspaceId: string,
+  reportId: string,
+  query: ReportExportQuery & { format: "csv" | "json" },
+): Promise<ReportTextFile>;
+export function exportReport(
+  ctx: RequestContext,
+  workspaceId: string,
+  reportId: string,
+  query: ReportExportQuery,
+): Promise<ReportExportFile>;
 export async function exportReport(
   ctx: RequestContext,
   workspaceId: string,
@@ -87,6 +110,13 @@ export async function exportReport(
     throw new ApiError("CONFLICT", "The report is not ready yet.");
   }
   const base = `${report.reportType}-${report.periodEnd.toISOString().slice(0, 10)}`;
+  if (query.format === "pdf") {
+    return {
+      filename: `${base}.pdf`,
+      contentType: "application/pdf",
+      body: await generateReportPdf(report.snapshot),
+    };
+  }
   return query.format === "csv"
     ? {
         filename: `${base}.csv`,

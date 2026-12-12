@@ -10,6 +10,7 @@ describe("report validation", () => {
     expect(createReportSchema.safeParse({ reportType: "action_plan", days: 400 }).success).toBe(
       false,
     );
-    expect(reportExportQuerySchema.safeParse({ format: "pdf" }).success).toBe(false);
+    expect(reportExportQuerySchema.safeParse({ format: "pdf" }).success).toBe(true);
+    expect(reportExportQuerySchema.safeParse({ format: "exe" }).success).toBe(false);
   });
 });

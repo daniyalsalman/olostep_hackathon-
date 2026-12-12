@@ -1,4 +1,5 @@
 import { completeReport } from "@avp/database";
+import { PDFDocument } from "pdf-lib";
 import { createTestDatabase, type TestDatabase } from "@avp/database/testing";
 import { buildReportSnapshot } from "@avp/shared";
 import { ApiError, createBusinessSchema } from "@avp/validation";
@@ -65,6 +66,12 @@ describe("reports service", () => {
     expect(csv.body.startsWith("mode,cohort")).toBe(true);
     const json = await exportReport(owner, ws, reportId, { format: "json" });
     expect(JSON.parse(json.body).type).toBe("weekly_summary");
+    const pdf = await exportReport(owner, ws, reportId, { format: "pdf" });
+    expect(pdf.contentType).toBe("application/pdf");
+    expect(pdf.filename).toMatch(/\.pdf$/);
+    const parsedPdf = await PDFDocument.load(pdf.body);
+    expect(parsedPdf.getTitle()).toBe("Weekly visibility summary: Acme");
+    expect(parsedPdf.getPageCount()).toBeGreaterThan(0);
     expect(await getBusinessReports(owner, ws, biz)).toHaveLength(1);
 
     await expect(getReportDetail(outsider, ws, reportId)).rejects.toBeInstanceOf(ApiError);
