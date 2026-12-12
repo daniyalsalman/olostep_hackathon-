@@ -7,6 +7,7 @@ import { sql } from "drizzle-orm";
 import { loadEnv } from "./bootstrap/env";
 import { startHealthServer } from "./health/server";
 import { startCompetitorDiscoveryWorker } from "./competitors/worker";
+import { startPromptGenerationWorker } from "./prompts/worker";
 import { startBusinessResearchWorker } from "./research/worker";
 
 /**
@@ -39,7 +40,9 @@ async function main(): Promise<void> {
     },
   ]);
 
-  const workers: Worker[] = [];
+  const workers: Worker[] = [
+    startPromptGenerationWorker({ connection: redis, db: database.db, log }),
+  ];
   if (env.OLOSTEP_API_KEY) {
     workers.push(
       startBusinessResearchWorker({
