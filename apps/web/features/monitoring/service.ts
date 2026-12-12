@@ -5,7 +5,10 @@ import {
   getMonitoringConfig,
   getMonitoringRun,
   listMonitoringRuns,
+  listObservationCitations,
+  listObservationEntities,
   listRunObservations,
+  correctObservationEntity,
   pgErrorCode,
   requestMonitoringRun,
   retryMonitoringRun,
@@ -14,7 +17,7 @@ import {
   type Database,
 } from "@avp/database";
 import type { Enqueue } from "@avp/queue";
-import { ApiError, type MonitoringConfigInput } from "@avp/validation";
+import { ApiError, type EntityCorrectionInput, type MonitoringConfigInput } from "@avp/validation";
 import { randomUUID } from "node:crypto";
 import { requireMembership, type RequestContext } from "../workspaces/service";
 
@@ -119,7 +122,20 @@ export function getRunDetail(ctx: RequestContext, workspaceId: string, runId: st
     if (!UUID_RE.test(runId)) throw notFound();
     const run = await getMonitoringRun(tx, workspaceId, runId);
     if (!run) throw notFound();
-    return { run, observations: await listRunObservations(tx, runId) };
+    const observations = await listRunObservations(tx, runId);
+    const ids = observations.map((o) => o.id);
+    const [entities, citations] = await Promise.all([
+      listObservationEntities(tx, ids),
+      listObservationCitations(tx, ids),
+    ]);
+    return {
+      run,
+      observations: observations.map((o) => ({
+        ...o,
+        entities: entities.filter((e) => e.observationId === o.id),
+        sources: citations.filter((c) => c.observationId === o.id),
+      })),
+    };
   });
 }
 
@@ -157,4 +173,22 @@ export async function retryRun(
   });
   await enqueueRun(enqueue, jobId, workspaceId, correlationId);
   return { runId, jobId };
+}
+
+/** Human correction of one classification (Module 11); analysts and above. */
+export function correctEntity(
+  ctx: RequestContext,
+  workspaceId: string,
+  entityId: string,
+  input: EntityCorrectionInput,
+) {
+  return withUserContext(ctx.db, ctx, async (tx) => {
+    assertCan(await requireMembership(tx, workspaceId), "monitoring:review");
+    if (!UUID_RE.test(entityId)) throw notFound();
+    const fields = Object.fromEntries(
+      Object.entries(input).filter(([, v]) => v !== undefined),
+    ) as EntityCorrectionInput;
+    if (!(await correctObservationEntity(tx, workspaceId, entityId, fields))) throw notFound();
+    return { corrected: true };
+  });
 }

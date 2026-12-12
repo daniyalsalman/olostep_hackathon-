@@ -108,3 +108,14 @@ and full workspace checks pass. Supabase and Redis end-to-end verification is al
 | P7-04 | Scheduler (daily/weekly/monthly) with deterministic slots                           | COMPLETED (PGlite)        | 60 s worker tick; missed slots skipped; skipped slots logged                                        |
 | P7-05 | Monitoring API + page (config, run now, progress, cancel, retry, answers)           | IN_REVIEW                 | Needs live Redis, worker and provider keys end to end                                               |
 | P7-06 | Usage limits / plan-based frequency limits                                          | BACKLOG                   | Module 18/19                                                                                        |
+
+## Phase 8 — Classification (entities, recommendation, sentiment, citations)
+
+| ID    | Task                                                                                       | Status             | Evidence / notes                                                                               |
+| ----- | ------------------------------------------------------------------------------------------ | ------------------ | ---------------------------------------------------------------------------------------------- |
+| P8-01 | `observation_entities`, `observation_citations`; RLS; analyst corrections preserved        | COMPLETED (PGlite) | Migrations 0020–0021; reprocessing never overwrites human corrections                          |
+| P8-02 | Deterministic stage A classifier (`deterministic-1`): names, aliases, domains, word bounds | COMPLETED          | Short aliases → ambiguous; positions only from numbered lists; excerpt + reason on every label |
+| P8-03 | Citation normalization and source typing (business / competitor / third party)             | COMPLETED          | URL canonicalization and dedupe; no causal claims                                              |
+| P8-04 | Classification inside monitoring runs (`processing_results` state)                         | COMPLETED (fake)   | Version-aware: only unclassified observations processed                                        |
+| P8-05 | Run detail shows labels, evidence and sources; correction API                              | IN_REVIEW          | `PATCH /workspaces/:id/observation-entities/:entityId` (analyst+)                              |
+| P8-06 | Stage B contextual LLM classification + evaluation dataset                                 | BACKLOG            | Refine low-confidence results with structured LLM output                                       |

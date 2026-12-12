@@ -209,6 +209,22 @@ function RunDetail({ workspaceId, run }: { workspaceId: string; run: MonitoringR
             </span>
           </p>
           <p className="font-medium">{o.promptText}</p>
+          {o.entities.length > 0 && (
+            <ul className="my-1 flex flex-wrap gap-1 text-xs">
+              {o.entities
+                .filter((e) => e.entityType === "target" || e.mentioned)
+                .map((e) => (
+                  <li
+                    key={e.id}
+                    title={`${e.reason}${e.excerpt ? ` — "${e.excerpt}"` : ""} (confidence ${Math.round(e.confidence * 100)}%, ${e.extractionMethod})`}
+                    className={`rounded px-1.5 py-0.5 ${e.entityType === "target" ? "bg-accent/15" : "bg-muted"}`}
+                  >
+                    {e.entityName}: {e.recommendationStatus.replace("_", " ")}
+                    {e.listPosition ? ` #${e.listPosition}` : ""} · {e.sentiment}
+                  </li>
+                ))}
+            </ul>
+          )}
           {o.status === "failed" ? (
             <p className="text-red-700 dark:text-red-300">{o.error?.message}</p>
           ) : (
@@ -218,17 +234,20 @@ function RunDetail({ workspaceId, run }: { workspaceId: string; run: MonitoringR
                 {o.answerText.length > 160 ? "…" : ""}
               </summary>
               <p className="mt-2 whitespace-pre-line">{o.answerText}</p>
-              {o.citations.length > 0 && (
+              {o.sources.length > 0 && (
                 <ul className="mt-2 text-xs">
-                  {o.citations.map((c, i) => (
+                  {o.sources.map((c, i) => (
                     <li key={i} className="truncate">
+                      <span className="mr-1 rounded bg-muted px-1">
+                        {c.sourceType.replace("_", " ")}
+                      </span>
                       <a
                         href={c.url}
                         target="_blank"
                         rel="noreferrer noopener"
                         className="text-accent hover:underline"
                       >
-                        {c.title || c.url}
+                        {c.title || c.domain}
                       </a>
                     </li>
                   ))}

@@ -45,6 +45,21 @@ export interface RunObservationDto {
   citations: { url?: string; title?: string | null }[];
   error: { code: string; message: string } | null;
   observedAt: string;
+  entities: {
+    id: string;
+    entityType: "target" | "competitor";
+    entityName: string;
+    matchLevel: string;
+    mentioned: boolean;
+    recommendationStatus: string;
+    sentiment: string;
+    listPosition: number | null;
+    excerpt: string | null;
+    reason: string;
+    confidence: number;
+    extractionMethod: string;
+  }[];
+  sources: { url: string; domain: string; title: string | null; sourceType: string }[];
 }
 
 const ACTIVE = new Set(["queued", "preparing", "running", "processing_results"]);

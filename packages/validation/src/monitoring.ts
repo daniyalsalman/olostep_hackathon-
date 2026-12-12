@@ -1,4 +1,9 @@
-import { SUPPORTED_LLM_PROVIDERS, TESTING_MODES } from "@avp/shared";
+import {
+  RECOMMENDATION_STATUSES,
+  SENTIMENTS,
+  SUPPORTED_LLM_PROVIDERS,
+  TESTING_MODES,
+} from "@avp/shared";
 import { z } from "zod";
 
 const unique = <T>(a: T[]) => new Set(a).size === a.length;
@@ -33,3 +38,12 @@ export type MonitoringConfigInput = z.infer<typeof monitoringConfigSchema>;
 
 /** The client generates `requestKey` once per click so browser retries reuse the same run. */
 export const startMonitoringRunSchema = z.object({ requestKey: z.uuid() });
+
+export const entityCorrectionSchema = z
+  .object({
+    recommendationStatus: z.enum(RECOMMENDATION_STATUSES).optional(),
+    sentiment: z.enum(SENTIMENTS).optional(),
+    listPosition: z.number().int().min(1).max(50).nullable().optional(),
+  })
+  .refine((v) => Object.values(v).some((x) => x !== undefined), "Provide at least one field.");
+export type EntityCorrectionInput = z.infer<typeof entityCorrectionSchema>;
