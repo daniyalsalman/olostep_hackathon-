@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ReportSnapshot, ReportType } from "@avp/shared";
+import type { ReportScheduleFrequency, ReportSnapshot, ReportType } from "@avp/shared";
 import { apiFetch } from "@/lib/api/client";
 import { businessKeys } from "../businesses/hooks";
 
@@ -64,5 +64,67 @@ export function useReport(workspaceId: string, reportId: string) {
     queryFn: () =>
       apiFetch<ReportDetailDto>(`${ws(workspaceId)}/reports/${encodeURIComponent(reportId)}`),
     refetchInterval: (q) => (q.state.data?.status === "generating" ? 3_000 : false),
+  });
+}
+
+export interface ReportScheduleDto {
+  id: string;
+  businessId: string;
+  reportType: ReportType;
+  frequency: ReportScheduleFrequency;
+  enabled: boolean;
+  nextRunAt: string | null;
+  lastRunAt: string | null;
+  createdAt: string;
+}
+
+const schedulesKey = (workspaceId: string, businessId: string) => [
+  ...listKey(workspaceId, businessId),
+  "schedules",
+];
+
+export function useReportSchedules(workspaceId: string, businessId: string) {
+  return useQuery({
+    queryKey: schedulesKey(workspaceId, businessId),
+    queryFn: () =>
+      apiFetch<ReportScheduleDto[]>(
+        `${ws(workspaceId)}/businesses/${encodeURIComponent(businessId)}/reports/schedules`,
+      ),
+  });
+}
+
+export function useSaveReportSchedule(workspaceId: string, businessId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { reportType: ReportType; frequency: ReportScheduleFrequency }) =>
+      apiFetch<ReportScheduleDto>(
+        `${ws(workspaceId)}/businesses/${encodeURIComponent(businessId)}/reports/schedules`,
+        { method: "POST", body: JSON.stringify(input) },
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: schedulesKey(workspaceId, businessId) }),
+  });
+}
+
+export function useUpdateReportSchedule(workspaceId: string, businessId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { scheduleId: string; enabled: boolean }) =>
+      apiFetch<ReportScheduleDto>(
+        `${ws(workspaceId)}/businesses/${encodeURIComponent(businessId)}/reports/schedules/${encodeURIComponent(input.scheduleId)}`,
+        { method: "PATCH", body: JSON.stringify({ enabled: input.enabled }) },
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: schedulesKey(workspaceId, businessId) }),
+  });
+}
+
+export function useDeleteReportSchedule(workspaceId: string, businessId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (scheduleId: string) =>
+      apiFetch<{ deleted: boolean }>(
+        `${ws(workspaceId)}/businesses/${encodeURIComponent(businessId)}/reports/schedules/${encodeURIComponent(scheduleId)}`,
+        { method: "DELETE" },
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: schedulesKey(workspaceId, businessId) }),
   });
 }

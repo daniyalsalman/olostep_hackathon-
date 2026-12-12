@@ -59,14 +59,14 @@ A task is COMPLETED only with verification evidence (see AGENTS.md, definition o
 
 ## Phase 4 — Competitor discovery and management
 
-| ID    | Task                                                                                       | Status                    | Evidence / notes                                                                             |
-| ----- | ------------------------------------------------------------------------------------------ | ------------------------- | -------------------------------------------------------------------------------------------- |
-| P4-01 | `competitors`, `competitor_observations`; admin write / member read RLS; provenance locked | COMPLETED (PGlite)        | Migrations 0011–0012; users cannot forge `inferred` rows; unique name/domain per business    |
-| P4-02 | Generic `app.request_business_job` (role per job type, in-flight reuse)                    | COMPLETED (PGlite)        | Replaces `app.request_business_research`; research and discovery share it                    |
-| P4-03 | Discovery processor: Olostep search → recurring business domains → `suggested` + evidence  | COMPLETED (fake provider) | Needs ≥2 independent queries per candidate; directories/social excluded; never auto-approves |
-| P4-04 | Competitor CRUD + discovery API                                                            | COMPLETED (PGlite)        | Service tests: role checks, 409 duplicates, 404 for outsiders, idempotent enqueue            |
-| P4-05 | Competitors panel on business profile (suggested review, tracked list, add/remove)         | IN_REVIEW                 | Needs live Redis + worker + Olostep for discovery end to end                                 |
-| P4-06 | Competitor visibility comparison                                                           | BACKLOG                   | Depends on monitoring and analytics (Phases 7–9)                                             |
+| ID    | Task                                                                                       | Status                    | Evidence / notes                                                                                                                                                                   |
+| ----- | ------------------------------------------------------------------------------------------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P4-01 | `competitors`, `competitor_observations`; admin write / member read RLS; provenance locked | COMPLETED (PGlite)        | Migrations 0011–0012; users cannot forge `inferred` rows; unique name/domain per business                                                                                          |
+| P4-02 | Generic `app.request_business_job` (role per job type, in-flight reuse)                    | COMPLETED (PGlite)        | Replaces `app.request_business_research`; research and discovery share it                                                                                                          |
+| P4-03 | Discovery processor: Olostep search → recurring business domains → `suggested` + evidence  | COMPLETED (fake provider) | Needs ≥2 independent queries per candidate; directories/social excluded by host, path and title; blank Olostep titles fall back to HTML `<title>`/Markdown H1; never auto-approves |
+| P4-04 | Competitor CRUD + discovery API                                                            | COMPLETED (PGlite)        | Service tests: role checks, 409 duplicates, 404 for outsiders, idempotent enqueue                                                                                                  |
+| P4-05 | Competitors panel on business profile (suggested review, tracked list, add/remove)         | IN_REVIEW                 | Needs live Redis + worker + Olostep for discovery end to end                                                                                                                       |
+| P4-06 | Competitor visibility comparison                                                           | BACKLOG                   | Depends on monitoring and analytics (Phases 7–9)                                                                                                                                   |
 
 ## Phase 5 — Prompt intelligence
 
@@ -152,13 +152,14 @@ and ADR 0003 for the agreed scope and extension criteria.
 
 ## Phase 12 — Reports (Module 16)
 
-| ID     | Task                                                                       | Status             | Evidence / notes                                                              |
-| ------ | -------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
-| P12-01 | `reports` table, RLS, `app.request_report` (analyst+, bounded period)      | COMPLETED (PGlite) | Migrations 0024–0025; write-once snapshot, tenant isolation and role tests    |
-| P12-02 | Pure snapshot builder (7 report types, segments never merged) + CSV export | COMPLETED          | `@avp/shared` reports.ts; 4 unit tests incl. CSV escaping / formula injection |
-| P12-03 | `reporting` worker                                                         | COMPLETED (PGlite) | Idempotent on redelivery; failures mark report failed on final attempt        |
-| P12-04 | Reports API, list/generate page, report view, CSV/JSON export, print/PDF   | IN_REVIEW          | Service tests pass; not yet viewed with live data                             |
-| P12-05 | Server-side PDF, scheduled reports, email delivery                         | BACKLOG            | PDF via browser print for now; scheduling and email belong with notifications |
+| ID     | Task                                                                                  | Status             | Evidence / notes                                                                                                                       |
+| ------ | ------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| P12-01 | `reports` table, RLS, `app.request_report` (analyst+, bounded period)                 | COMPLETED (PGlite) | Migrations 0024–0025; write-once snapshot, tenant isolation and role tests                                                             |
+| P12-02 | Pure snapshot builder (7 report types, segments never merged) + CSV export            | COMPLETED          | `@avp/shared` reports.ts; 4 unit tests incl. CSV escaping / formula injection                                                          |
+| P12-03 | `reporting` worker                                                                    | COMPLETED (PGlite) | Idempotent on redelivery; failures mark report failed on final attempt                                                                 |
+| P12-04 | Reports API, list/generate page, report view, CSV/JSON export, print view, server PDF | IN_REVIEW          | Service tests pass, including reopening the generated PDF (`pdf-lib`); not yet viewed with live data                                   |
+| P12-05 | Scheduled reports, server-side PDF export and email delivery                          | COMPLETED (PGlite) | Migrations 0030–0031; one report per due slot; `report_ready` notification with email on by default; scheduler, processor and DB tests |
+| P12-17 | Scheduled-report API and reports-page controls (add, pause/resume, remove)            | IN_REVIEW          | DB + validation tests; UI type-checked, not yet viewed with live data                                                                  |
 
 ## Phase 12b — Notifications and alerting (Module 17)
 

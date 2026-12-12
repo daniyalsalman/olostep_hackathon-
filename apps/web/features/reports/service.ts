@@ -1,15 +1,26 @@
 import { assertCan } from "@avp/auth";
 import {
+  currentProfileId,
+  deleteReportSchedule,
   getBusinessProfile,
   getReport,
+  listReportSchedules,
   listReports,
   pgErrorCode,
   requestReport,
+  saveReportSchedule,
+  setReportScheduleEnabled,
   withUserContext,
 } from "@avp/database";
 import type { Enqueue } from "@avp/queue";
 import { REPORT_DEFAULT_DAYS, reportToCsv } from "@avp/shared";
-import { ApiError, type CreateReportInput, type ReportExportQuery } from "@avp/validation";
+import {
+  ApiError,
+  type CreateReportInput,
+  type CreateReportScheduleInput,
+  type ReportExportQuery,
+  type UpdateReportScheduleInput,
+} from "@avp/validation";
 import { randomUUID } from "node:crypto";
 import { requireMembership, type RequestContext } from "../workspaces/service";
 import { generateReportPdf } from "./pdf";
@@ -64,6 +75,64 @@ export async function startReport(
     requestedAt: new Date().toISOString(),
   });
   return { reportId, jobId };
+}
+
+export function getReportSchedules(ctx: RequestContext, workspaceId: string, businessId: string) {
+  return withUserContext(ctx.db, ctx, async (tx) => {
+    assertCan(await requireMembership(tx, workspaceId), "reports:read");
+    if (!UUID_RE.test(businessId)) throw notFound();
+    if (!(await getBusinessProfile(tx, workspaceId, businessId))) throw notFound();
+    return listReportSchedules(tx, workspaceId, businessId);
+  });
+}
+
+/** Creates or updates the schedule for one report type; the scheduler generates the reports. */
+export function saveReportScheduleForBusiness(
+  ctx: RequestContext,
+  workspaceId: string,
+  businessId: string,
+  input: CreateReportScheduleInput,
+) {
+  return withUserContext(ctx.db, ctx, async (tx) => {
+    assertCan(await requireMembership(tx, workspaceId), "reports:generate");
+    if (!UUID_RE.test(businessId)) throw notFound();
+    if (!(await getBusinessProfile(tx, workspaceId, businessId))) throw notFound();
+    const userId = await currentProfileId(tx);
+    if (!userId) throw new ApiError("UNAUTHENTICATED", "Sign in again to manage reports.");
+    try {
+      const row = await saveReportSchedule(tx, workspaceId, businessId, input, userId);
+      if (!row) throw notFound();
+      return row;
+    } catch (err) {
+      if (pgErrorCode(err) === "42501")
+        throw new ApiError("FORBIDDEN", "You cannot schedule reports in this workspace.");
+      throw err;
+    }
+  });
+}
+
+export function updateReportSchedule(
+  ctx: RequestContext,
+  workspaceId: string,
+  scheduleId: string,
+  input: UpdateReportScheduleInput,
+) {
+  return withUserContext(ctx.db, ctx, async (tx) => {
+    assertCan(await requireMembership(tx, workspaceId), "reports:generate");
+    if (!UUID_RE.test(scheduleId)) throw notFound();
+    const row = await setReportScheduleEnabled(tx, workspaceId, scheduleId, input.enabled);
+    if (!row) throw notFound();
+    return row;
+  });
+}
+
+export function removeReportSchedule(ctx: RequestContext, workspaceId: string, scheduleId: string) {
+  return withUserContext(ctx.db, ctx, async (tx) => {
+    assertCan(await requireMembership(tx, workspaceId), "reports:generate");
+    if (!UUID_RE.test(scheduleId)) throw notFound();
+    if (!(await deleteReportSchedule(tx, workspaceId, scheduleId))) throw notFound();
+    return { deleted: true };
+  });
 }
 
 export function getReportDetail(ctx: RequestContext, workspaceId: string, reportId: string) {

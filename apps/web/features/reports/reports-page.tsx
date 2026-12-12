@@ -6,15 +6,25 @@ import { FileText } from "lucide-react";
 import { can } from "@avp/auth";
 import {
   REPORT_DEFAULT_DAYS,
+  REPORT_SCHEDULE_FREQUENCIES,
+  REPORT_SCHEDULE_FREQUENCY_LABELS,
   REPORT_TYPE_LABELS,
   REPORT_TYPES,
   type ReportType,
+  type ReportScheduleFrequency,
 } from "@avp/shared";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, Skeleton } from "@/components/feedback/states";
 import { useWorkspace } from "../workspaces/hooks";
-import { useCreateReport, useReports } from "./hooks";
+import {
+  useCreateReport,
+  useDeleteReportSchedule,
+  useReportSchedules,
+  useReports,
+  useSaveReportSchedule,
+  useUpdateReportSchedule,
+} from "./hooks";
 
 const PERIODS = [7, 30, 90] as const;
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString();
@@ -36,8 +46,14 @@ export function ReportsPage({
   const canGenerate = workspace.data ? can(workspace.data.role, "reports:generate") : false;
   const reports = useReports(workspaceId, businessId);
   const create = useCreateReport(workspaceId, businessId);
+  const schedules = useReportSchedules(workspaceId, businessId);
+  const saveSchedule = useSaveReportSchedule(workspaceId, businessId);
+  const updateSchedule = useUpdateReportSchedule(workspaceId, businessId);
+  const deleteSchedule = useDeleteReportSchedule(workspaceId, businessId);
   const [type, setType] = useState<ReportType>("visibility_audit");
   const [days, setDays] = useState<number>(REPORT_DEFAULT_DAYS.visibility_audit);
+  const [scheduleType, setScheduleType] = useState<ReportType>("weekly_summary");
+  const [frequency, setFrequency] = useState<ReportScheduleFrequency>("weekly");
 
   return (
     <div className="space-y-6">
@@ -98,6 +114,112 @@ export function ReportsPage({
           </Button>
           {create.error && <Alert>{create.error.message}</Alert>}
         </form>
+      )}
+
+      {canGenerate && (
+        <section className="space-y-4 rounded-lg border p-4">
+          <div>
+            <h2 className="font-medium">Scheduled reports</h2>
+            <p className="text-muted-foreground text-sm">
+              The worker generates a report each period and notifies workspace members. A schedule
+              starts one period from now; the report can also be downloaded as a PDF.
+            </p>
+          </div>
+          <form
+            className="flex flex-wrap items-end gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveSchedule.mutate({ reportType: scheduleType, frequency });
+            }}
+          >
+            <label className="flex flex-col gap-1 text-sm">
+              Report type
+              <select
+                className="bg-background h-9 rounded-md border px-2"
+                value={scheduleType}
+                onChange={(e) => setScheduleType(e.target.value as ReportType)}
+              >
+                {REPORT_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {REPORT_TYPE_LABELS[t]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-sm">
+              Frequency
+              <select
+                className="bg-background h-9 rounded-md border px-2"
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value as ReportScheduleFrequency)}
+              >
+                {REPORT_SCHEDULE_FREQUENCIES.map((f) => (
+                  <option key={f} value={f}>
+                    {REPORT_SCHEDULE_FREQUENCY_LABELS[f]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button type="submit" variant="outline" disabled={saveSchedule.isPending}>
+              {saveSchedule.isPending ? "Saving…" : "Schedule report"}
+            </Button>
+            {saveSchedule.error && <Alert>{saveSchedule.error.message}</Alert>}
+          </form>
+          {schedules.isPending ? (
+            <Skeleton className="h-16" />
+          ) : schedules.error ? (
+            <ErrorState
+              message={schedules.error.message}
+              onRetry={() => void schedules.refetch()}
+            />
+          ) : schedules.data.length === 0 ? (
+            <p className="text-muted-foreground text-sm">No scheduled reports yet.</p>
+          ) : (
+            <ul className="divide-y rounded-md border">
+              {schedules.data.map((s) => (
+                <li
+                  key={s.id}
+                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
+                >
+                  <div>
+                    <p className="font-medium">
+                      {REPORT_TYPE_LABELS[s.reportType]} ·{" "}
+                      {REPORT_SCHEDULE_FREQUENCY_LABELS[s.frequency]}
+                    </p>
+                    <p className="text-muted-foreground">
+                      {s.enabled
+                        ? s.nextRunAt
+                          ? `Next: ${new Date(s.nextRunAt).toLocaleString()}`
+                          : "Next: pending"
+                        : "Paused"}
+                      {s.lastRunAt && ` · last: ${new Date(s.lastRunAt).toLocaleDateString()}`}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={updateSchedule.isPending}
+                      onClick={() =>
+                        updateSchedule.mutate({ scheduleId: s.id, enabled: !s.enabled })
+                      }
+                    >
+                      {s.enabled ? "Pause" : "Resume"}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={deleteSchedule.isPending}
+                      onClick={() => deleteSchedule.mutate(s.id)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
 
       {reports.isPending ? (
