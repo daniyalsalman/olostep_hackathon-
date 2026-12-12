@@ -6,3 +6,4 @@ export * from "./raw";
 export * from "./errors";
 export * from "./repositories/invitations";
 export * from "./tokens";
+export * from "./repositories/businesses";
