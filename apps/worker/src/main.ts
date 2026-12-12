@@ -13,6 +13,8 @@ import {
   OpenAIProvider,
   AnthropicProvider,
   GeminiProvider,
+  OPENROUTER_DEFAULT_MODELS,
+  OpenRouterProvider,
   type LLMProvider,
 } from "@avp/llm-providers";
 import type { SupportedLlmProvider } from "@avp/shared";
@@ -72,6 +74,20 @@ async function main(): Promise<void> {
     llmProviders.gemini = new GeminiProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL);
   } else if (env.GEMINI_API_KEY || env.GEMINI_MODEL) {
     log.warn("Gemini requires both GEMINI_API_KEY and GEMINI_MODEL; adapter disabled");
+  }
+  if (env.OPENROUTER_API_KEY) {
+    const routed = {
+      openai: env.OPENROUTER_OPENAI_MODEL,
+      anthropic: env.OPENROUTER_ANTHROPIC_MODEL,
+      gemini: env.OPENROUTER_GEMINI_MODEL,
+    } as const;
+    for (const id of ["openai", "anthropic", "gemini"] as const) {
+      if (llmProviders[id]) continue; // a direct key always wins
+      const model = routed[id] ?? OPENROUTER_DEFAULT_MODELS[id];
+      llmProviders[id] = new OpenRouterProvider(id, env.OPENROUTER_API_KEY, model);
+      models[id] = model;
+    }
+    log.info("OpenRouter configured for providers without a direct key");
   }
   const promptGenerationProvider = env.PROMPT_GENERATION_PROVIDER
     ? llmProviders[env.PROMPT_GENERATION_PROVIDER]

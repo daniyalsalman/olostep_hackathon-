@@ -48,6 +48,11 @@ export const workerEnvSchema = z
     ANTHROPIC_MODEL: optionalSecret,
     GEMINI_API_KEY: optionalSecret,
     GEMINI_MODEL: optionalSecret,
+    /** Routes any vendor without a direct key through OpenRouter (one key for all three). */
+    OPENROUTER_API_KEY: optionalSecret,
+    OPENROUTER_OPENAI_MODEL: optionalSecret,
+    OPENROUTER_ANTHROPIC_MODEL: optionalSecret,
+    OPENROUTER_GEMINI_MODEL: optionalSecret,
     PERPLEXITY_API_KEY: optionalSecret,
     PROMPT_GENERATION_PROVIDER: z.enum(["openai", "anthropic", "gemini"]).optional(),
   })
@@ -55,9 +60,9 @@ export const workerEnvSchema = z
     const selected = env.PROMPT_GENERATION_PROVIDER;
     if (!selected) return;
     const configured = {
-      openai: Boolean(env.OPENAI_API_KEY && env.OPENAI_MODEL),
-      anthropic: Boolean(env.ANTHROPIC_API_KEY && env.ANTHROPIC_MODEL),
-      gemini: Boolean(env.GEMINI_API_KEY && env.GEMINI_MODEL),
+      openai: Boolean((env.OPENAI_API_KEY && env.OPENAI_MODEL) || env.OPENROUTER_API_KEY),
+      anthropic: Boolean((env.ANTHROPIC_API_KEY && env.ANTHROPIC_MODEL) || env.OPENROUTER_API_KEY),
+      gemini: Boolean((env.GEMINI_API_KEY && env.GEMINI_MODEL) || env.OPENROUTER_API_KEY),
     }[selected];
     if (!configured) {
       ctx.addIssue({
