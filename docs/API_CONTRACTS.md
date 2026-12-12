@@ -56,4 +56,16 @@ request carries its tenant explicitly. Request schemas: `packages/validation/src
 | POST   | `/workspaces/:id/businesses/:businessId/research` | —                                                     | `research:run` (analyst+) | 202 `{ jobId, created }`; reuses an in-flight job; 400 without a website; 503 without Redis |
 | GET    | `/workspaces/:id/businesses/:businessId/research` | —                                                     | `businesses:read`         | `{ jobs, urls, pages }` (page metadata only)                                                |
 
+### Competitors
+
+| Method | Path                                                          | Body                                                        | Permission                    | Response                                                               |
+| ------ | ------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------- |
+| GET    | `/workspaces/:id/businesses/:businessId/competitors`          | —                                                           | `competitors:read`            | `{ competitors (with evidence), jobs }`                                |
+| POST   | `/workspaces/:id/businesses/:businessId/competitors`          | `createCompetitorSchema`                                    | `competitors:manage` (admin+) | 201 competitor (`approved`, `source: user`); 409 duplicate name/domain |
+| PATCH  | `/workspaces/:id/competitors/:competitorId`                   | `updateCompetitorSchema` (incl. `status` to approve/reject) | `competitors:manage`          | competitor                                                             |
+| DELETE | `/workspaces/:id/competitors/:competitorId`                   | —                                                           | `competitors:manage`          | `{ deleted: true }`                                                    |
+| POST   | `/workspaces/:id/businesses/:businessId/competitor-discovery` | —                                                           | `competitors:manage`          | 202 `{ jobId, created }`; queue `external-research`; 503 without Redis |
+
+Spec 8.4 uses `/competitors/:id`; it is nested under the workspace here, like businesses.
+
 Not yet implemented: `DELETE /me` (needs the Supabase admin API). Tracked in `TASK_REGISTRY.md`.

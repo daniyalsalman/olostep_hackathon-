@@ -56,3 +56,14 @@ A task is COMPLETED only with verification evidence (see AGENTS.md, definition o
 | P3-05 | Research status panel on business profile (polling)                                                     | IN_REVIEW                 | Needs live Redis + worker + Olostep for an end-to-end run                      |
 | P3-06 | LLM extraction of services/description/locations from scraped pages                                     | BACKLOG                   | Arrives with the LLM provider layer (Phase 6)                                  |
 | P3-07 | Olostep webhook endpoint and usage events                                                               | BACKLOG                   | Research uses synchronous map/scrape; webhooks are needed for crawls/batches   |
+
+## Phase 4 — Competitor discovery and management
+
+| ID    | Task                                                                                       | Status                    | Evidence / notes                                                                             |
+| ----- | ------------------------------------------------------------------------------------------ | ------------------------- | -------------------------------------------------------------------------------------------- |
+| P4-01 | `competitors`, `competitor_observations`; admin write / member read RLS; provenance locked | COMPLETED (PGlite)        | Migrations 0011–0012; users cannot forge `inferred` rows; unique name/domain per business    |
+| P4-02 | Generic `app.request_business_job` (role per job type, in-flight reuse)                    | COMPLETED (PGlite)        | Replaces `app.request_business_research`; research and discovery share it                    |
+| P4-03 | Discovery processor: Olostep search → recurring business domains → `suggested` + evidence  | COMPLETED (fake provider) | Needs ≥2 independent queries per candidate; directories/social excluded; never auto-approves |
+| P4-04 | Competitor CRUD + discovery API                                                            | COMPLETED (PGlite)        | Service tests: role checks, 409 duplicates, 404 for outsiders, idempotent enqueue            |
+| P4-05 | Competitors panel on business profile (suggested review, tracked list, add/remove)         | IN_REVIEW                 | Needs live Redis + worker + Olostep for discovery end to end                                 |
+| P4-06 | Competitor visibility comparison                                                           | BACKLOG                   | Depends on monitoring and analytics (Phases 7–9)                                             |
