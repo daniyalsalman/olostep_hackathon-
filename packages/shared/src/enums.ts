@@ -1,0 +1,62 @@
+/**
+ * Domain vocabulary shared by the web app, worker and packages.
+ * Definitions follow docs/MEASUREMENT_METHODOLOGY.md; change them only together with that document.
+ */
+
+/** Workspace-scoped roles. Platform administration is deliberately NOT a workspace role. */
+export const WORKSPACE_ROLES = ["owner", "admin", "analyst", "viewer"] as const;
+export type WorkspaceRole = (typeof WORKSPACE_ROLES)[number];
+
+/** Every observation records which research mode produced it; modes are never merged. */
+export const TESTING_MODES = ["model_only", "web_grounded"] as const;
+export type TestingMode = (typeof TESTING_MODES)[number];
+
+export const LLM_PROVIDERS = ["openai", "anthropic", "gemini", "perplexity"] as const;
+export type LlmProvider = (typeof LLM_PROVIDERS)[number];
+
+/** Primary, mutually exclusive recommendation states for one entity in one response. */
+export const RECOMMENDATION_STATUSES = [
+  "recommended",
+  "shortlisted",
+  "neutral_mention",
+  "negative_mention",
+  "ambiguous",
+  "not_mentioned",
+] as const;
+export type RecommendationStatus = (typeof RECOMMENDATION_STATUSES)[number];
+
+/** Sentiment is stored separately from recommendation status. */
+export const SENTIMENTS = ["positive", "neutral", "negative", "mixed", "unknown"] as const;
+export type Sentiment = (typeof SENTIMENTS)[number];
+
+export const PROMPT_CATEGORIES = [
+  "discovery",
+  "recommendation",
+  "comparison",
+  "pricing",
+  "location_discovery",
+  "problem_solving",
+  "brand_research",
+  "alternatives",
+  "product_discovery",
+  "service_discovery",
+  "reputation_trust",
+  "informational",
+] as const;
+export type PromptCategory = (typeof PROMPT_CATEGORIES)[number];
+
+/** Branded and non-branded prompts form separate cohorts and are never silently combined. */
+export const PROMPT_COHORTS = ["branded", "non_branded"] as const;
+export type PromptCohort = (typeof PROMPT_COHORTS)[number];
+
+/** Persistent job states (PostgreSQL is the audit record; BullMQ only executes). */
+export const JOB_STATUSES = [
+  "queued",
+  "delayed",
+  "running",
+  "completed",
+  "failed",
+  "cancelled",
+  "awaiting_dependencies",
+] as const;
+export type JobStatus = (typeof JOB_STATUSES)[number];
