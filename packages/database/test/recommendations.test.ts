@@ -4,11 +4,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pgErrorCode } from "../src/errors";
 import { queryRows } from "../src/raw";
 import { createBusiness } from "../src/repositories/businesses";
+import { createCompetitor } from "../src/repositories/competitors";
 import { createPrompt } from "../src/repositories/prompts";
 import {
   changeRecommendationStatus,
   listRecommendationEvidence,
   listRecommendations,
+  loadStrategistJobInput,
   requestStrategistGeneration,
   saveStrategistRecommendations,
   STRATEGIST_GENERATION_JOB,
@@ -19,7 +21,14 @@ import {
 } from "../src/repositories/llm-observations";
 import { createWorkspace } from "../src/repositories/workspaces";
 import { withUserContext } from "../src/rls";
-import { recommendationStatusHistory, recommendations } from "../src/schema";
+import {
+  monitoringRuns,
+  llmObservations,
+  observationCitations,
+  observationEntities,
+  recommendationStatusHistory,
+  recommendations,
+} from "../src/schema";
 import { createTestDatabase, type TestDatabase } from "./harness";
 
 let t: TestDatabase;
@@ -75,7 +84,11 @@ beforeAll(async () => {
 
 afterAll(() => t?.close());
 
-async function createEvidenceObservation(status: "success" | "failed" = "success") {
+async function createEvidenceObservation(
+  status: "success" | "failed" = "success",
+  monitoringRunId: string | null = null,
+  classified = false,
+) {
   const request = await as(analyst, (tx) =>
     requestPromptObservations(tx, {
       workspaceId: ws,
@@ -93,6 +106,7 @@ async function createEvidenceObservation(status: "success" | "failed" = "success
     promptId,
     promptVersion: 1,
     jobId: request.jobId,
+    monitoringRunId,
     provider: "openai",
     model: "test-model",
     mode: "model_only",
@@ -107,9 +121,34 @@ async function createEvidenceObservation(status: "success" | "failed" = "success
     groundingUsed: false,
     latencyMs: 10,
     idempotencyKey: `${request.jobId}:${status}`,
+    ...(classified ? { classifiedAt: new Date(), classifierVersion: "deterministic-1" } : {}),
   });
   if (!observationId) throw new Error("failed to create test observation");
   return { jobId: request.jobId, observationId };
+}
+
+async function createRun(status: "completed" | "running", samplingSlot: string) {
+  const [run] = await t.db
+    .insert(monitoringRuns)
+    .values({
+      workspaceId: ws,
+      businessId,
+      status,
+      trigger: "manual",
+      samplingSlot,
+      configSnapshot: {
+        providers: ["openai"],
+        modes: ["model_only"],
+        repetitionCount: 1,
+        geo: { country: null, city: null },
+        prompts: [{ id: promptId, version: 1, text: "Best family dentist in Austin" }],
+      },
+      configHash: randomUUID(),
+      totalTasks: 1,
+    })
+    .returning({ id: monitoringRuns.id });
+  if (!run) throw new Error("failed to create test monitoring run");
+  return run.id;
 }
 
 function sampleCandidate(observationId: string) {
@@ -207,6 +246,97 @@ describe("strategist recommendations", () => {
       { previousStatus: null, newStatus: "suggested", changedBy: analystProfileId },
       { previousStatus: "suggested", newStatus: "approved", changedBy: analystProfileId },
     ]);
+  });
+
+  it("loads only successful current classifications from completed runs for the strategist", async () => {
+    const competitorId = await as(owner, (tx) =>
+      createCompetitor(tx, ws, businessId, {
+        name: "Rival Dental",
+        domain: "rival.example",
+      }),
+    );
+    const completedRunId = await createRun("completed", randomUUID());
+    const runningRunId = await createRun("running", randomUUID());
+    const accepted = await createEvidenceObservation("success", completedRunId, true);
+    const unfinished = await createEvidenceObservation("success", runningRunId, true);
+    const stale = await createEvidenceObservation("success", completedRunId, true);
+    const failed = await createEvidenceObservation("failed", completedRunId, true);
+    await t.db
+      .update(llmObservations)
+      .set({ classifierVersion: "older-classifier" })
+      .where(eq(llmObservations.id, stale.observationId));
+
+    await t.db.insert(observationEntities).values([
+      {
+        workspaceId: ws,
+        businessId,
+        observationId: accepted.observationId,
+        entityType: "target",
+        competitorId: null,
+        entityName: "Acme Dental",
+        matchLevel: "exact",
+        mentioned: false,
+        mentionCount: 0,
+        recommendationStatus: "not_mentioned",
+        sentiment: "neutral",
+        reason: "No target mention found.",
+        confidence: 1,
+        extractionMethod: "test",
+        classifierVersion: "deterministic-1",
+      },
+      {
+        workspaceId: ws,
+        businessId,
+        observationId: accepted.observationId,
+        entityType: "competitor",
+        competitorId,
+        entityName: "Rival Dental",
+        matchLevel: "exact",
+        mentioned: true,
+        mentionCount: 1,
+        recommendationStatus: "recommended",
+        sentiment: "positive",
+        reason: "Named as a recommended provider.",
+        confidence: 1,
+        extractionMethod: "test",
+        classifierVersion: "deterministic-1",
+      },
+    ]);
+    await t.db.insert(observationCitations).values([
+      {
+        workspaceId: ws,
+        businessId,
+        observationId: accepted.observationId,
+        url: "https://rival.example/",
+        normalizedUrl: "https://rival.example/",
+        domain: "rival.example",
+        sourceType: "competitor",
+        competitorId,
+        position: 1,
+      },
+    ]);
+
+    const strategistJob = await as(analyst, (tx) =>
+      requestStrategistGeneration(tx, {
+        workspaceId: ws,
+        businessId,
+        idempotencyKey: randomUUID(),
+        correlationId: randomUUID(),
+      }),
+    );
+    const input = await loadStrategistJobInput(t.db, strategistJob.jobId, ws, "deterministic-1");
+    expect(input?.observations).toHaveLength(1);
+    expect(input?.observations[0]).toMatchObject({
+      id: accepted.observationId,
+      runId: completedRunId,
+      classified: true,
+      target: { mentioned: false, recommendationStatus: "not_mentioned" },
+      competitors: [{ key: competitorId, recommendationStatus: "recommended" }],
+      citationDomains: [{ domain: "rival.example", sourceType: "competitor", competitorId }],
+    });
+    expect([unfinished.observationId, stale.observationId, failed.observationId]).not.toContain(
+      input?.observations[0]?.id,
+    );
   });
 
   it("rejects evidence from failed observations and does not duplicate evidence on retries", async () => {

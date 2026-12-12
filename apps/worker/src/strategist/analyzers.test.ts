@@ -2,8 +2,8 @@ import type { StrategistInput } from "@avp/database";
 import { describe, expect, it } from "vitest";
 import { analyzeStrategistEvidence } from "./analyzers";
 
-function input(overrides: Partial<StrategistInput> = {}): StrategistInput {
-  const base: StrategistInput = {
+function input(observations: StrategistInput["observations"]): StrategistInput {
+  return {
     job: { id: "job-current", status: "queued", initiatedBy: "user-1" },
     business: {
       id: "business-1",
@@ -23,135 +23,188 @@ function input(overrides: Partial<StrategistInput> = {}): StrategistInput {
         domain: "rival.example",
       },
     ],
-    observations: [],
+    observations,
   };
-  return { ...base, ...overrides };
 }
 
-function observation(overrides: Partial<StrategistInput["observations"][number]> = {}) {
-  const time = new Date("2026-12-01T00:00:00Z");
+function observation(
+  id: string,
+  runId: string,
+  overrides: Partial<StrategistInput["observations"][number]> = {},
+) {
   return {
-    id: "observation-1",
-    jobId: "job-1",
-    promptId: "prompt-1",
-    promptVersion: 1,
+    id,
+    status: "success",
     provider: "openai",
-    model: "test-model",
     mode: "model_only",
-    answerText: "Rival Dental is a strong choice for family dentistry.",
-    citations: [],
-    searchUsed: false,
-    groundingUsed: false,
-    observedAt: time,
+    runId,
+    observedAt: `2026-12-0${id.at(-1)}T00:00:00.000Z`,
+    classified: true,
+    target: {
+      key: "target",
+      name: "Acme Dental",
+      matchLevel: "not_matched",
+      mentioned: false,
+      recommendationStatus: "not_mentioned",
+      sentiment: "unknown",
+      listPosition: null,
+    },
+    competitors: [
+      {
+        key: "competitor-1",
+        name: "Rival Dental",
+        matchLevel: "exact",
+        mentioned: true,
+        recommendationStatus: "recommended",
+        sentiment: "positive",
+        listPosition: 1,
+      },
+    ],
+    citationDomains: [],
+    promptId: "prompt-1",
     promptText: "Best family dentist in Austin",
-    promptCategory: "recommendation",
-    promptServiceName: "family dentistry",
-    promptCohort: "non_branded",
-    currentPromptVersion: 1,
+    cohort: "non_branded",
+    category: "recommendation",
     ...overrides,
   } satisfies StrategistInput["observations"][number];
 }
 
-describe("strategist evidence analyzers", () => {
-  it("requires the gap in separate jobs and links each supporting response", () => {
-    const first = observation({ id: "o1", jobId: "j1" });
-    const duplicateWithinRun = observation({ id: "o2", jobId: "j1", provider: "gemini" });
-    const second = observation({ id: "o3", jobId: "j2", provider: "anthropic" });
+describe("strategist metric-backed evidence analyzers", () => {
+  it("finds a repeated discovery gap from completed-run metrics and links classified answers", () => {
     const result = analyzeStrategistEvidence(
-      input({ observations: [first, duplicateWithinRun, second] }),
+      input([
+        observation("obs-1", "run-1"),
+        observation("obs-2", "run-1"),
+        observation("obs-3", "run-2"),
+        observation("obs-4", "run-3", {
+          competitors: [
+            {
+              key: "competitor-1",
+              name: "Rival Dental",
+              matchLevel: "exact",
+              mentioned: true,
+              recommendationStatus: "neutral_mention",
+              sentiment: "neutral",
+              listPosition: null,
+            },
+          ],
+        }),
+      ]),
     );
+
     expect(result.candidates).toHaveLength(1);
     expect(result.candidates[0]).toMatchObject({
       category: "competitive_gap",
-      observedFact: expect.stringContaining("2 successful answers"),
+      observedFact: expect.stringContaining("75%"),
       priority: "medium",
-      confidence: 0.59,
     });
-    expect(result.candidates[0]?.evidence.map((item) => item.observationId)).toEqual(["o1", "o3"]);
+    expect(result.candidates[0]?.evidence.map((item) => item.observationId)).toEqual([
+      "obs-3",
+      "obs-2",
+    ]);
   });
 
-  it("does not turn one run, a branded prompt, or a target mention into a gap", () => {
-    const oneRun = [
-      observation({ id: "o1", jobId: "j1" }),
-      observation({ id: "o2", jobId: "j1", provider: "gemini" }),
-    ];
-    expect(analyzeStrategistEvidence(input({ observations: oneRun })).candidates).toHaveLength(0);
-    expect(
-      analyzeStrategistEvidence(
-        input({
-          observations: [
-            observation({ id: "o1", jobId: "j1", answerText: "Rival Dental is a choice." }),
-            observation({
-              id: "o2",
-              jobId: "j2",
-              answerText: "Acme Dentistry is another good option.",
-            }),
-          ],
-        }),
-      ).candidates,
-    ).toHaveLength(0);
-    expect(
-      analyzeStrategistEvidence(
-        input({
-          observations: [
-            observation({ id: "o1", jobId: "j1", promptCohort: "branded" }),
-            observation({ id: "o2", jobId: "j2", promptCohort: "branded" }),
-          ],
-        }),
-      ).candidates,
-    ).toHaveLength(0);
-  });
-
-  it("flags repeated competitor-domain citations only when the verified business domain is absent", () => {
+  it("does not combine providers or modes to meet the independent-run gate", () => {
     const result = analyzeStrategistEvidence(
-      input({
-        observations: [
-          observation({
-            id: "o1",
-            jobId: "j1",
-            mode: "web_grounded",
-            groundingUsed: true,
-            citations: [{ url: "https://www.rival.example/about" }],
-          }),
-          observation({
-            id: "o2",
-            jobId: "j2",
-            provider: "gemini",
-            mode: "web_grounded",
-            searchUsed: true,
-            citations: [
-              { url: "https://news.example/rival" },
-              { url: "https://rival.example/services" },
-            ],
-          }),
-        ],
-      }),
+      input([
+        observation("obs-1", "run-1", { provider: "openai" }),
+        observation("obs-2", "run-2", { provider: "gemini" }),
+        observation("obs-3", "run-3", { mode: "web_grounded" }),
+      ]),
     );
-    expect(result.candidates.map((item) => item.category)).toContain("citations");
+    expect(result.candidates).toHaveLength(0);
+  });
 
-    const targetCited = analyzeStrategistEvidence(
-      input({
-        observations: [
-          observation({
-            id: "o1",
-            jobId: "j1",
-            mode: "web_grounded",
-            groundingUsed: true,
-            citations: [
-              { url: "https://www.rival.example/about" },
-              { url: "https://blog.acme.example/page" },
-            ],
-          }),
-          observation({
-            id: "o2",
-            jobId: "j2",
-            mode: "web_grounded",
-            groundingUsed: true,
-            citations: [{ url: "https://rival.example/services" }],
-          }),
-        ],
+  it("rejects low-contrast metrics, single-run evidence, ambiguous target labels and unclassified rows", () => {
+    const lowContrast = [
+      observation("obs-1", "run-1"),
+      observation("obs-2", "run-2", {
+        target: {
+          key: "target",
+          name: "Acme Dental",
+          matchLevel: "exact",
+          mentioned: true,
+          recommendationStatus: "recommended",
+          sentiment: "positive",
+          listPosition: 2,
+        },
       }),
+      observation("obs-3", "run-3", {
+        target: {
+          key: "target",
+          name: "Acme Dental",
+          matchLevel: "exact",
+          mentioned: true,
+          recommendationStatus: "recommended",
+          sentiment: "positive",
+          listPosition: 2,
+        },
+      }),
+      observation("obs-4", "run-4"),
+    ];
+    expect(analyzeStrategistEvidence(input(lowContrast)).candidates).toHaveLength(0);
+
+    expect(
+      analyzeStrategistEvidence(
+        input([
+          observation("obs-1", "run-1"),
+          observation("obs-2", "run-1"),
+          observation("obs-3", "run-1"),
+        ]),
+      ).candidates,
+    ).toHaveLength(0);
+
+    expect(
+      analyzeStrategistEvidence(
+        input([
+          observation("obs-1", "run-1", {
+            target: {
+              key: "target",
+              name: "Acme Dental",
+              matchLevel: "ambiguous",
+              mentioned: false,
+              recommendationStatus: "ambiguous",
+              sentiment: "unknown",
+              listPosition: null,
+            },
+          }),
+          observation("obs-2", "run-2", { classified: false }),
+        ]),
+      ).candidates,
+    ).toHaveLength(0);
+  });
+
+  it("finds citation gaps from normalized source classifications and target citation coverage", () => {
+    const result = analyzeStrategistEvidence(
+      input([
+        observation("obs-1", "run-1", {
+          mode: "web_grounded",
+          citationDomains: [
+            { domain: "rival.example", sourceType: "competitor", competitorId: "competitor-1" },
+          ],
+        }),
+        observation("obs-2", "run-2", {
+          mode: "web_grounded",
+          citationDomains: [
+            { domain: "rival.example", sourceType: "competitor", competitorId: "competitor-1" },
+          ],
+        }),
+        observation("obs-3", "run-3", {
+          mode: "web_grounded",
+          citationDomains: [
+            { domain: "rival.example", sourceType: "competitor", competitorId: "competitor-1" },
+            { domain: "acme.example", sourceType: "business", competitorId: null },
+          ],
+        }),
+        observation("obs-4", "run-4", {
+          mode: "web_grounded",
+          competitors: [],
+        }),
+      ]),
     );
-    expect(targetCited.candidates.map((item) => item.category)).not.toContain("citations");
+    const citation = result.candidates.find((item) => item.category === "citations");
+    expect(citation).toBeDefined();
+    expect(citation?.evidence.map((item) => item.observationId)).toEqual(["obs-2", "obs-1"]);
+    expect(citation?.observedFact).toContain("75%");
   });
 });

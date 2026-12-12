@@ -1,7 +1,13 @@
 import type { MetricObservation } from "@avp/shared";
-import { and, desc, eq, gte, inArray, lt } from "drizzle-orm";
+import { and, desc, eq, exists, gte, inArray, lt } from "drizzle-orm";
 import type { Database } from "../client";
-import { llmObservations, observationCitations, observationEntities, prompts } from "../schema";
+import {
+  llmObservations,
+  monitoringRuns,
+  observationCitations,
+  observationEntities,
+  prompts,
+} from "../schema";
 
 export const MAX_METRIC_OBSERVATIONS = 5_000;
 
@@ -12,7 +18,16 @@ export const MAX_METRIC_OBSERVATIONS = 5_000;
 export async function loadMetricObservations(
   tx: Database,
   businessId: string,
-  filters: { since?: Date; until?: Date; runId?: string } = {},
+  filters: {
+    since?: Date;
+    until?: Date;
+    runId?: string;
+    workspaceId?: string;
+    successfulOnly?: boolean;
+    completedRunsOnly?: boolean;
+    approvedNonBrandedOnly?: boolean;
+    classifierVersion?: string;
+  } = {},
 ): Promise<MetricObservation[]> {
   const rows = await tx
     .select({
@@ -33,9 +48,36 @@ export async function loadMetricObservations(
     .where(
       and(
         eq(llmObservations.businessId, businessId),
+        filters.workspaceId ? eq(llmObservations.workspaceId, filters.workspaceId) : undefined,
         filters.since ? gte(llmObservations.observedAt, filters.since) : undefined,
         filters.until ? lt(llmObservations.observedAt, filters.until) : undefined,
         filters.runId ? eq(llmObservations.monitoringRunId, filters.runId) : undefined,
+        filters.successfulOnly ? eq(llmObservations.status, "success") : undefined,
+        filters.classifierVersion
+          ? eq(llmObservations.classifierVersion, filters.classifierVersion)
+          : undefined,
+        filters.approvedNonBrandedOnly
+          ? and(
+              eq(prompts.status, "approved"),
+              eq(prompts.cohort, "non_branded"),
+              eq(llmObservations.promptVersion, prompts.promptVersion),
+            )
+          : undefined,
+        filters.completedRunsOnly
+          ? exists(
+              tx
+                .select({ id: monitoringRuns.id })
+                .from(monitoringRuns)
+                .where(
+                  and(
+                    eq(monitoringRuns.id, llmObservations.monitoringRunId),
+                    eq(monitoringRuns.workspaceId, llmObservations.workspaceId),
+                    eq(monitoringRuns.businessId, businessId),
+                    eq(monitoringRuns.status, "completed"),
+                  ),
+                ),
+            )
+          : undefined,
       ),
     )
     .orderBy(desc(llmObservations.observedAt))
@@ -49,21 +91,37 @@ export async function loadMetricObservations(
             entityType: observationEntities.entityType,
             competitorId: observationEntities.competitorId,
             name: observationEntities.entityName,
+            matchLevel: observationEntities.matchLevel,
             mentioned: observationEntities.mentioned,
             recommendationStatus: observationEntities.recommendationStatus,
             sentiment: observationEntities.sentiment,
             listPosition: observationEntities.listPosition,
           })
           .from(observationEntities)
-          .where(inArray(observationEntities.observationId, ids)),
+          .where(
+            and(
+              inArray(observationEntities.observationId, ids),
+              filters.workspaceId
+                ? eq(observationEntities.workspaceId, filters.workspaceId)
+                : undefined,
+            ),
+          ),
         tx
           .select({
             observationId: observationCitations.observationId,
             domain: observationCitations.domain,
             sourceType: observationCitations.sourceType,
+            competitorId: observationCitations.competitorId,
           })
           .from(observationCitations)
-          .where(inArray(observationCitations.observationId, ids)),
+          .where(
+            and(
+              inArray(observationCitations.observationId, ids),
+              filters.workspaceId
+                ? eq(observationCitations.workspaceId, filters.workspaceId)
+                : undefined,
+            ),
+          ),
       ])
     : [[], []];
 
@@ -79,6 +137,7 @@ export async function loadMetricObservations(
     const toResult = (e: (typeof ents)[number]) => ({
       key: e.competitorId ?? "target",
       name: e.name,
+      matchLevel: e.matchLevel,
       mentioned: e.mentioned,
       recommendationStatus: e.recommendationStatus,
       sentiment: e.sentiment,
@@ -102,6 +161,7 @@ export async function loadMetricObservations(
       citationDomains: (citesBy.get(r.id) ?? []).map((c) => ({
         domain: c.domain,
         sourceType: c.sourceType,
+        competitorId: c.competitorId,
       })),
     };
   });

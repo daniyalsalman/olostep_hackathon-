@@ -11,6 +11,7 @@ import {
 import type { Logger } from "pino";
 import { errorInfo, PermanentJobError, toQueueError } from "../jobs/errors";
 import type { JobInput } from "../jobs/queue-worker";
+import { CLASSIFIER_VERSION } from "../classification/classify";
 import { analyzeStrategistEvidence } from "./analyzers";
 
 export interface StrategistProcessorDeps {
@@ -21,7 +22,7 @@ export interface StrategistProcessorDeps {
 /** Runs deterministic evidence tools and persists only reviewable, evidence-backed candidates. */
 export async function runStrategistAnalysis(deps: StrategistProcessorDeps, input: JobInput) {
   const { db, log } = deps;
-  const data = await loadStrategistJobInput(db, input.jobId, input.workspaceId);
+  const data = await loadStrategistJobInput(db, input.jobId, input.workspaceId, CLASSIFIER_VERSION);
   if (!data) throw new PermanentJobError("JOB_NOT_FOUND", "Strategist job or business not found");
   if (data.job.status === "completed" || data.job.status === "cancelled")
     return { skipped: true as const };

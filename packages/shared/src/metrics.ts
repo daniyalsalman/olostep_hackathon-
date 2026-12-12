@@ -12,6 +12,7 @@ export const SMALL_SAMPLE_THRESHOLD = 30;
 export interface EntityResult {
   key: string; // "target" or competitor id
   name: string;
+  matchLevel?: string;
   mentioned: boolean;
   recommendationStatus: RecommendationStatus;
   sentiment: Sentiment;
@@ -32,7 +33,7 @@ export interface MetricObservation {
   classified: boolean;
   target: EntityResult | null;
   competitors: EntityResult[];
-  citationDomains: { domain: string; sourceType: string }[];
+  citationDomains: { domain: string; sourceType: string; competitorId?: string | null }[];
 }
 
 export interface Rate {

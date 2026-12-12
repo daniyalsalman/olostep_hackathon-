@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import type { StrategistStatus } from "@avp/shared";
 import type { Database } from "../client";
 import { queryRows } from "../raw";
+import { loadMetricObservations } from "./visibility";
 import {
   brandAliases,
   businesses,
@@ -37,7 +38,12 @@ export async function requestStrategistGeneration(
   return { jobId: row.job_id, created: row.created };
 }
 
-export async function loadStrategistJobInput(db: Database, jobId: string, workspaceId: string) {
+export async function loadStrategistJobInput(
+  db: Database,
+  jobId: string,
+  workspaceId: string,
+  classifierVersion: string,
+) {
   const [job] = await db
     .select({
       id: jobs.id,
@@ -67,107 +73,68 @@ export async function loadStrategistJobInput(db: Database, jobId: string, worksp
     .where(and(eq(businesses.id, job.businessId), eq(businesses.workspaceId, workspaceId)));
   if (!business || business.deletedAt) return null;
 
-  const [aliases, identifiers, services, products, approvedCompetitors, observations] =
-    await Promise.all([
-      db
-        .select({ alias: brandAliases.alias, verified: brandAliases.verified })
-        .from(brandAliases)
-        .where(
-          and(eq(brandAliases.workspaceId, workspaceId), eq(brandAliases.businessId, business.id)),
+  const [aliases, identifiers, services, products, approvedCompetitors] = await Promise.all([
+    db
+      .select({ alias: brandAliases.alias, verified: brandAliases.verified })
+      .from(brandAliases)
+      .where(
+        and(eq(brandAliases.workspaceId, workspaceId), eq(brandAliases.businessId, business.id)),
+      ),
+    db
+      .select({
+        identifierType: businessIdentifiers.identifierType,
+        identifierValue: businessIdentifiers.identifierValue,
+        verified: businessIdentifiers.verified,
+      })
+      .from(businessIdentifiers)
+      .where(
+        and(
+          eq(businessIdentifiers.workspaceId, workspaceId),
+          eq(businessIdentifiers.businessId, business.id),
         ),
-      db
-        .select({
-          identifierType: businessIdentifiers.identifierType,
-          identifierValue: businessIdentifiers.identifierValue,
-          verified: businessIdentifiers.verified,
-        })
-        .from(businessIdentifiers)
-        .where(
-          and(
-            eq(businessIdentifiers.workspaceId, workspaceId),
-            eq(businessIdentifiers.businessId, business.id),
-          ),
+      ),
+    db
+      .select({ name: businessServices.name, description: businessServices.description })
+      .from(businessServices)
+      .where(
+        and(
+          eq(businessServices.workspaceId, workspaceId),
+          eq(businessServices.businessId, business.id),
         ),
-      db
-        .select({ name: businessServices.name, description: businessServices.description })
-        .from(businessServices)
-        .where(
-          and(
-            eq(businessServices.workspaceId, workspaceId),
-            eq(businessServices.businessId, business.id),
-          ),
+      ),
+    db
+      .select({ name: businessProducts.name, description: businessProducts.description })
+      .from(businessProducts)
+      .where(
+        and(
+          eq(businessProducts.workspaceId, workspaceId),
+          eq(businessProducts.businessId, business.id),
         ),
-      db
-        .select({ name: businessProducts.name, description: businessProducts.description })
-        .from(businessProducts)
-        .where(
-          and(
-            eq(businessProducts.workspaceId, workspaceId),
-            eq(businessProducts.businessId, business.id),
-          ),
+      ),
+    db
+      .select({
+        id: competitors.id,
+        name: competitors.name,
+        aliases: competitors.aliases,
+        domain: competitors.domain,
+      })
+      .from(competitors)
+      .where(
+        and(
+          eq(competitors.workspaceId, workspaceId),
+          eq(competitors.businessId, business.id),
+          eq(competitors.status, "approved"),
         ),
-      db
-        .select({
-          id: competitors.id,
-          name: competitors.name,
-          aliases: competitors.aliases,
-          domain: competitors.domain,
-        })
-        .from(competitors)
-        .where(
-          and(
-            eq(competitors.workspaceId, workspaceId),
-            eq(competitors.businessId, business.id),
-            eq(competitors.status, "approved"),
-          ),
-        ),
-      db
-        .select({
-          id: llmObservations.id,
-          jobId: llmObservations.jobId,
-          promptId: llmObservations.promptId,
-          promptVersion: llmObservations.promptVersion,
-          provider: llmObservations.provider,
-          model: llmObservations.model,
-          mode: llmObservations.mode,
-          answerText: llmObservations.answerText,
-          citations: llmObservations.citations,
-          searchUsed: llmObservations.searchUsed,
-          groundingUsed: llmObservations.groundingUsed,
-          observedAt: llmObservations.observedAt,
-          promptText: prompts.text,
-          promptCategory: prompts.category,
-          promptServiceName: prompts.serviceName,
-          promptCohort: prompts.cohort,
-          currentPromptVersion: prompts.promptVersion,
-        })
-        .from(llmObservations)
-        .innerJoin(
-          prompts,
-          and(
-            eq(prompts.id, llmObservations.promptId),
-            eq(prompts.workspaceId, llmObservations.workspaceId),
-            eq(prompts.businessId, llmObservations.businessId),
-          ),
-        )
-        .where(
-          and(
-            eq(llmObservations.workspaceId, workspaceId),
-            eq(llmObservations.businessId, business.id),
-            eq(llmObservations.status, "success"),
-            eq(prompts.status, "approved"),
-            eq(prompts.cohort, "non_branded"),
-            eq(prompts.promptVersion, llmObservations.promptVersion),
-          ),
-        )
-        .orderBy(desc(llmObservations.observedAt))
-        .limit(500),
-    ]);
+      ),
+  ]);
+  const observations = await loadMetricObservations(db, business.id, {
+    workspaceId,
+    successfulOnly: true,
+    completedRunsOnly: true,
+    approvedNonBrandedOnly: true,
+    classifierVersion,
+  });
 
-  const verifiedAliases = [
-    business.name,
-    ...aliases.filter((item) => item.verified).map((item) => item.alias),
-  ];
   const verifiedDomains = identifiers
     .filter((item) => item.verified && item.identifierType === "domain")
     .map((item) => item.identifierValue);
@@ -179,7 +146,10 @@ export async function loadStrategistJobInput(db: Database, jobId: string, worksp
       website: business.website,
       category: business.category,
     },
-    verifiedAliases,
+    verifiedAliases: [
+      business.name,
+      ...aliases.filter((item) => item.verified).map((item) => item.alias),
+    ],
     verifiedDomains,
     services,
     products,

@@ -105,10 +105,14 @@ record whether the provider response indicates its search tool ran.
 | POST   | `/workspaces/:id/businesses/:businessId/recommendations` | `{ idempotencyKey }` | `recommendations:manage` | 202 `{ jobId, created }`; queue `agent-analysis`               |
 | PATCH  | `/workspaces/:id/recommendations/:recommendationId`      | `{ status }`         | `recommendations:manage` | `{ updated: true }`; invalid transitions return 409            |
 
-The strategist currently emits only repeated discovery-gap and grounded-citation-gap findings.
-Candidates require at least two separate successful observation jobs for the same approved,
-non-branded prompt; evidence links to those observations. Recommendation text distinguishes observed
-facts, inferences, suggested actions and uncertainty. The worker does not make external changes.
+The strategist currently emits only discovery-gap and grounded-citation-gap findings from
+classified observations in completed monitoring runs. It requires at least two independent runs
+and keeps prompt, provider and mode segments separate. Discovery findings use initial thresholds of
+competitor recommendation rate ≥50% and target mention rate ≤25%; grounded citation findings use
+competitor citation rate ≥50% and target citation rate ≤25%. These thresholds are heuristic and
+have not been calibrated against a labeled evaluation set. Evidence links to the underlying
+observations. Recommendation text distinguishes observed facts, inferences, suggested actions and
+uncertainty. The worker does not make external changes.
 The review lifecycle is `suggested → approved → in_progress → completed`, with dismissal allowed
 from non-terminal states. Reuse the same UUID `idempotencyKey` when retrying a request.
 
