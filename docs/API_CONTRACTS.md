@@ -99,11 +99,11 @@ record whether the provider response indicates its search tool ran.
 
 ### AI Visibility Strategist
 
-| Method | Path | Body | Permission | Response |
-| ------ | ---- | ---- | ---------- | -------- |
-| GET | `/workspaces/:id/businesses/:businessId/recommendations` | — | `recommendations:read` | `{ recommendations: [{ ...recommendation, evidence }], jobs }` |
-| POST | `/workspaces/:id/businesses/:businessId/recommendations` | `{ idempotencyKey }` | `recommendations:manage` | 202 `{ jobId, created }`; queue `agent-analysis` |
-| PATCH | `/workspaces/:id/recommendations/:recommendationId` | `{ status }` | `recommendations:manage` | `{ updated: true }`; invalid transitions return 409 |
+| Method | Path                                                     | Body                 | Permission               | Response                                                       |
+| ------ | -------------------------------------------------------- | -------------------- | ------------------------ | -------------------------------------------------------------- |
+| GET    | `/workspaces/:id/businesses/:businessId/recommendations` | —                    | `recommendations:read`   | `{ recommendations: [{ ...recommendation, evidence }], jobs }` |
+| POST   | `/workspaces/:id/businesses/:businessId/recommendations` | `{ idempotencyKey }` | `recommendations:manage` | 202 `{ jobId, created }`; queue `agent-analysis`               |
+| PATCH  | `/workspaces/:id/recommendations/:recommendationId`      | `{ status }`         | `recommendations:manage` | `{ updated: true }`; invalid transitions return 409            |
 
 The strategist currently emits only repeated discovery-gap and grounded-citation-gap findings.
 Candidates require at least two separate successful observation jobs for the same approved,
