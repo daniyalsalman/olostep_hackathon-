@@ -72,3 +72,18 @@ export const ROLE_RANK: Record<WorkspaceRole, number> = {
   analyst: 2,
   viewer: 1,
 };
+
+/** Module 10 entity match levels, strongest first. Only exact/verified/strong count as mentions. */
+export const ENTITY_MATCH_LEVELS = [
+  "exact",
+  "verified_alias",
+  "strong_contextual",
+  "weak_contextual",
+  "ambiguous",
+  "not_matched",
+] as const;
+export type EntityMatchLevel = (typeof ENTITY_MATCH_LEVELS)[number];
+
+/** Module 12: how a cited source relates to the target business. */
+export const CITATION_SOURCE_TYPES = ["business", "competitor", "third_party"] as const;
+export type CitationSourceType = (typeof CITATION_SOURCE_TYPES)[number];

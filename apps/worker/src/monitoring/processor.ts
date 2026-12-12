@@ -18,6 +18,7 @@ import {
 import { failureResponse, type LLMProvider, type TestingMode } from "@avp/llm-providers";
 import type { SupportedLlmProvider } from "@avp/shared";
 import type { Logger } from "pino";
+import { classifyPendingObservations } from "../classification/run";
 import { errorInfo, PermanentJobError, RetryableJobError, toQueueError } from "../jobs/errors";
 import type { JobInput } from "../jobs/queue-worker";
 
@@ -163,8 +164,12 @@ export async function runMonitoringRun(deps: MonitoringRunDeps, input: JobInput)
       throw new RetryableJobError(first.code, first.message);
     }
 
+    // Module 09: classify mentions, competitors and citations before finalizing the run.
+    if (!(await setRunStatus(db, run.id, "processing_results")))
+      return cancelled(deps, input, run.id);
+    const classified = await classifyPendingObservations(db, run.businessId, { runId: run.id });
     const final = await finalizeRun(db, run.id);
-    const output = { tasks: tasks.length, attempted, ...final };
+    const output = { tasks: tasks.length, attempted, classified, ...final };
     await markJobCompleted(db, input.jobId, output);
     await writeAudit(db, {
       workspaceId: input.workspaceId,

@@ -141,6 +141,20 @@
       "when": 1797104936326,
       "tag": "0019_monitoring_security",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797105611115,
+      "tag": "0020_classification",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797105613700,
+      "tag": "0021_classification_security",
+      "breakpoints": true
     }
   ]
 }

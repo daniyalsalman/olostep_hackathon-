@@ -54,6 +54,9 @@ export const llmObservations = pgTable(
     groundingUsed: boolean("grounding_used").notNull().default(false),
     latencyMs: integer("latency_ms").notNull(),
     idempotencyKey: text("idempotency_key").notNull(),
+    /** Set when entity/citation classification last ran (Phase 8). */
+    classifiedAt: timestamp("classified_at", { withTimezone: true }),
+    classifierVersion: text("classifier_version"),
     observedAt: timestamp("observed_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

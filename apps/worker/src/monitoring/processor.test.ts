@@ -3,6 +3,7 @@ import {
   createPrompt,
   createWorkspace,
   getMonitoringRun,
+  listObservationEntities,
   listRunObservations,
   requestMonitoringRun,
   retryMonitoringRun,
@@ -45,6 +46,7 @@ function answer(
     groundingUsed: false,
     usage: { inputTokens: 1, outputTokens: 1 },
     latencyMs: 5,
+    metadata: {},
     status: ok ? "success" : "failed",
     ...(ok ? {} : { error: { code: "UPSTREAM", message: "down", retryable } }),
   } as NormalizedLLMResponse;
@@ -113,7 +115,12 @@ describe("monitoring run processor", () => {
       expect.objectContaining({ geographicContext: { city: "Austin", country: "US" } }),
     );
     expect(await runOf(runId)).toMatchObject({ status: "completed", succeededTasks: 4 });
-    expect(await as((tx) => listRunObservations(tx, runId))).toHaveLength(4);
+    const observations = await as((tx) => listRunObservations(tx, runId));
+    expect(observations).toHaveLength(4);
+    const entities = await as((tx) => listObservationEntities(tx, observations.map((o) => o.id)));
+    expect(entities).toHaveLength(4);
+    expect(entities.every((e) => e.entityType === "target" && e.mentioned)).toBe(true);
+    expect(res).toMatchObject({ classified: 4 });
   });
 
   it("keeps successes when a provider fails, then retries only failed tasks", async () => {
