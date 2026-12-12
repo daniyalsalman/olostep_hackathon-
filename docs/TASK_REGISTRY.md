@@ -97,3 +97,14 @@ A task is COMPLETED only with verification evidence (see AGENTS.md, definition o
 
 Phase 6 is not complete until pricing/health work is resolved, configured providers pass live smoke tests,
 and full workspace checks pass. Supabase and Redis end-to-end verification is also still pending.
+
+## Phase 7 — Monitoring orchestration
+
+| ID    | Task                                                                                | Status                    | Evidence / notes                                                                                    |
+| ----- | ----------------------------------------------------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------- |
+| P7-01 | `monitoring_configs`, `monitoring_runs`; observations linked to run + repetition    | COMPLETED (PGlite)        | Migrations 0018–0019; frozen config snapshot + hash; one run per business per sampling slot         |
+| P7-02 | Run functions: request (request-key idempotent), cancel, retry failed tasks         | COMPLETED (PGlite)        | Admin-only; 22023 unconfigured / no approved prompts; 55000 invalid state                           |
+| P7-03 | Run processor: matrix execution, skip done tasks, cancel checks, partial completion | COMPLETED (fake provider) | Queue `monitoring-runs` (new, additive); successes never discarded; geo context passed to providers |
+| P7-04 | Scheduler (daily/weekly/monthly) with deterministic slots                           | COMPLETED (PGlite)        | 60 s worker tick; missed slots skipped; skipped slots logged                                        |
+| P7-05 | Monitoring API + page (config, run now, progress, cancel, retry, answers)           | IN_REVIEW                 | Needs live Redis, worker and provider keys end to end                                               |
+| P7-06 | Usage limits / plan-based frequency limits                                          | BACKLOG                   | Module 18/19                                                                                        |
