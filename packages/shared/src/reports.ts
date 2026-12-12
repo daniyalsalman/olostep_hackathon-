@@ -32,6 +32,21 @@ export const REPORT_TYPE_LABELS: Record<ReportType, string> = {
   action_plan: "AI optimization action plan",
 };
 
+/** How often a report schedule repeats. Calendar arithmetic for `next_run_at` lives in SQL. */
+export const REPORT_SCHEDULE_FREQUENCIES = ["weekly", "monthly"] as const;
+export type ReportScheduleFrequency = (typeof REPORT_SCHEDULE_FREQUENCIES)[number];
+
+export const REPORT_SCHEDULE_FREQUENCY_LABELS: Record<ReportScheduleFrequency, string> = {
+  weekly: "Every week",
+  monthly: "Every month",
+};
+
+/** Length of the period a scheduled report covers, in days. */
+export const REPORT_SCHEDULE_PERIOD_DAYS: Record<ReportScheduleFrequency, number> = {
+  weekly: 7,
+  monthly: 30,
+};
+
 /** Default monitoring period per type, in days. */
 export const REPORT_DEFAULT_DAYS: Record<ReportType, number> = {
   visibility_audit: 30,

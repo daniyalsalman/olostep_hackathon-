@@ -10,6 +10,7 @@ export const NOTIFICATION_TYPES = [
   "monitoring_completed",
   "monitoring_failed",
   "usage_limit_approached",
+  "report_ready",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -22,9 +23,13 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, string> = {
   monitoring_completed: "Monitoring completed",
   monitoring_failed: "Monitoring failed",
   usage_limit_approached: "Usage limit approached",
+  report_ready: "Report ready",
 };
 
-/** Delivery defaults when a user has no stored preference. Email is opt-in except for failures. */
+/**
+ * Delivery defaults when a user has no stored preference. Email is opt-in except for failures and
+ * scheduled reports: a scheduled report exists to arrive by email, and users can turn it off.
+ */
 export const NOTIFICATION_DEFAULTS: Record<NotificationType, { inApp: boolean; email: boolean }> = {
   visibility_decline: { inApp: true, email: true },
   recommendation_decline: { inApp: true, email: false },
@@ -34,6 +39,7 @@ export const NOTIFICATION_DEFAULTS: Record<NotificationType, { inApp: boolean; e
   monitoring_completed: { inApp: true, email: false },
   monitoring_failed: { inApp: true, email: true },
   usage_limit_approached: { inApp: true, email: true },
+  report_ready: { inApp: true, email: true },
 };
 
 /** Thresholds stop alerts on statistically meaningless fluctuations. */

@@ -144,6 +144,8 @@ export function pendingNotificationEmails(db: Database, limit = 50) {
       workspaceId: notifications.workspaceId,
       businessId: notifications.businessId,
       businessName: businesses.name,
+      notificationType: notifications.notificationType,
+      metadata: notifications.metadata,
     })
     .from(notifications)
     .innerJoin(users, eq(users.id, notifications.userId))
