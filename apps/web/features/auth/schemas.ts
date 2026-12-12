@@ -47,8 +47,10 @@ export function authErrorMessage(error: {
     case "weak_password":
       return "Choose a stronger password.";
     case "over_request_rate_limit":
-    case "over_email_send_rate_limit":
       return "Too many attempts. Wait a minute and try again.";
+    case "over_email_send_rate_limit":
+      // The auth email quota is hourly, so "wait a minute" would mislead.
+      return "We can't send more emails right now. Try again later.";
     case "same_password":
       return "Choose a password different from your current one.";
     default:

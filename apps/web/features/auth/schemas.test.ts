@@ -19,4 +19,11 @@ describe("auth schemas", () => {
     );
     expect(authErrorMessage({ message: "boom", status: 503 })).toMatch(/unavailable/);
   });
+
+  it("distinguishes request throttling from the hourly email quota", () => {
+    expect(authErrorMessage({ code: "over_request_rate_limit", message: "x" })).toMatch(/minute/);
+    expect(authErrorMessage({ code: "over_email_send_rate_limit", message: "x" })).toMatch(
+      /emails/,
+    );
+  });
 });
