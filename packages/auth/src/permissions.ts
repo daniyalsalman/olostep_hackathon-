@@ -18,6 +18,7 @@ export const PERMISSIONS = [
   "settings:manage",
   "businesses:read",
   "businesses:manage",
+  "research:run",
   "competitors:read",
   "competitors:manage",
   "prompts:read",
@@ -50,6 +51,7 @@ const ANALYST: readonly Permission[] = [
   "recommendations:manage",
   "reports:generate",
   "usage:read",
+  "research:run",
 ];
 
 const ADMIN: readonly Permission[] = [
