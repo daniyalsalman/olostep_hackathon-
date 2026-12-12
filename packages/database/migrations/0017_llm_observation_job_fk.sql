@@ -1,0 +1,1 @@
+ALTER TABLE "llm_observations" ADD CONSTRAINT "llm_observations_job_id_jobs_id_fk" FOREIGN KEY ("job_id") REFERENCES "public"."jobs"("id") ON DELETE cascade ON UPDATE no action;

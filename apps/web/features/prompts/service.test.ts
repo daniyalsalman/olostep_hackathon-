@@ -1,4 +1,5 @@
 import { schema } from "@avp/database";
+import { eq } from "drizzle-orm";
 import { createTestDatabase, type TestDatabase } from "@avp/database/testing";
 import type { Enqueue } from "@avp/queue";
 import {
@@ -6,6 +7,7 @@ import {
   createBusinessSchema,
   createPromptSchema,
   promptStatusBatchSchema,
+  requestPromptObservationsSchema,
   updatePromptSchema,
 } from "@avp/validation";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -16,8 +18,10 @@ import {
   changePromptStatus,
   editPrompt,
   getBusinessPrompts,
+  getPromptObservations,
   removePrompt,
   startPromptGeneration,
+  startPromptObservations,
 } from "./service";
 
 let t: TestDatabase;
@@ -99,5 +103,36 @@ describe("prompt service", () => {
       expect.objectContaining({ jobId: a.jobId }),
     );
     expect(await code(startPromptGeneration(viewer, enqueue, ws, biz))).toBe("FORBIDDEN");
+  });
+
+  it("requests provider observations for approved prompts with an ID-only job payload", async () => {
+    const promptRow = await addPrompt(owner, ws, biz, prompt("Best dentist in Austin"));
+    const input = requestPromptObservationsSchema.parse({
+      promptIds: [promptRow!.id],
+      providers: ["openai", "gemini"],
+      modes: ["model_only", "web_grounded"],
+      idempotencyKey: "00000000-0000-4000-8000-000000000001",
+    });
+    const enqueue = vi.fn<Enqueue>(async () => undefined);
+    expect(await code(startPromptObservations(owner, null, ws, biz, input))).toBe("SERVICE_UNAVAILABLE");
+    const first = await startPromptObservations(owner, enqueue, ws, biz, input);
+    const retry = await startPromptObservations(owner, enqueue, ws, biz, input);
+    expect(first.created).toBe(true);
+    expect(retry).toEqual({ ...first, created: false });
+    expect(enqueue).toHaveBeenLastCalledWith(
+      "llm-monitoring",
+      expect.objectContaining({ jobId: first.jobId, workspaceId: ws }),
+    );
+    const [storedJob] = await t.db.select().from(schema.jobs).where(eq(schema.jobs.id, first.jobId));
+    expect(storedJob?.inputMetadata).toEqual({
+      promptIds: [promptRow!.id],
+      providers: ["openai", "gemini"],
+      modes: ["model_only", "web_grounded"],
+    });
+    const visible = await getPromptObservations(viewer, ws, biz);
+    expect(visible.observations).toHaveLength(0);
+    expect(visible.jobs).toHaveLength(1);
+    expect(await code(startPromptObservations(viewer, enqueue, ws, biz, input))).toBe("FORBIDDEN");
+    expect(await code(getPromptObservations(outsider, ws, biz))).toBe("RESOURCE_NOT_FOUND");
   });
 });

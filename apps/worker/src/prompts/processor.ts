@@ -11,9 +11,12 @@ import type { Logger } from "pino";
 import { errorInfo, PermanentJobError, toQueueError } from "../jobs/errors";
 import type { JobInput } from "../jobs/queue-worker";
 import { generatePrompts } from "./generate";
+import { generatePromptsWithLLM } from "./generate-llm";
+import type { LLMProvider } from "@avp/llm-providers";
 
 export interface PromptGenerationDeps {
   db: Database;
+  llmProvider?: LLMProvider;
   log: Pick<Logger, "info" | "warn" | "error">;
 }
 
@@ -30,7 +33,10 @@ export async function runPromptGeneration(deps: PromptGenerationDeps, input: Job
       throw new PermanentJobError("BUSINESS_DELETED", "Business was deleted");
     }
     await markJobRunning(db, input.jobId);
-    const generated = generatePrompts(data);
+    const method = deps.llmProvider ? "llm" : "template";
+    const generated = deps.llmProvider
+      ? await generatePromptsWithLLM(data, deps.llmProvider)
+      : generatePrompts(data);
     if (generated.length === 0) {
       throw new PermanentJobError(
         "INSUFFICIENT_PROFILE",
@@ -41,9 +47,9 @@ export async function runPromptGeneration(deps: PromptGenerationDeps, input: Job
       db,
       { workspaceId: input.workspaceId, businessId: data.business.id, jobId: input.jobId },
       generated,
-      "template",
+      method,
     );
-    const output = { generated: generated.length, added, duplicates: generated.length - added };
+    const output = { method, generated: generated.length, added, duplicates: generated.length - added };
     await markJobCompleted(db, input.jobId, output);
     await writeAudit(db, {
       workspaceId: input.workspaceId,

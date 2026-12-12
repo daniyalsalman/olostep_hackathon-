@@ -14,6 +14,10 @@ export type TestingMode = (typeof TESTING_MODES)[number];
 export const LLM_PROVIDERS = ["openai", "anthropic", "gemini", "perplexity"] as const;
 export type LlmProvider = (typeof LLM_PROVIDERS)[number];
 
+/** Providers with direct adapters shipped by the current implementation. */
+export const SUPPORTED_LLM_PROVIDERS = ["openai", "anthropic", "gemini"] as const;
+export type SupportedLlmProvider = (typeof SUPPORTED_LLM_PROVIDERS)[number];
+
 /** Primary, mutually exclusive recommendation states for one entity in one response. */
 export const RECOMMENDATION_STATUSES = [
   "recommended",

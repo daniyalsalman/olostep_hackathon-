@@ -21,6 +21,8 @@ export function startQueueWorker(opts: {
   queue: QueueName;
   connection: ConnectionOptions;
   log: Logger;
+  concurrency?: number;
+  lockDuration?: number;
   process: (input: JobInput, log: Logger) => Promise<unknown>;
 }) {
   const log = opts.log.child({ queue: opts.queue });
@@ -43,7 +45,11 @@ export function startQueueWorker(opts: {
         throw err;
       }
     },
-    { connection: opts.connection, concurrency: DEFAULT_CONCURRENCY[opts.queue] },
+    {
+      connection: opts.connection,
+      concurrency: opts.concurrency ?? DEFAULT_CONCURRENCY[opts.queue],
+      ...(opts.lockDuration ? { lockDuration: opts.lockDuration } : {}),
+    },
   );
   worker.on("error", (err) => log.error({ err: err.message }, "worker error"));
   return worker;

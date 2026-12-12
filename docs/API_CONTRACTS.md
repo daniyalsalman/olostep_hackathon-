@@ -68,4 +68,33 @@ request carries its tenant explicitly. Request schemas: `packages/validation/src
 
 Spec 8.4 uses `/competitors/:id`; it is nested under the workspace here, like businesses.
 
+### Prompts
+
+| Method | Path                                                      | Body                        | Permission       | Response                                                              |
+| ------ | --------------------------------------------------------- | --------------------------- | ---------------- | --------------------------------------------------------------------- |
+| GET    | `/workspaces/:id/businesses/:businessId/prompts?status=`  | —                           | `prompts:read`   | `{ prompts, jobs }`; status is optional                               |
+| POST   | `/workspaces/:id/businesses/:businessId/prompts`          | `createPromptSchema`        | `prompts:manage` | 201 prompt; manual prompts are approved by default                    |
+| PATCH  | `/workspaces/:id/prompts/:promptId`                       | `updatePromptSchema`        | `prompts:manage` | updated prompt; text edits increment `promptVersion`                  |
+| DELETE | `/workspaces/:id/prompts/:promptId`                       | —                           | `prompts:manage` | `{ deleted: true }`                                                    |
+| POST   | `/workspaces/:id/businesses/:businessId/prompts/status`   | `{ promptIds, status }`     | `prompts:manage` | `{ updated, promptIds }`; bulk approve/reject/pause/archive            |
+| POST   | `/workspaces/:id/businesses/:businessId/prompts/generate` | —                           | `prompts:manage` | 202 `{ jobId, created }`; generation runs in the worker               |
+
+Template generation is the default. The worker can use a configured OpenAI, Anthropic or Gemini
+provider for prompt drafts by setting `PROMPT_GENERATION_PROVIDER`; both that provider's key and
+model must also be configured. Generated prompts remain drafts for user approval.
+
+### LLM observations
+
+| Method | Path                                                     | Body                                       | Permission       | Response                                                                                     |
+| ------ | -------------------------------------------------------- | ------------------------------------------ | ---------------- | -------------------------------------------------------------------------------------------- |
+| POST   | `/workspaces/:id/businesses/:businessId/observations`   | `{ promptIds, providers, modes, idempotencyKey }` | `prompts:manage` | 202 `{ jobId, created }`; prompts must be approved; queue `llm-monitoring`                   |
+| GET    | `/workspaces/:id/businesses/:businessId/observations`   | —                                          | `prompts:read`   | `{ observations, jobs }`; answers include citations, usage, mode and status                 |
+
+`providers` accepts `openai`, `anthropic` and `gemini`; `modes` accepts `model_only` and
+`web_grounded`. Requests are limited to 60 prompt/provider/mode combinations. Reuse the same
+`idempotencyKey` when retrying one user action; a new key starts another observation batch. The
+worker stores raw answer text and normalized citations/usage in workspace-scoped rows. Queue
+payloads contain IDs only. `mode` records the requested mode; `searchUsed` and `groundingUsed`
+record whether the provider response indicates its search tool ran.
+
 Not yet implemented: `DELETE /me` (needs the Supabase admin API). Tracked in `TASK_REGISTRY.md`.

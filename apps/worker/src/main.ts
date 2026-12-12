@@ -9,6 +9,9 @@ import { startHealthServer } from "./health/server";
 import { startCompetitorDiscoveryWorker } from "./competitors/worker";
 import { startPromptGenerationWorker } from "./prompts/worker";
 import { startBusinessResearchWorker } from "./research/worker";
+import { OpenAIProvider, AnthropicProvider, GeminiProvider, type LLMProvider } from "@avp/llm-providers";
+import type { SupportedLlmProvider } from "@avp/shared";
+import { startLLMObservationWorker } from "./observations/worker";
 
 /**
  * Worker entrypoint: configuration, logging, Redis and database connectivity, health checks, queue
@@ -40,9 +43,43 @@ async function main(): Promise<void> {
     },
   ]);
 
-  const workers: Worker[] = [
-    startPromptGenerationWorker({ connection: redis, db: database.db, log }),
-  ];
+  const workers: Worker[] = [];
+
+  const models: Record<SupportedLlmProvider, string | undefined> = {
+    openai: env.OPENAI_MODEL,
+    anthropic: env.ANTHROPIC_MODEL,
+    gemini: env.GEMINI_MODEL,
+  };
+  const llmProviders: Partial<Record<SupportedLlmProvider, LLMProvider>> = {};
+  if (env.OPENAI_API_KEY && env.OPENAI_MODEL) {
+    llmProviders.openai = new OpenAIProvider(env.OPENAI_API_KEY, env.OPENAI_MODEL);
+  } else if (env.OPENAI_API_KEY || env.OPENAI_MODEL) {
+    log.warn("OpenAI requires both OPENAI_API_KEY and OPENAI_MODEL; adapter disabled");
+  }
+  if (env.ANTHROPIC_API_KEY && env.ANTHROPIC_MODEL) {
+    llmProviders.anthropic = new AnthropicProvider(env.ANTHROPIC_API_KEY, env.ANTHROPIC_MODEL);
+  } else if (env.ANTHROPIC_API_KEY || env.ANTHROPIC_MODEL) {
+    log.warn("Anthropic requires both ANTHROPIC_API_KEY and ANTHROPIC_MODEL; adapter disabled");
+  }
+  if (env.GEMINI_API_KEY && env.GEMINI_MODEL) {
+    llmProviders.gemini = new GeminiProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL);
+  } else if (env.GEMINI_API_KEY || env.GEMINI_MODEL) {
+    log.warn("Gemini requires both GEMINI_API_KEY and GEMINI_MODEL; adapter disabled");
+  }
+  const promptGenerationProvider = env.PROMPT_GENERATION_PROVIDER
+    ? llmProviders[env.PROMPT_GENERATION_PROVIDER]
+    : undefined;
+  if (env.PROMPT_GENERATION_PROVIDER && promptGenerationProvider) {
+    log.info({ provider: env.PROMPT_GENERATION_PROVIDER }, "LLM prompt generation enabled");
+  }
+  workers.push(startPromptGenerationWorker({
+    connection: redis,
+    db: database.db,
+    log,
+    llmProvider: promptGenerationProvider,
+  }));
+  workers.push(startLLMObservationWorker({ connection: redis, db: database.db, providers: llmProviders, models, log }));
+  log.info({ enabledProviders: Object.keys(llmProviders) }, "LLM observation processor configured");
   if (env.OLOSTEP_API_KEY) {
     workers.push(
       startBusinessResearchWorker({

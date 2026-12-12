@@ -64,13 +64,22 @@ export class OpenAIProvider implements LLMProvider {
         {
           model: parsed.model ?? this.defaultModel,
           input: parsed.promptText,
-          ...(parsed.mode === "web_grounded" ? { tools: [{ type: "web_search" as const }] } : {}),
+          ...(parsed.mode === "web_grounded"
+            ? {
+                tools: [{
+                  type: "web_search" as const,
+                  ...(parsed.geographicContext && (parsed.geographicContext.city || parsed.geographicContext.country)
+                    ? { user_location: { type: "approximate" as const, ...parsed.geographicContext } }
+                    : {}),
+                }],
+              }
+            : {}),
         },
         { timeout: parsed.timeoutMs },
       );
       return this.normalizeResponse(response, parsed, Date.now() - started);
     } catch (error) {
-      return failureResponse(this.id, parsed.promptId, parsed.mode, classifyProviderError(error));
+      return failureResponse(this.id, parsed.promptId, parsed.mode, classifyProviderError(error), parsed.model ?? this.defaultModel, Date.now() - started);
     }
   }
 
@@ -110,7 +119,7 @@ export class OpenAIProvider implements LLMProvider {
       citations: uniqueCitations(citations),
       requestedMode: input.mode,
       searchUsed,
-      groundingUsed: searchUsed && citations.length > 0,
+      groundingUsed: searchUsed,
       usage: raw.usage ? { inputTokens: raw.usage.input_tokens, outputTokens: raw.usage.output_tokens } : {},
       latencyMs,
       status: answerParts.length > 0 ? "success" : "partial",

@@ -32,8 +32,10 @@ Browser ──► apps/web (Next.js on Vercel)
 | `@avp/auth` | Role permission model (`can`, `assertCan`, `canAssignRole`, `canManageMember`) | @avp/shared |
 | `@avp/validation` | API envelope, error codes, `parseInput`, request schemas | zod |
 
-Planned with their phases (not created yet): `olostep` (Phase 3), `llm-providers` (Phase 6),
-`intelligence` (Phases 4–8), `analytics` (Phase 9).
+`@avp/olostep` (Phase 3) and `@avp/llm-providers` (Phase 6) contain typed external-provider
+adapters. The worker owns provider calls; the web app creates authorized jobs and reads
+workspace-scoped observations. `intelligence` (Phases 4–8) and `analytics` (Phase 9) remain future
+packages.
 
 ## Request path (web API)
 

@@ -4,7 +4,7 @@ import { queryRows } from "../raw";
 import { auditLogs, jobs } from "../schema";
 
 /** Business-scoped job types accepted by app.request_business_job (migration 0012). */
-export type BusinessJobType = "business_research" | "competitor_discovery" | "prompt_generation";
+export type BusinessJobType = "business_research" | "competitor_discovery" | "prompt_generation" | "llm_observation";
 
 // ---------------------------------------------------------------------------------------------
 // Member-facing (call inside withUserContext; RLS applies)

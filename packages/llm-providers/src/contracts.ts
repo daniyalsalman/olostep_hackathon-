@@ -1,7 +1,7 @@
-import { LLM_PROVIDERS } from "@avp/shared";
+import { SUPPORTED_LLM_PROVIDERS } from "@avp/shared";
 import { z } from "zod";
 
-export const providerIdSchema = z.enum(LLM_PROVIDERS);
+export const providerIdSchema = z.enum(SUPPORTED_LLM_PROVIDERS);
 export const testingModeSchema = z.enum(["model_only", "web_grounded"]);
 export const normalizedCitationSchema = z.object({
   url: z.url(),
@@ -50,7 +50,7 @@ export const providerCapabilitiesSchema = z.object({
 });
 export const generateAnswerInputSchema = z.object({
   promptId: z.uuid(),
-  promptText: z.string().min(3).max(500),
+  promptText: z.string().min(3).max(20_000),
   mode: testingModeSchema,
   model: z.string().min(1).max(200).optional(),
   geographicContext: z.object({ city: z.string().max(200).optional(), country: z.string().length(2).optional() }).optional(),

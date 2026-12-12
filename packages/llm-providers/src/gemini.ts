@@ -60,7 +60,7 @@ export class GeminiProvider implements LLMProvider {
       }, { timeout: parsed.timeoutMs });
       return this.normalizeResponse(response, parsed, Date.now() - started);
     } catch (error) {
-      return failureResponse(this.id, parsed.promptId, parsed.mode, classifyProviderError(error));
+      return failureResponse(this.id, parsed.promptId, parsed.mode, classifyProviderError(error), parsed.model ?? this.defaultModel, Date.now() - started);
     }
   }
 
@@ -108,7 +108,7 @@ export class GeminiProvider implements LLMProvider {
       citations: uniqueCitations(citations),
       requestedMode: input.mode,
       searchUsed,
-      groundingUsed: searchUsed && citations.length > 0,
+      groundingUsed: searchUsed,
       usage: {
         ...(raw.usage?.input_tokens !== undefined ? { inputTokens: raw.usage.input_tokens } : {}),
         ...(raw.usage?.output_tokens !== undefined ? { outputTokens: raw.usage.output_tokens } : {}),

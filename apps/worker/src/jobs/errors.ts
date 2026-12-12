@@ -11,6 +11,17 @@ export class PermanentJobError extends Error {
   }
 }
 
+/** Safe provider failure that BullMQ should retry; carries no request or answer text. */
+export class RetryableJobError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "RetryableJobError";
+  }
+}
+
 export interface JobErrorInfo {
   code: string;
   message: string;
@@ -21,6 +32,9 @@ export interface JobErrorInfo {
 export function errorInfo(err: unknown): JobErrorInfo {
   if (err instanceof PermanentJobError) {
     return { code: err.code, message: err.message, retryable: false };
+  }
+  if (err instanceof RetryableJobError) {
+    return { code: err.code, message: err.message, retryable: true };
   }
   if (err instanceof OlostepError) {
     return {

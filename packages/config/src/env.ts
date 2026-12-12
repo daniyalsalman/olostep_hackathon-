@@ -42,9 +42,28 @@ export const workerEnvSchema = z.object({
   SENTRY_DSN: z.url().optional(),
   OLOSTEP_API_KEY: optionalSecret,
   OPENAI_API_KEY: optionalSecret,
+  OPENAI_MODEL: optionalSecret,
   ANTHROPIC_API_KEY: optionalSecret,
+  ANTHROPIC_MODEL: optionalSecret,
   GEMINI_API_KEY: optionalSecret,
+  GEMINI_MODEL: optionalSecret,
   PERPLEXITY_API_KEY: optionalSecret,
+  PROMPT_GENERATION_PROVIDER: z.enum(["openai", "anthropic", "gemini"]).optional(),
+}).superRefine((env, ctx) => {
+  const selected = env.PROMPT_GENERATION_PROVIDER;
+  if (!selected) return;
+  const configured = {
+    openai: Boolean(env.OPENAI_API_KEY && env.OPENAI_MODEL),
+    anthropic: Boolean(env.ANTHROPIC_API_KEY && env.ANTHROPIC_MODEL),
+    gemini: Boolean(env.GEMINI_API_KEY && env.GEMINI_MODEL),
+  }[selected];
+  if (!configured) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["PROMPT_GENERATION_PROVIDER"],
+      message: `Configure the matching API key and model before selecting ${selected}.`,
+    });
+  }
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

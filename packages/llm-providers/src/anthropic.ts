@@ -63,14 +63,28 @@ export class AnthropicProvider implements LLMProvider {
           max_tokens: 4096,
           messages: [{ role: "user", content: parsed.promptText }],
           ...(parsed.mode === "web_grounded"
-            ? { tools: [{ type: "web_search_20250305" as const, name: "web_search" }] }
+            ? {
+                tools: [{
+                  type: "web_search_20250305" as const,
+                  name: "web_search",
+                  ...(parsed.geographicContext && (parsed.geographicContext.city || parsed.geographicContext.country)
+                    ? {
+                        user_location: {
+                          type: "approximate" as const,
+                          ...(parsed.geographicContext.city ? { city: parsed.geographicContext.city } : {}),
+                          ...(parsed.geographicContext.country ? { country: parsed.geographicContext.country } : {}),
+                        },
+                      }
+                    : {}),
+                }],
+              }
             : {}),
         },
         { timeout: parsed.timeoutMs },
       );
       return this.normalizeResponse(response, parsed, Date.now() - started);
     } catch (error) {
-      return failureResponse(this.id, parsed.promptId, parsed.mode, classifyProviderError(error));
+      return failureResponse(this.id, parsed.promptId, parsed.mode, classifyProviderError(error), parsed.model ?? this.defaultModel, Date.now() - started);
     }
   }
 
@@ -104,7 +118,7 @@ export class AnthropicProvider implements LLMProvider {
       citations: uniqueCitations(citations),
       requestedMode: input.mode,
       searchUsed,
-      groundingUsed: searchUsed && citations.length > 0,
+      groundingUsed: searchUsed,
       usage: { inputTokens: raw.usage.input_tokens, outputTokens: raw.usage.output_tokens },
       latencyMs,
       status: answerParts.length > 0 ? "success" : "partial",

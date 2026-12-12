@@ -4,11 +4,15 @@ import {
   deletePrompt,
   getBusinessProfile,
   getPrompt,
+  listBusinessJobs,
+  listLLMObservations,
   listPromptGenerationJobs,
   listPrompts,
   PG_UNIQUE_VIOLATION,
   pgErrorCode,
   requestPromptGeneration,
+  requestPromptObservations,
+  LLM_OBSERVATION_JOB,
   setPromptStatus,
   updatePrompt,
   withUserContext,
@@ -21,6 +25,7 @@ import {
   type CreatePromptInput,
   type PromptStatusBatchInput,
   type UpdatePromptInput,
+  type RequestPromptObservationsInput,
 } from "@avp/validation";
 import { randomUUID } from "node:crypto";
 import { requireMembership, type RequestContext } from "../workspaces/service";
@@ -146,4 +151,56 @@ export async function startPromptGeneration(
     requestedAt: new Date().toISOString(),
   });
   return { jobId, created };
+}
+
+/** Enqueues direct provider requests for approved prompts; jobs contain IDs and enum values only. */
+export async function startPromptObservations(
+  ctx: RequestContext,
+  enqueue: Enqueue | null,
+  workspaceId: string,
+  businessId: string,
+  input: RequestPromptObservationsInput,
+) {
+  if (!enqueue) throw new ApiError("SERVICE_UNAVAILABLE", "Background processing is not configured.");
+  const correlationId = randomUUID();
+  const { jobId, created } = await withUserContext(ctx.db, ctx, async (tx) => {
+    assertCan(await requireMembership(tx, workspaceId), "prompts:manage");
+    await requireBusiness(tx, workspaceId, businessId);
+    try {
+      return await requestPromptObservations(tx, {
+        workspaceId,
+        businessId,
+        promptIds: input.promptIds,
+        providers: input.providers,
+        modes: input.modes,
+        idempotencyKey: input.idempotencyKey,
+        correlationId,
+      });
+    } catch (err) {
+      if (pgErrorCode(err) === "P0002") throw notFound();
+      if (pgErrorCode(err) === "22023") {
+        throw new ApiError("VALIDATION_FAILED", "Select approved prompts and supported providers.");
+      }
+      throw err;
+    }
+  });
+  await enqueue("llm-monitoring", {
+    jobId,
+    workspaceId,
+    correlationId,
+    requestedAt: new Date().toISOString(),
+  });
+  return { jobId, created };
+}
+
+export function getPromptObservations(ctx: RequestContext, workspaceId: string, businessId: string) {
+  return withUserContext(ctx.db, ctx, async (tx) => {
+    assertCan(await requireMembership(tx, workspaceId), "prompts:read");
+    await requireBusiness(tx, workspaceId, businessId);
+    const [observations, jobs] = await Promise.all([
+      listLLMObservations(tx, workspaceId, businessId),
+      listBusinessJobs(tx, businessId, LLM_OBSERVATION_JOB, 20),
+    ]);
+    return { observations, jobs };
+  });
 }

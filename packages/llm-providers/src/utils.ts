@@ -1,4 +1,9 @@
-import { ProviderRequestError, type ProviderError, type ProviderId } from "./contracts";
+import {
+  ProviderRequestError,
+  type NormalizedLLMResponse,
+  type ProviderError,
+  type ProviderId,
+} from "./contracts";
 
 export function classifyProviderError(error: unknown): ProviderError {
   if (error instanceof ProviderRequestError) return { code: error.code, message: error.message, retryable: error.retryable };
@@ -14,8 +19,15 @@ export function classifyProviderError(error: unknown): ProviderError {
   return { code: "PROVIDER_ERROR", message: "Provider request failed", retryable: false };
 }
 
-export function failureResponse(provider: ProviderId, promptId: string, mode: "model_only" | "web_grounded", error: ProviderError) {
-  return { provider, model: "unknown", promptId, answerText: "", citations: [], requestedMode: mode, searchUsed: false, groundingUsed: false, usage: {}, latencyMs: 0, status: "failed" as const, error, metadata: {} };
+export function failureResponse(
+  provider: ProviderId,
+  promptId: string,
+  mode: "model_only" | "web_grounded",
+  error: ProviderError,
+  model = "unknown",
+  latencyMs = 0,
+): NormalizedLLMResponse {
+  return { provider, model, promptId, answerText: "", citations: [], requestedMode: mode, searchUsed: false, groundingUsed: false, usage: {}, latencyMs, status: "failed" as const, error, metadata: {} };
 }
 
 export function uniqueCitations<T extends { url: string }>(citations: T[]): T[] {

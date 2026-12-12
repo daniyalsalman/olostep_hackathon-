@@ -22,6 +22,20 @@ describe("parseEnv", () => {
     expect(env.OPENAI_API_KEY).toBeUndefined();
   });
 
+  it("requires a key and model when LLM prompt generation is explicitly enabled", () => {
+    expect(() => parseEnv(workerEnvSchema, {
+      ...validWorker,
+      PROMPT_GENERATION_PROVIDER: "openai",
+    })).toThrow(/PROMPT_GENERATION_PROVIDER/);
+    const configured = parseEnv(workerEnvSchema, {
+      ...validWorker,
+      PROMPT_GENERATION_PROVIDER: "openai",
+      OPENAI_API_KEY: "server-secret",
+      OPENAI_MODEL: "gpt-configured-model",
+    });
+    expect(configured.PROMPT_GENERATION_PROVIDER).toBe("openai");
+  });
+
   it("names invalid variables without echoing secret values", () => {
     const secret = "postgres-not-a-url-super-secret";
     try {
