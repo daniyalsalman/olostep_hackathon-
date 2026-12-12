@@ -87,15 +87,13 @@ describe("business profiles", () => {
 
   it("replaces only user-sourced items, preserving inferred ones, and versions each change", async () => {
     // Simulate a value inferred by research.
-    await t.db
-      .insert(schema.businessServices)
-      .values({
-        workspaceId: ws,
-        businessId,
-        name: "Teeth whitening",
-        source: "inferred",
-        confidence: 0.8,
-      });
+    await t.db.insert(schema.businessServices).values({
+      workspaceId: ws,
+      businessId,
+      name: "Teeth whitening",
+      source: "inferred",
+      confidence: 0.8,
+    });
     const updated = await updateWorkspaceBusiness(
       owner,
       ws,
