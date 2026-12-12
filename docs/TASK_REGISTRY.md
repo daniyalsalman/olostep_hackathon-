@@ -119,3 +119,18 @@ and full workspace checks pass. Supabase and Redis end-to-end verification is al
 | P8-04 | Classification inside monitoring runs (`processing_results` state)                         | COMPLETED (fake)   | Version-aware: only unclassified observations processed                                        |
 | P8-05 | Run detail shows labels, evidence and sources; correction API                              | IN_REVIEW          | `PATCH /workspaces/:id/observation-entities/:entityId` (analyst+)                              |
 | P8-06 | Stage B contextual LLM classification + evaluation dataset                                 | BACKLOG            | Refine low-confidence results with structured LLM output                                       |
+
+## Phase 9 — Visibility analytics
+
+| ID    | Task                                                                                    | Status             | Evidence / notes                                                                         |
+| ----- | --------------------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------- |
+| P9-01 | Pure metrics engine (`metrics-1`): mention, recommendation, shortlist, SoV, top-3, etc. | COMPLETED          | `@avp/shared` metrics.ts; failed/unclassified excluded; sample sizes; small-sample flag  |
+| P9-02 | Competitor metrics on identical responses, overlap, prompt performance, cited domains   | COMPLETED          | 4 unit tests                                                                             |
+| P9-03 | `GET /businesses/:id/visibility` segmented by mode / cohort / provider / period         | COMPLETED (PGlite) | Defaults: model-only + non-branded; cohorts/modes never merged                           |
+| P9-04 | Visibility snapshots (materialized) and composite score                                 | BACKLOG            | Computed on read for MVP sizes (≤5,000 observations); composite deferred per methodology |
+
+## Phase 10 — Dashboard
+
+| ID     | Task                                                                                                   | Status    | Evidence / notes                                                |
+| ------ | ------------------------------------------------------------------------------------------------------ | --------- | --------------------------------------------------------------- |
+| P10-01 | Visibility dashboard: tiles with definitions + sample, trend, providers, competitors, prompts, sources | IN_REVIEW | Built and type-checked; not yet viewed with live data (no keys) |

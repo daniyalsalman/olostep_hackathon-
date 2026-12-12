@@ -1,7 +1,7 @@
 "use client";
 
 import { can } from "@avp/auth";
-import { Activity, ArrowLeft, MessageSquareText, Pencil } from "lucide-react";
+import { Activity, ArrowLeft, BarChart3, MessageSquareText, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -91,7 +91,12 @@ export function BusinessProfile({
             {[b.industry, b.category, b.country].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button asChild size="sm">
+            <Link href={`/workspaces/${workspaceId}/businesses/${b.id}/visibility`}>
+              <BarChart3 aria-hidden /> Visibility
+            </Link>
+          </Button>
           <Button asChild size="sm" variant="outline">
             <Link href={`/workspaces/${workspaceId}/businesses/${b.id}/prompts`}>
               <MessageSquareText aria-hidden /> Prompts
