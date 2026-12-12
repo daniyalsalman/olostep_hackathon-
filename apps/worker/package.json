@@ -13,14 +13,18 @@
   },
   "dependencies": {
     "bullmq": "6.7.14",
+    "drizzle-orm": "0.45.4",
     "ioredis": "6.1.1",
     "pino": "10.4.0",
+    "postgres": "4.3.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@avp/config": "workspace:*",
+    "@avp/database": "workspace:*",
     "@avp/eslint-config": "workspace:*",
     "@avp/observability": "workspace:*",
+    "@avp/olostep": "workspace:*",
     "@avp/queue": "workspace:*",
     "@avp/shared": "workspace:*",
     "@types/node": "24.19.5",

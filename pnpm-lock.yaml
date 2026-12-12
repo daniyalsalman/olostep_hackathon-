@@ -135,12 +135,18 @@ importers:
       bullmq:
         specifier: 6.7.14
         version: 6.7.14(ioredis@6.1.1)
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@electric-sql/pglite@0.6.3)(postgres@4.3.0)
       ioredis:
         specifier: 6.1.1
         version: 6.1.1
       pino:
         specifier: 10.4.0
         version: 10.4.0
+      postgres:
+        specifier: 4.3.0
+        version: 4.3.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -148,12 +154,18 @@ importers:
       '@avp/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@avp/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       '@avp/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
       '@avp/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@avp/olostep':
+        specifier: workspace:*
+        version: link:../../packages/olostep
       '@avp/queue':
         specifier: workspace:*
         version: link:../../packages/queue

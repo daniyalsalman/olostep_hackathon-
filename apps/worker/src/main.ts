@@ -1,12 +1,16 @@
 import { EnvValidationError } from "@avp/config";
 import { createLogger } from "@avp/observability";
+import { createDatabase, queryRows } from "@avp/database";
 import { createRedisConnection } from "@avp/queue";
+import type { Worker } from "bullmq";
+import { sql } from "drizzle-orm";
 import { loadEnv } from "./bootstrap/env";
 import { startHealthServer } from "./health/server";
+import { startBusinessResearchWorker } from "./research/worker";
 
 /**
- * Worker entrypoint. Phase 0 establishes configuration, logging, Redis connectivity, health checks
- * and graceful shutdown. Queue processors are registered here as each phase delivers them.
+ * Worker entrypoint: configuration, logging, Redis and database connectivity, health checks, queue
+ * processors and graceful shutdown. Processors whose provider key is missing are not started.
  */
 async function main(): Promise<void> {
   let env;
@@ -24,11 +28,34 @@ async function main(): Promise<void> {
   const redis = createRedisConnection(env.REDIS_URL);
   redis.on("error", (err) => log.error({ err: err.message }, "redis connection error"));
 
+  const database = createDatabase(env.DATABASE_URL, { max: 10 });
+
   const health = startHealthServer(env.WORKER_HEALTH_PORT, [
     { name: "redis", check: async () => (await redis.ping()) === "PONG" },
+    {
+      name: "database",
+      check: async () => (await queryRows(database.db, sql`select 1 as ok`)).length === 1,
+    },
   ]);
 
-  log.info({ port: env.WORKER_HEALTH_PORT, nodeEnv: env.NODE_ENV }, "worker started");
+  const workers: Worker[] = [];
+  if (env.OLOSTEP_API_KEY) {
+    workers.push(
+      startBusinessResearchWorker({
+        connection: redis,
+        db: database.db,
+        olostepApiKey: env.OLOSTEP_API_KEY,
+        log,
+      }),
+    );
+  } else {
+    log.warn("OLOSTEP_API_KEY not set: business research processor disabled");
+  }
+
+  log.info(
+    { port: env.WORKER_HEALTH_PORT, nodeEnv: env.NODE_ENV, processors: workers.map((w) => w.name) },
+    "worker started",
+  );
 
   let shuttingDown = false;
   const shutdown = async (signal: string) => {
@@ -36,6 +63,10 @@ async function main(): Promise<void> {
     shuttingDown = true;
     log.info({ signal }, "shutting down");
     health.close();
+    // Let in-flight jobs finish (bounded); unfinished ones are retried after restart.
+    const closeTimeout = new Promise<void>((resolve) => setTimeout(resolve, 20_000).unref());
+    await Promise.race([Promise.all(workers.map((w) => w.close())), closeTimeout]);
+    await database.close().catch(() => undefined);
     // quit() waits for Redis to acknowledge; if Redis is unreachable it would wait forever.
     const quitTimeout = new Promise<void>((resolve) => setTimeout(resolve, 3_000).unref());
     await Promise.race([redis.quit().catch(() => undefined), quitTimeout]);
