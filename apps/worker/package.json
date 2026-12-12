@@ -12,12 +12,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.20.0",
-    "@google/genai": "3.9.0",
+    "@avp/llm-providers": "workspace:*",
     "bullmq": "6.7.14",
     "drizzle-orm": "0.45.4",
     "ioredis": "6.1.1",
-    "openai": "7.73.0",
     "pino": "10.4.0",
     "postgres": "4.3.0",
     "zod": "4.6.7"
