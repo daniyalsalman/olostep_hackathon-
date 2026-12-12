@@ -7,3 +7,4 @@ export * from "./errors";
 export * from "./repositories/invitations";
 export * from "./tokens";
 export * from "./repositories/businesses";
+export * from "./repositories/research";
