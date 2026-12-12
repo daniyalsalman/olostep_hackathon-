@@ -7,15 +7,16 @@ Envelope and codes: `packages/validation/src/api.ts`. Request schemas: `packages
 { "success": false, "error": { "code": "RESOURCE_NOT_FOUND", "message": "...", "issues": [] } }
 ```
 
-| Code               | HTTP                                                 |
-| ------------------ | ---------------------------------------------------- |
-| VALIDATION_FAILED  | 400 (includes `issues[]` with field paths)           |
-| UNAUTHENTICATED    | 401                                                  |
-| FORBIDDEN          | 403                                                  |
-| RESOURCE_NOT_FOUND | 404 (also returned for workspaces you cannot access) |
-| CONFLICT           | 409                                                  |
-| RATE_LIMITED       | 429                                                  |
-| INTERNAL_ERROR     | 500 (no internal details)                            |
+| Code                | HTTP                                                               |
+| ------------------- | ------------------------------------------------------------------ |
+| VALIDATION_FAILED   | 400 (includes `issues[]` with field paths)                         |
+| UNAUTHENTICATED     | 401                                                                |
+| FORBIDDEN           | 403                                                                |
+| RESOURCE_NOT_FOUND  | 404 (also returned for workspaces you cannot access)               |
+| CONFLICT            | 409                                                                |
+| RATE_LIMITED        | 429                                                                |
+| INTERNAL_ERROR      | 500 (no internal details)                                          |
+| SERVICE_UNAVAILABLE | 503 (a required backend, such as the job queue, is not configured) |
 
 All endpoints require a Supabase session cookie and return `cache-control: no-store`.
 
@@ -30,6 +31,29 @@ All endpoints require a Supabase session cookie and return `cache-control: no-st
 | GET    | `/workspaces/:id/members`           | —                                 | `members:read`                            | `[{ id, userId, email, displayName, role, status, joinedAt }]`                                                         |
 | DELETE | `/workspaces/:id/members/:memberId` | —                                 | admin+ for others; any non-owner for self | `{ id, removed: true }`. The owner can never be removed                                                                |
 
-Not yet implemented: `DELETE /me` (needs the Supabase admin API) and
-`POST /workspaces/:id/invitations` (needs token issuing and email delivery). Both are tracked in
-`TASK_REGISTRY.md`.
+### Invitations
+
+| Method | Path                                        | Body                             | Permission                | Returns                                                                |
+| ------ | ------------------------------------------- | -------------------------------- | ------------------------- | ---------------------------------------------------------------------- |
+| GET    | `/workspaces/:id/invitations`               | —                                | `members:manage`          | pending invitations                                                    |
+| POST   | `/workspaces/:id/invitations`               | `{ email, role }` (role ≠ owner) | `members:manage`          | 201 `{ invitation, acceptUrl, emailDelivered }`; 409 if one is pending |
+| DELETE | `/workspaces/:id/invitations/:invitationId` | —                                | `members:manage`          | `{ id, revoked: true }`                                                |
+| POST   | `/invitations/accept`                       | `{ token }`                      | signed in, matching email | `{ workspaceId }`                                                      |
+
+### Businesses
+
+Businesses are nested under workspaces (deviation from the spec's flat `/businesses`), so every
+request carries its tenant explicitly. Request schemas: `packages/validation/src/businesses.ts`.
+
+| Method | Path                                              | Body                                                  | Permission                | Returns                                                                                     |
+| ------ | ------------------------------------------------- | ----------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------- |
+| GET    | `/workspaces/:id/businesses`                      | —                                                     | `businesses:read`         | summaries                                                                                   |
+| POST   | `/workspaces/:id/businesses`                      | create schema                                         | `businesses:manage`       | 201 full profile                                                                            |
+| GET    | `/workspaces/:id/businesses/:businessId`          | —                                                     | `businesses:read`         | profile with collections; each row has `source` and `confidence`                            |
+| PATCH  | `/workspaces/:id/businesses/:businessId`          | partial; a collection replaces only user-sourced rows | `businesses:manage`       | profile                                                                                     |
+| DELETE | `/workspaces/:id/businesses/:businessId`          | —                                                     | `businesses:manage`       | soft delete                                                                                 |
+| GET    | `/workspaces/:id/businesses/:businessId/versions` | —                                                     | `businesses:read`         | immutable snapshots                                                                         |
+| POST   | `/workspaces/:id/businesses/:businessId/research` | —                                                     | `research:run` (analyst+) | 202 `{ jobId, created }`; reuses an in-flight job; 400 without a website; 503 without Redis |
+| GET    | `/workspaces/:id/businesses/:businessId/research` | —                                                     | `businesses:read`         | `{ jobs, urls, pages }` (page metadata only)                                                |
+
+Not yet implemented: `DELETE /me` (needs the Supabase admin API). Tracked in `TASK_REGISTRY.md`.

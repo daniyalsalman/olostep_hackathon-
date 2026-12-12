@@ -32,7 +32,27 @@ A task is COMPLETED only with verification evidence (see AGENTS.md, definition o
 | P1-04c | `/api/v1` me and workspace endpoints                                     | IN_REVIEW          | Service layer tested end to end on PGlite (10 tests); the live Supabase session path is unverified (P1-01) |
 | P1-05  | Auth screens (sign up, verify, sign in, reset) and session-refresh proxy | IN_REVIEW          | Built; Playwright covers redirects, 401s, validation and invalid links. Live email flows need P1-01        |
 | P1-06  | Workspace UI: list, create, rename, members (remove/leave)               | IN_REVIEW          | Built on /api/v1; browser-tested only once Supabase sessions exist (P1-01)                                 |
-| P1-06b | Invitations: token issuing, email delivery, acceptance                   | BACKLOG            | Needs an email provider decision                                                                           |
-| P1-07  | `jobs` table and audit log foundation                                    | COMPLETED (schema) | Writers arrive with the first worker jobs                                                                  |
+| P1-06b | Invitations: token issuing, email delivery, acceptance                   | COMPLETED (PGlite) | Resend sender (falls back to a copyable link); hashed tokens; `app.accept_invitation`; DB + service tests  |
+| P1-07  | `jobs` table and audit log foundation                                    | COMPLETED          | Written by `app.request_business_research` and the research worker                                         |
 | P1-08  | Redis for local dev                                                      | BLOCKED            | Owner will provide later                                                                                   |
 | P1-09  | `DELETE /api/v1/me` (account deletion)                                   | BACKLOG            | Needs SUPABASE_SECRET_KEY admin API; owners must transfer/delete workspaces first                          |
+
+## Phase 2 — Business profiles
+
+| ID    | Task                                                                                                | Status             | Evidence / notes                                           |
+| ----- | --------------------------------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------- |
+| P2-01 | Business schema (locations, services, products, aliases, identifiers, versioned snapshots) with RLS | COMPLETED (PGlite) | Migrations 0005–0007; source/confidence on every child row |
+| P2-02 | Business API (`/workspaces/:id/businesses`, versions)                                               | COMPLETED (PGlite) | Service tests end to end; inferred rows survive user edits |
+| P2-03 | Onboarding wizard, profile and edit screens                                                         | IN_REVIEW          | Browser-verified only once Supabase sessions exist (P1-01) |
+
+## Phase 3 — Olostep web intelligence
+
+| ID    | Task                                                                                                    | Status                    | Evidence / notes                                                               |
+| ----- | ------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------ |
+| P3-01 | `packages/olostep` typed REST client (scrape, map, crawl, batch, retrieve, answers, monitors, webhooks) | COMPLETED (mocked HTTP)   | 21 tests; ADR 0002. Live API unverified until OLOSTEP_API_KEY is provided      |
+| P3-02 | `discovered_urls`, `crawled_pages`, `jobs.business_id`; member read-only RLS                            | COMPLETED (PGlite)        | Migrations 0008–0010; research repository tests                                |
+| P3-03 | Business research processor (map → key pages → scrape → inferred social identifiers)                    | COMPLETED (fake provider) | 9 worker tests; permanent vs retryable failures; never edits user data         |
+| P3-04 | `POST/GET /workspaces/:id/businesses/:businessId/research` and BullMQ producer                          | COMPLETED (PGlite)        | Idempotent: in-flight job reused and BullMQ jobId = jobs.id. 503 without Redis |
+| P3-05 | Research status panel on business profile (polling)                                                     | IN_REVIEW                 | Needs live Redis + worker + Olostep for an end-to-end run                      |
+| P3-06 | LLM extraction of services/description/locations from scraped pages                                     | BACKLOG                   | Arrives with the LLM provider layer (Phase 6)                                  |
+| P3-07 | Olostep webhook endpoint and usage events                                                               | BACKLOG                   | Research uses synchronous map/scrape; webhooks are needed for crawls/batches   |
