@@ -117,7 +117,12 @@ describe("monitoring run processor", () => {
     expect(await runOf(runId)).toMatchObject({ status: "completed", succeededTasks: 4 });
     const observations = await as((tx) => listRunObservations(tx, runId));
     expect(observations).toHaveLength(4);
-    const entities = await as((tx) => listObservationEntities(tx, observations.map((o) => o.id)));
+    const entities = await as((tx) =>
+      listObservationEntities(
+        tx,
+        observations.map((o) => o.id),
+      ),
+    );
     expect(entities).toHaveLength(4);
     expect(entities.every((e) => e.entityType === "target" && e.mentioned)).toBe(true);
     expect(res).toMatchObject({ classified: 4 });
