@@ -1,7 +1,7 @@
 import { EnvValidationError } from "@avp/config";
 import { createLogger } from "@avp/observability";
 import { createDatabase, queryRows } from "@avp/database";
-import { createRedisConnection } from "@avp/queue";
+import { createEnqueue, createRedisConnection } from "@avp/queue";
 import type { Worker } from "bullmq";
 import { sql } from "drizzle-orm";
 import { loadEnv } from "./bootstrap/env";
@@ -16,6 +16,8 @@ import {
   type LLMProvider,
 } from "@avp/llm-providers";
 import type { SupportedLlmProvider } from "@avp/shared";
+import { startMonitoringRunWorker } from "./monitoring/worker";
+import { startScheduler } from "./monitoring/scheduler";
 import { startLLMObservationWorker } from "./observations/worker";
 
 /**
@@ -94,6 +96,16 @@ async function main(): Promise<void> {
       log,
     }),
   );
+  workers.push(
+    startMonitoringRunWorker({
+      connection: redis,
+      db: database.db,
+      providers: llmProviders,
+      models,
+      log,
+    }),
+  );
+  const scheduler = startScheduler({ db: database.db, enqueue: createEnqueue(redis), log });
   log.info({ enabledProviders: Object.keys(llmProviders) }, "LLM observation processor configured");
   if (env.OLOSTEP_API_KEY) {
     workers.push(
@@ -125,6 +137,7 @@ async function main(): Promise<void> {
     shuttingDown = true;
     log.info({ signal }, "shutting down");
     health.close();
+    scheduler.close();
     // Let in-flight jobs finish (bounded); unfinished ones are retried after restart.
     const closeTimeout = new Promise<void>((resolve) => setTimeout(resolve, 20_000).unref());
     await Promise.race([Promise.all(workers.map((w) => w.close())), closeTimeout]);
