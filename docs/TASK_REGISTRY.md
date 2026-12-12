@@ -169,3 +169,14 @@ and ADR 0003 for the agreed scope and extension criteria.
 | P12-08 | Worker: evaluate after every run, fan-out, email delivery on scheduler tick   | COMPLETED (PGlite) | Never fails a run; Resend when configured, otherwise `skipped`                                 |
 | P12-09 | API, header bell, preferences page, alert-threshold card                      | IN_REVIEW          | Service tests pass; not yet viewed live                                                        |
 | P12-10 | New-competitor, source-change, factual-error and usage alerts; Slack/webhooks | BACKLOG            | Types reserved in `NOTIFICATION_TYPES`; producers not wired yet                                |
+
+## Phase 12c — Usage and cost management (Module 18)
+
+| ID     | Task                                                                | Status             | Evidence / notes                                                                             |
+| ------ | ------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------- |
+| P12-11 | `usage_events`, `workspace_limits`, RLS (analyst read, admin write) | COMPLETED (PGlite) | Migrations 0028–0029; idempotent recording; provider-reported cost preferred over estimate   |
+| P12-12 | Pricing configuration separate from logic; run preflight estimate   | COMPLETED          | `@avp/shared` pricing.ts; unit tests                                                         |
+| P12-13 | Record LLM usage on observation save; Olostep usage via job context | COMPLETED (PGlite) | `AsyncLocalStorage` job context in the queue adapter; no IDs threaded through provider calls |
+| P12-14 | Budget / per-run request limit enforcement and usage alerts         | COMPLETED (PGlite) | Checked before a run's first request; alert once per month per level                         |
+| P12-15 | Usage API, forecast, limits, usage page                             | IN_REVIEW          | Service tests pass; not yet viewed live                                                      |
+| P12-16 | Business-level budgets, provider-level limits, concurrency caps     | BACKLOG            | Workspace-level budget and per-run request limit only                                        |

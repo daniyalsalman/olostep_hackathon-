@@ -11,3 +11,4 @@ export * from "./classification";
 export * from "./recommendations";
 export * from "./reports";
 export * from "./notifications";
+export * from "./usage";

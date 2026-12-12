@@ -97,7 +97,7 @@ export async function deliverPendingEmails(
     }
     const url = n.businessId
       ? `${appUrl}/workspaces/${n.workspaceId}/businesses/${n.businessId}/visibility`
-      : `${appUrl}/workspaces/${n.workspaceId}`;
+      : `${appUrl}/workspaces/${n.workspaceId}/businesses`;
     const res = await sender.send(
       alertEmail({
         to: n.to,

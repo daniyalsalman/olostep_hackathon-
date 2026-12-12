@@ -6,6 +6,7 @@ import {
 } from "@avp/queue";
 import { UnrecoverableError, Worker, type ConnectionOptions } from "bullmq";
 import type { Logger } from "pino";
+import { jobContext } from "./context";
 import { PermanentJobError } from "./errors";
 
 export interface JobInput {
@@ -31,14 +32,18 @@ export function startQueueWorker(opts: {
     async (job) => {
       const payload = validatePayload(baseJobPayloadSchema, job.data);
       try {
-        return await opts.process(
-          {
-            jobId: payload.jobId,
-            workspaceId: payload.workspaceId,
-            attempt: job.attemptsMade + 1,
-            maxAttempts: job.opts.attempts ?? 1,
-          },
-          log.child({ correlationId: payload.correlationId }),
+        return await jobContext.run(
+          { jobId: payload.jobId, workspaceId: payload.workspaceId },
+          () =>
+            opts.process(
+              {
+                jobId: payload.jobId,
+                workspaceId: payload.workspaceId,
+                attempt: job.attemptsMade + 1,
+                maxAttempts: job.opts.attempts ?? 1,
+              },
+              log.child({ correlationId: payload.correlationId }),
+            ),
         );
       } catch (err) {
         if (err instanceof PermanentJobError) throw new UnrecoverableError(err.message);

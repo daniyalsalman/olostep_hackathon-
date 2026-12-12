@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Plus, Settings } from "lucide-react";
+import { Building2, Gauge, Plus, Settings } from "lucide-react";
 import Link from "next/link";
 import { EmptyState, ErrorState, Skeleton } from "@/components/feedback/states";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,11 @@ export function BusinessList({ workspaceId }: { workspaceId: string }) {
           <p className="text-sm text-muted-foreground">Businesses tracked in this workspace.</p>
         </div>
         <div className="flex gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link href={`/workspaces/${workspaceId}/usage`}>
+              <Gauge aria-hidden /> Usage
+            </Link>
+          </Button>
           <Button asChild size="sm" variant="outline">
             <Link href={`/workspaces/${workspaceId}/settings`}>
               <Settings aria-hidden /> Settings

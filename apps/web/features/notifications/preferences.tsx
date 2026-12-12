@@ -39,7 +39,7 @@ function PreferencesForm({
           </p>
         </div>
         <Button asChild variant="outline" size="sm">
-          <Link href={`/workspaces/${workspaceId}`}>Back to workspace</Link>
+          <Link href={`/workspaces/${workspaceId}/businesses`}>Back to workspace</Link>
         </Button>
       </div>
       <form

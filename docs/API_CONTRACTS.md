@@ -148,4 +148,21 @@ to always absent (≥2 responses each). Each recipient gets at most one notifica
 `dedup_key`. Emails are sent via Resend when `RESEND_API_KEY` and `EMAIL_FROM` are configured on
 the worker; otherwise they are marked `skipped`. Notifications are visible only to their recipient.
 
+### Usage and budgets
+
+| Method | Path                             | Body                                                      | Permission        | Response                                                             |
+| ------ | -------------------------------- | --------------------------------------------------------- | ----------------- | -------------------------------------------------------------------- |
+| GET    | `/workspaces/:id/usage`          | —                                                         | `usage:read`      | `{ periodStart, totals, byProvider, daily, limits, pricingVersion }` |
+| GET    | `/workspaces/:id/usage/forecast` | —                                                         | `usage:read`      | `{ monthToDateUsd, projectedScheduledMonthlyUsd, businesses }`       |
+| GET    | `/workspaces/:id/limits`         | —                                                         | `usage:read`      | `{ monthlyBudgetUsd, maxRequestsPerRun, alertThreshold }`            |
+| PUT    | `/workspaces/:id/limits`         | `{ monthlyBudgetUsd, maxRequestsPerRun, alertThreshold }` | `settings:manage` | Updated limits (`null` = no limit)                                   |
+
+Every stored successful LLM observation and every billable Olostep call creates one `usage_events`
+row (idempotent by request reference). `estimated_cost_usd` comes from `@avp/shared` pricing.ts
+(`pricing-2026-12`); `actual_cost_usd` is set only when the provider reports the charge (OpenRouter,
+Olostep). Spend = actual when present, else estimate, per UTC calendar month. The worker checks
+each monitoring run before its first request and fails it with `REQUEST_LIMIT_EXCEEDED` or
+`BUDGET_EXCEEDED`; a `usage_limit_approached` alert is sent once per month at the threshold and at
+100%. All costs are estimates, not invoices.
+
 Not yet implemented: `DELETE /me` (needs the Supabase admin API). Tracked in `TASK_REGISTRY.md`.

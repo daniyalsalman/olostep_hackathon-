@@ -1,3 +1,5 @@
+import { estimateLlmCost } from "@avp/shared";
+import { recordUsageEvent } from "./usage";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { SupportedLlmProvider, TestingMode } from "@avp/shared";
 import type { Database } from "../client";
@@ -85,6 +87,33 @@ export async function saveLLMObservation(db: Database, observation: LLMObservati
     .values(observation)
     .onConflictDoNothing({ target: llmObservations.idempotencyKey })
     .returning({ id: llmObservations.id });
+  // Module 18: one usage event per stored (billable) provider request; idempotent by observation.
+  if (row && observation.status !== "failed") {
+    const usage = (observation.usage ?? {}) as {
+      inputTokens?: number;
+      outputTokens?: number;
+      estimatedCost?: number;
+    };
+    const route = (observation.providerMetadata as { route?: string } | undefined)?.route;
+    await recordUsageEvent(db, {
+      workspaceId: observation.workspaceId,
+      businessId: observation.businessId,
+      jobId: observation.jobId,
+      provider: observation.provider,
+      operation: `llm_${observation.mode}`,
+      inputTokens: usage.inputTokens ?? null,
+      outputTokens: usage.outputTokens ?? null,
+      estimatedCostUsd: estimateLlmCost({
+        model: observation.model,
+        mode: observation.mode,
+        ...(usage.inputTokens !== undefined ? { inputTokens: usage.inputTokens } : {}),
+        ...(usage.outputTokens !== undefined ? { outputTokens: usage.outputTokens } : {}),
+      }),
+      // OpenRouter reports the billed cost; direct adapters do not.
+      actualCostUsd: route === "openrouter" ? (usage.estimatedCost ?? null) : null,
+      requestRef: `llm_observation:${row.id}`,
+    });
+  }
   return row?.id ?? null;
 }
 

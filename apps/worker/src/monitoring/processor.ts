@@ -16,9 +16,10 @@ import {
   type Database,
 } from "@avp/database";
 import { failureResponse, type LLMProvider, type TestingMode } from "@avp/llm-providers";
-import type { SupportedLlmProvider } from "@avp/shared";
+import { estimateMonitoringRun, type SupportedLlmProvider } from "@avp/shared";
 import type { Logger } from "pino";
 import { evaluateRunAlerts } from "../alerts/evaluate";
+import { assertRunWithinBudget, notifyBudgetUsage } from "../usage/budget";
 import { classifyPendingObservations } from "../classification/run";
 import { errorInfo, PermanentJobError, RetryableJobError, toQueueError } from "../jobs/errors";
 import type { JobInput } from "../jobs/queue-worker";
@@ -78,6 +79,21 @@ export async function runMonitoringRun(deps: MonitoringRunDeps, input: JobInput)
     await markJobRunning(db, input.jobId);
     if (!(await setRunStatus(db, run.id, "preparing"))) return cancelled(deps, input, run.id);
     const done = await completedRunTasks(db, run.id);
+    if (done.size === 0) {
+      // Module 18 preflight: only before any request of this run has been made.
+      await assertRunWithinBudget(db, {
+        workspaceId: input.workspaceId,
+        ...estimateMonitoringRun({
+          prompts: snapshot.prompts.length,
+          providers: (snapshot.providers as SupportedLlmProvider[]).map((p) => ({
+            provider: p,
+            model: deps.models[p] ?? "unknown",
+          })),
+          modes: snapshot.modes,
+          repetitions: snapshot.repetitionCount,
+        }),
+      });
+    }
     if (!(await setRunStatus(db, run.id, "running"))) return cancelled(deps, input, run.id);
 
     let attempted = 0;
@@ -171,6 +187,7 @@ export async function runMonitoringRun(deps: MonitoringRunDeps, input: JobInput)
     const classified = await classifyPendingObservations(db, run.businessId, { runId: run.id });
     const final = await finalizeRun(db, run.id);
     if (final) await evaluateRunAlerts(db, alertRun(run, input.workspaceId, final), log);
+    await notifyBudgetUsage(db, input.workspaceId, log);
     const output = { tasks: tasks.length, attempted, classified, ...final };
     await markJobCompleted(db, input.jobId, output);
     await writeAudit(db, {

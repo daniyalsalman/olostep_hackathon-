@@ -2,6 +2,7 @@ import type { Database } from "@avp/database";
 import { OlostepClient } from "@avp/olostep";
 import type { ConnectionOptions } from "bullmq";
 import type { Logger } from "pino";
+import { olostepUsageRecorder } from "../jobs/olostep-usage";
 import { startQueueWorker } from "../jobs/queue-worker";
 import { runCompetitorDiscovery } from "./processor";
 
@@ -11,7 +12,10 @@ export function startCompetitorDiscoveryWorker(opts: {
   olostepApiKey: string;
   log: Logger;
 }) {
-  const olostep = new OlostepClient({ apiKey: opts.olostepApiKey });
+  const olostep = new OlostepClient({
+    apiKey: opts.olostepApiKey,
+    onUsage: olostepUsageRecorder(opts.db, opts.log),
+  });
   return startQueueWorker({
     queue: "external-research",
     connection: opts.connection,
