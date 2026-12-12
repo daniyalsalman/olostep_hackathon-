@@ -67,3 +67,13 @@ A task is COMPLETED only with verification evidence (see AGENTS.md, definition o
 | P4-04 | Competitor CRUD + discovery API                                                            | COMPLETED (PGlite)        | Service tests: role checks, 409 duplicates, 404 for outsiders, idempotent enqueue            |
 | P4-05 | Competitors panel on business profile (suggested review, tracked list, add/remove)         | IN_REVIEW                 | Needs live Redis + worker + Olostep for discovery end to end                                 |
 | P4-06 | Competitor visibility comparison                                                           | BACKLOG                   | Depends on monitoring and analytics (Phases 7–9)                                             |
+
+## Phase 5 — Prompt intelligence
+
+| ID    | Task                                                                                      | Status             | Evidence / notes                                                            |
+| ----- | ----------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------- |
+| P5-01 | `prompts` table: lifecycle, DB-managed versioning/approval stamps, case-insensitive dedup | COMPLETED (PGlite) | Migrations 0013–0014; users can only insert `manual` prompts                |
+| P5-02 | Template prompt generation with explainable priority (not search volume)                  | COMPLETED          | Worker queue `prompt-intelligence`; drafts need approval; 24 worker tests   |
+| P5-03 | Prompts API: list/add/edit/delete, bulk status, generate                                  | COMPLETED (PGlite) | Analyst+ manage; 409 duplicates; idempotent generation job                  |
+| P5-04 | Prompt library page (review drafts, approve all, pause, add custom)                       | IN_REVIEW          | Built and type-checked; needs live Redis + worker for generation end to end |
+| P5-05 | LLM-assisted prompt generation                                                            | BACKLOG            | Phase 6 (LLM providers)                                                     |

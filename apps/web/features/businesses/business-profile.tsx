@@ -1,7 +1,7 @@
 "use client";
 
 import { can } from "@avp/auth";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, MessageSquareText, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -91,23 +91,30 @@ export function BusinessProfile({
             {[b.industry, b.category, b.country].filter(Boolean).join(" · ")}
           </p>
         </div>
-        {canManage && (
-          <div className="flex gap-2">
-            <Button asChild size="sm" variant="outline">
-              <Link href={`/workspaces/${workspaceId}/businesses/${b.id}/edit`}>
-                <Pencil aria-hidden /> Edit
-              </Link>
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => void onDelete()}
-              disabled={del.isPending}
-            >
-              Delete
-            </Button>
-          </div>
-        )}
+        <div className="flex gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link href={`/workspaces/${workspaceId}/businesses/${b.id}/prompts`}>
+              <MessageSquareText aria-hidden /> Prompts
+            </Link>
+          </Button>
+          {canManage && (
+            <>
+              <Button asChild size="sm" variant="outline">
+                <Link href={`/workspaces/${workspaceId}/businesses/${b.id}/edit`}>
+                  <Pencil aria-hidden /> Edit
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => void onDelete()}
+                disabled={del.isPending}
+              >
+                Delete
+              </Button>
+            </>
+          )}
+        </div>
       </div>
       {del.isError && <Alert>{del.error.message}</Alert>}
 
