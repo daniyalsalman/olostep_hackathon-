@@ -32,7 +32,7 @@ export function AcceptInvitation({ token }: { token: string }) {
   return (
     <div className="flex flex-col gap-3">
       {error && <Alert>{error}</Alert>}
-      <Button onClick={() => void accept()} disabled={pending}>
+      <Button className="w-full" onClick={() => void accept()} disabled={pending}>
         {pending ? "Joining…" : "Accept invitation"}
       </Button>
     </div>

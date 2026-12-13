@@ -8,8 +8,9 @@ import { useForm } from "react-hook-form";
 import { ErrorState, Skeleton } from "@/components/feedback/states";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
+import { Input, Select } from "@/components/ui/input";
 import { apiFetch, ApiClientError } from "@/lib/api/client";
 
 interface InvitationDto {
@@ -61,105 +62,115 @@ export function InvitationsSection({ workspaceId }: { workspaceId: string }) {
   });
 
   return (
-    <section aria-labelledby="invites-heading" className="flex flex-col gap-3">
-      <h2 id="invites-heading" className="text-sm font-medium">
-        Invitations
-      </h2>
-      <form
-        onSubmit={onSubmit}
-        className="flex flex-col gap-3 rounded-lg border border-border p-4 sm:flex-row sm:items-end"
-        noValidate
-      >
-        <div className="flex-1">
-          <FormField id="invite-email" label="Email" error={errors.email?.message}>
-            <Input
-              id="invite-email"
-              type="email"
-              aria-invalid={!!errors.email}
-              {...register("email")}
-            />
-          </FormField>
-        </div>
-        <FormField id="invite-role" label="Role">
-          <select
-            id="invite-role"
-            className="h-9 rounded-md border border-border bg-background px-2 text-sm"
-            {...register("role")}
+    <section aria-labelledby="invites-heading">
+      <Card>
+        <CardHeader>
+          <CardTitle id="invites-heading">Invitations</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <form
+            onSubmit={onSubmit}
+            className="flex flex-col gap-3 sm:flex-row sm:items-end"
+            noValidate
           >
-            <option value="viewer">Viewer</option>
-            <option value="analyst">Analyst</option>
-            <option value="admin">Admin</option>
-          </select>
-        </FormField>
-        <Button type="submit" size="sm" disabled={invite.isPending}>
-          {invite.isPending ? "Inviting…" : "Send invite"}
-        </Button>
-      </form>
-      {invite.isError && (
-        <Alert>
-          {invite.error instanceof ApiClientError
-            ? invite.error.message
-            : "Could not send the invitation."}
-        </Alert>
-      )}
-      {lastInvite && (
-        <Alert
-          tone={lastInvite.emailDelivered ? "success" : "info"}
-          className="flex flex-col gap-2"
-        >
-          <span>
-            {lastInvite.emailDelivered
-              ? `Invitation emailed to ${lastInvite.email}.`
-              : `Email delivery is not configured. Share this link with ${lastInvite.email}:`}
-          </span>
-          <div className="flex gap-2">
-            <Input
-              readOnly
-              value={lastInvite.acceptUrl}
-              aria-label="Invitation link"
-              className="font-mono text-xs"
-            />
-            <Button
-              size="sm"
-              variant="outline"
-              type="button"
-              onClick={() => void navigator.clipboard.writeText(lastInvite.acceptUrl)}
+            <FormField
+              id="invite-email"
+              label="Email"
+              error={errors.email?.message}
+              className="flex-1"
             >
-              Copy
+              <Input
+                id="invite-email"
+                type="email"
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? "invite-email-error" : undefined}
+                {...register("email")}
+              />
+            </FormField>
+            <FormField id="invite-role" label="Role" className="sm:w-40">
+              <Select id="invite-role" {...register("role")}>
+                <option value="viewer">Viewer</option>
+                <option value="analyst">Analyst</option>
+                <option value="admin">Admin</option>
+              </Select>
+            </FormField>
+            <Button type="submit" disabled={invite.isPending}>
+              {invite.isPending ? "Inviting…" : "Send invite"}
             </Button>
-          </div>
-        </Alert>
-      )}
-      {list.isPending ? (
-        <Skeleton className="h-12" />
-      ) : list.isError ? (
-        <ErrorState message={list.error.message} onRetry={() => void list.refetch()} />
-      ) : list.data.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No pending invitations.</p>
-      ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border text-sm">
-          {list.data.map((i) => (
-            <li key={i.id} className="flex items-center justify-between px-4 py-2">
-              <span>
-                {i.email} <span className="text-muted-foreground">· {i.role}</span>
-              </span>
-              <span className="flex items-center gap-3">
-                <span className="text-xs text-muted-foreground">
-                  expires {new Date(i.expiresAt).toLocaleDateString()}
+          </form>
+
+          {invite.isError && (
+            <Alert>
+              {invite.error instanceof ApiClientError
+                ? invite.error.message
+                : "Could not send the invitation."}
+            </Alert>
+          )}
+
+          {lastInvite && (
+            <Alert tone={lastInvite.emailDelivered ? "success" : "info"}>
+              <div className="flex flex-col gap-2">
+                <span>
+                  {lastInvite.emailDelivered
+                    ? `Invitation emailed to ${lastInvite.email}.`
+                    : `Email delivery is not configured. Share this link with ${lastInvite.email}:`}
                 </span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={revoke.isPending}
-                  onClick={() => revoke.mutate(i.id)}
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <Input
+                    readOnly
+                    value={lastInvite.acceptUrl}
+                    aria-label="Invitation link"
+                    className="font-mono text-caption"
+                  />
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    type="button"
+                    className="shrink-0"
+                    onClick={() => void navigator.clipboard.writeText(lastInvite.acceptUrl)}
+                  >
+                    Copy
+                  </Button>
+                </div>
+              </div>
+            </Alert>
+          )}
+
+          {list.isPending ? (
+            <Skeleton className="h-12" />
+          ) : list.isError ? (
+            <ErrorState message={list.error.message} onRetry={() => void list.refetch()} />
+          ) : list.data.length === 0 ? (
+            <p className="text-caption text-ink-muted">No pending invitations.</p>
+          ) : (
+            <ul className="divide-y divide-line overflow-hidden rounded-md border border-line">
+              {list.data.map((i) => (
+                <li
+                  key={i.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                 >
-                  Revoke
-                </Button>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="truncate text-ui font-medium text-ink">{i.email}</span>
+                    <span className="text-caption text-ink-muted">
+                      <span className="capitalize">{i.role}</span>
+                      {" · expires "}
+                      {new Date(i.expiresAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={revoke.isPending}
+                    onClick={() => revoke.mutate(i.id)}
+                  >
+                    Revoke
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </section>
   );
 }

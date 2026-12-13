@@ -4,49 +4,50 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Download, Printer } from "lucide-react";
 import type { Rate, ReportSegment, VisibilityMetrics } from "@avp/shared";
-import { Button } from "@/components/ui/button";
 import { ErrorState, Skeleton } from "@/components/feedback/states";
+import { Button } from "@/components/ui/button";
+import { Table, TableShell, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { reportExportUrl, useReport } from "./hooks";
 
-const pct = (r: Rate) => (r.value === null ? "—" : `${Math.round(r.value * 100)}%`);
+const pct = (r: Rate) => (r.value === null ? "-" : `${Math.round(r.value * 100)}%`);
 const label = (s: string) => s.replaceAll("_", " ");
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString();
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-3 break-inside-avoid">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {children}
+    <section className="break-inside-avoid border-t border-line pt-6">
+      <h2 className="text-title font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+      <div className="mt-3 space-y-4">{children}</div>
     </section>
   );
 }
 
-function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+function ReportTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-left">
-          <tr>
+    <TableShell className="break-inside-avoid">
+      <Table className="min-w-[34rem] print:min-w-0">
+        <THead>
+          <TR className="hover:bg-transparent">
             {head.map((h, i) => (
-              <th key={h} className={`px-3 py-2 font-medium ${i > 0 ? "text-right" : ""}`}>
+              <TH key={h} className={i > 0 ? "text-right" : undefined}>
                 {h}
-              </th>
+              </TH>
             ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y">
+          </TR>
+        </THead>
+        <TBody>
           {rows.map((cells, r) => (
-            <tr key={r}>
+            <TR key={r} className="hover:bg-transparent">
               {cells.map((c, i) => (
-                <td key={i} className={`px-3 py-2 ${i > 0 ? "text-right tabular-nums" : ""}`}>
+                <TD key={i} className={i > 0 ? "tabular text-right" : undefined}>
                   {c}
-                </td>
+                </TD>
               ))}
-            </tr>
+            </TR>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </TBody>
+      </Table>
+    </TableShell>
   );
 }
 
@@ -63,7 +64,7 @@ const metricCells = (name: string, m: VisibilityMetrics): ReactNode[] => [
 function SegmentView({ seg, businessName }: { seg: ReportSegment; businessName: string }) {
   return (
     <Section title={`${label(seg.mode)} · ${label(seg.cohort)} queries`}>
-      <Table
+      <ReportTable
         head={metricHead}
         rows={[
           metricCells(businessName, seg.overview),
@@ -71,7 +72,7 @@ function SegmentView({ seg, businessName }: { seg: ReportSegment; businessName: 
         ]}
       />
       {seg.competitors && seg.competitors.length > 0 && (
-        <Table
+        <ReportTable
           head={[
             "Competitor",
             "Mentioned",
@@ -89,18 +90,18 @@ function SegmentView({ seg, businessName }: { seg: ReportSegment; businessName: 
         />
       )}
       {seg.prompts && seg.prompts.length > 0 && (
-        <Table
+        <ReportTable
           head={["Query", "Mentioned", "Recommended", "Competitors appearing"]}
           rows={seg.prompts.map((p) => [
             p.promptText,
             `${pct(p.mentionRate)} of ${p.mentionRate.sample}`,
             pct(p.recommendationRate),
-            p.competitorsMentioned.map((c) => `${c.name} (${c.count})`).join(", ") || "—",
+            p.competitorsMentioned.map((c) => `${c.name} (${c.count})`).join(", ") || "-",
           ])}
         />
       )}
       {seg.citations && seg.citations.length > 0 && (
-        <Table
+        <ReportTable
           head={["Cited domain", "Relation", "Responses citing it"]}
           rows={seg.citations.map((c) => [c.domain, label(c.sourceType), c.responses])}
         />
@@ -118,7 +119,7 @@ export function ReportView({ workspaceId, reportId }: { workspaceId: string; rep
   const s = r.snapshot;
   if (r.status !== "ready" || !s) {
     return (
-      <p className="text-muted-foreground">
+      <p className="text-ui text-ink-muted">
         {r.status === "failed"
           ? `Report failed: ${r.error?.message ?? "unknown error"}`
           : "Generating report…"}
@@ -126,44 +127,46 @@ export function ReportView({ workspaceId, reportId }: { workspaceId: string; rep
     );
   }
   return (
-    <article className="mx-auto max-w-5xl space-y-8 print:max-w-none">
-      <header className="space-y-2">
+    <article className="mx-auto w-full max-w-4xl space-y-6 rounded-lg border border-line bg-white p-5 shadow-soft sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
+      <header className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="secondary" size="sm">
             <Link href={`/workspaces/${workspaceId}/businesses/${r.businessId}/reports`}>
               All reports
             </Link>
           </Button>
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" onClick={() => window.print()}>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" onClick={() => window.print()}>
               <Printer aria-hidden /> Print
             </Button>
-            <Button asChild size="sm" variant="outline">
+            <Button asChild size="sm" variant="secondary">
               <a href={reportExportUrl(workspaceId, reportId, "pdf")}>
                 <Download aria-hidden /> PDF
               </a>
             </Button>
-            <Button asChild size="sm" variant="outline">
+            <Button asChild size="sm" variant="secondary">
               <a href={reportExportUrl(workspaceId, reportId, "csv")}>
                 <Download aria-hidden /> CSV
               </a>
             </Button>
-            <Button asChild size="sm" variant="outline">
+            <Button asChild size="sm" variant="secondary">
               <a href={reportExportUrl(workspaceId, reportId, "json")}>
                 <Download aria-hidden /> JSON
               </a>
             </Button>
           </div>
         </div>
-        <h1 className="text-2xl font-semibold">{s.title}</h1>
-        <p className="text-muted-foreground text-sm">
-          Monitoring period {fmtDate(s.period.start)} – {fmtDate(s.period.end)} · generated{" "}
-          {new Date(s.generatedAt).toLocaleString()} · {s.version} / {s.metricsVersion}
-        </p>
+        <div className="space-y-2 border-b border-line pb-6">
+          <h1 className="text-h3 font-bold tracking-[-0.02em] text-ink sm:text-h2-sm">{s.title}</h1>
+          <p className="text-caption leading-relaxed text-ink-muted">
+            Monitoring period {fmtDate(s.period.start)} – {fmtDate(s.period.end)} · generated{" "}
+            {new Date(s.generatedAt).toLocaleString()} · {s.version} / {s.metricsVersion}
+          </p>
+        </div>
       </header>
 
       <Section title="Executive summary">
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-1.5 pl-5 text-ui leading-relaxed text-ink-variant">
           {s.executiveSummary.map((line) => (
             <li key={line}>{line}</li>
           ))}
@@ -171,26 +174,26 @@ export function ReportView({ workspaceId, reportId }: { workspaceId: string; rep
       </Section>
 
       <Section title="Business and methodology">
-        <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
-          <dt className="text-muted-foreground">Business</dt>
-          <dd>
+        <dl className="grid gap-x-6 gap-y-2 text-ui sm:grid-cols-[max-content_1fr]">
+          <dt className="text-ink-muted">Business</dt>
+          <dd className="text-ink-variant">
             {s.business.name}
             {s.business.website && ` · ${s.business.website}`}
           </dd>
-          <dt className="text-muted-foreground">Providers tested</dt>
-          <dd>{s.methodology.providers.join(", ") || "—"}</dd>
-          <dt className="text-muted-foreground">Modes</dt>
-          <dd>{s.methodology.modes.map(label).join(", ") || "—"}</dd>
-          <dt className="text-muted-foreground">Prompts</dt>
-          <dd>{s.methodology.prompts}</dd>
-          <dt className="text-muted-foreground">Responses</dt>
-          <dd>
+          <dt className="text-ink-muted">Providers tested</dt>
+          <dd className="text-ink-variant">{s.methodology.providers.join(", ") || "-"}</dd>
+          <dt className="text-ink-muted">Modes</dt>
+          <dd className="text-ink-variant">{s.methodology.modes.map(label).join(", ") || "-"}</dd>
+          <dt className="text-ink-muted">Prompts</dt>
+          <dd className="tabular text-ink-variant">{s.methodology.prompts}</dd>
+          <dt className="text-ink-muted">Responses</dt>
+          <dd className="text-ink-variant">
             {s.methodology.observations.total} total · {s.methodology.observations.valid} valid ·{" "}
-            {s.methodology.observations.failed} failed · {s.methodology.observations.unclassified}{" "}
-            unclassified
+            {s.methodology.observations.failed} failed ·{" "}
+            {s.methodology.observations.unclassified} unclassified
           </dd>
         </dl>
-        <ul className="text-muted-foreground list-disc pl-5 text-sm">
+        <ul className="list-disc space-y-1 pl-5 text-caption leading-relaxed text-ink-muted">
           {s.methodology.notes.map((n) => (
             <li key={n}>{n}</li>
           ))}
@@ -204,28 +207,34 @@ export function ReportView({ workspaceId, reportId }: { workspaceId: string; rep
       {s.recommendations && (
         <Section title="Identified gaps and recommended actions">
           {s.recommendations.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No recommendations at generation time.</p>
+            <p className="text-ui text-ink-muted">No recommendations at generation time.</p>
           ) : (
             <ol className="space-y-4">
               {s.recommendations.map((rec) => (
-                <li key={rec.id} className="rounded-lg border p-4">
-                  <p className="font-medium">{rec.title}</p>
-                  <p className="text-muted-foreground text-xs">
+                <li
+                  key={rec.id}
+                  className="break-inside-avoid rounded-lg border border-line bg-canvas/40 p-4 print:bg-transparent"
+                >
+                  <p className="text-ui font-semibold text-ink">{rec.title}</p>
+                  <p className="mt-1 text-caption text-ink-muted">
                     {label(rec.category)} · {rec.priority} priority · {rec.effort} effort ·{" "}
                     {label(rec.status)} · confidence {Math.round(rec.confidence * 100)}%
                   </p>
-                  <p className="mt-2 text-sm">
-                    <span className="font-medium">Observed: </span>
-                    {rec.observedFact}
-                  </p>
-                  <ul className="mt-1 list-disc pl-5 text-sm">
-                    {rec.suggestedActions.map((a) => (
-                      <li key={a}>{a}</li>
-                    ))}
-                  </ul>
-                  <p className="text-muted-foreground mt-1 text-xs">
-                    Uncertainty: {rec.uncertainty}
-                  </p>
+                  <div className="mt-3 space-y-3 border-t border-line pt-3">
+                    <p className="text-ui leading-relaxed text-ink-variant">
+                      <span className="font-semibold text-ink">Observed: </span>
+                      {rec.observedFact}
+                    </p>
+                    <ul className="list-disc space-y-1 pl-5 text-ui leading-relaxed text-ink-variant">
+                      {rec.suggestedActions.map((a) => (
+                        <li key={a}>{a}</li>
+                      ))}
+                    </ul>
+                    <p className="rounded-md bg-white px-3 py-2 text-caption leading-relaxed text-ink-muted">
+                      <span className="font-semibold text-ink-variant">Uncertainty: </span>
+                      {rec.uncertainty}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -234,7 +243,7 @@ export function ReportView({ workspaceId, reportId }: { workspaceId: string; rep
       )}
 
       <Section title="Limitations">
-        <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
+        <ul className="list-disc space-y-1.5 pl-5 text-ui leading-relaxed text-ink-muted">
           {s.limitations.map((l) => (
             <li key={l}>{l}</li>
           ))}

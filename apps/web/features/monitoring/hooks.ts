@@ -31,11 +31,16 @@ export interface MonitoringRunDto {
   modes: string[];
   createdAt: string;
   completedAt: string | null;
+  /** Present on the run-detail endpoint, not on the business list. */
+  businessId?: string;
+  startedAt?: string | null;
 }
 
 export interface RunObservationDto {
   id: string;
+  promptId: string;
   promptText: string;
+  promptVersion: number;
   provider: string;
   model: string;
   mode: string;
@@ -44,10 +49,15 @@ export interface RunObservationDto {
   answerText: string;
   citations: { url?: string; title?: string | null }[];
   error: { code: string; message: string } | null;
+  searchUsed: boolean;
+  groundingUsed: boolean;
+  latencyMs: number;
   observedAt: string;
   entities: {
     id: string;
+    observationId: string;
     entityType: "target" | "competitor";
+    competitorId: string | null;
     entityName: string;
     matchLevel: string;
     mentioned: boolean;
@@ -58,6 +68,7 @@ export interface RunObservationDto {
     reason: string;
     confidence: number;
     extractionMethod: string;
+    correctedAt: string | null;
   }[];
   sources: { url: string; domain: string; title: string | null; sourceType: string }[];
 }

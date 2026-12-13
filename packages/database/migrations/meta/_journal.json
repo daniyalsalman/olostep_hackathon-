@@ -225,6 +225,13 @@
       "when": 1797115571249,
       "tag": "0031_report_schedules_security",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797115571250,
+      "tag": "0032_olostep_jobs",
+      "breakpoints": true
     }
   ]
 }

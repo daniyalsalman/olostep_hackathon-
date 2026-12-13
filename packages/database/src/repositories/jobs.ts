@@ -7,6 +7,75 @@ import { auditLogs, jobs } from "../schema";
 export type BusinessJobType =
   "business_research" | "competitor_discovery" | "prompt_generation" | "llm_observation";
 
+export type OlostepJobType =
+  | "olostep_crawl"
+  | "olostep_batch"
+  | "olostep_answer"
+  | "olostep_monitor";
+
+export async function requestOlostepJob(
+  tx: Database,
+  workspaceId: string,
+  jobType: OlostepJobType,
+  inputMetadata: Record<string, unknown>,
+  correlationId: string,
+  idempotencyKey?: string,
+) {
+  const [row] = await queryRows<{ job_id: string; created: boolean }>(
+    tx,
+    sql`select * from app.request_olostep_job(
+      ${workspaceId}, ${jobType}, ${JSON.stringify(inputMetadata)}::jsonb,
+      ${correlationId}, ${idempotencyKey ?? null}
+    )`,
+  );
+  if (!row) throw new Error("request_olostep_job returned no row");
+  return { jobId: row.job_id, created: row.created };
+}
+
+export function loadOlostepJob(db: Database, workspaceId: string, jobId: string) {
+  return db
+    .select({
+      id: jobs.id,
+      jobType: jobs.jobType,
+      status: jobs.status,
+      progress: jobs.progress,
+      externalJobId: jobs.externalJobId,
+      inputMetadata: jobs.inputMetadata,
+      outputMetadata: jobs.outputMetadata,
+      error: jobs.error,
+      createdAt: jobs.createdAt,
+      startedAt: jobs.startedAt,
+      completedAt: jobs.completedAt,
+    })
+    .from(jobs)
+    .where(and(eq(jobs.id, jobId), eq(jobs.workspaceId, workspaceId)))
+    .limit(1);
+}
+
+export function listOlostepJobs(db: Database, workspaceId: string, limit = 20) {
+  return db
+    .select({
+      id: jobs.id,
+      jobType: jobs.jobType,
+      status: jobs.status,
+      progress: jobs.progress,
+      externalJobId: jobs.externalJobId,
+      outputMetadata: jobs.outputMetadata,
+      error: jobs.error,
+      createdAt: jobs.createdAt,
+      completedAt: jobs.completedAt,
+    })
+    .from(jobs)
+    .where(
+      and(
+        eq(jobs.workspaceId, workspaceId),
+        sql`${jobs.jobType} in ('olostep_crawl','olostep_batch','olostep_answer','olostep_monitor')`,
+      ),
+    )
+    .orderBy(desc(jobs.createdAt))
+    .limit(limit);
+}
+
 // ---------------------------------------------------------------------------------------------
 // Member-facing (call inside withUserContext; RLS applies)
 // ---------------------------------------------------------------------------------------------
@@ -72,6 +141,26 @@ export async function setJobProgress(db: Database, jobId: string, progress: numb
     .update(jobs)
     .set({ progress: Math.max(0, Math.min(100, Math.round(progress))) })
     .where(eq(jobs.id, jobId));
+}
+
+export async function setExternalJobId(
+  db: Database,
+  jobId: string,
+  externalJobId: string,
+  outputMetadata: Record<string, unknown> = {},
+) {
+  await db
+    .update(jobs)
+    .set({ externalJobId, status: "running", outputMetadata })
+    .where(eq(jobs.id, jobId));
+}
+
+export async function setJobOutput(
+  db: Database,
+  jobId: string,
+  outputMetadata: Record<string, unknown>,
+) {
+  await db.update(jobs).set({ outputMetadata }).where(eq(jobs.id, jobId));
 }
 
 export async function markJobCompleted(

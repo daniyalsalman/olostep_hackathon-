@@ -14,7 +14,12 @@ import {
   type ReportScheduleFrequency,
 } from "@avp/shared";
 import { Alert } from "@/components/ui/alert";
+import { StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormField } from "@/components/ui/form-field";
+import { Select } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, ErrorState, Skeleton } from "@/components/feedback/states";
 import { useWorkspace } from "../workspaces/hooks";
 import {
@@ -29,11 +34,11 @@ import {
 const PERIODS = [7, 30, 90] as const;
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString();
 
-const STATUS_STYLE = {
-  generating: "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100",
-  ready: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100",
-  failed: "bg-red-100 text-red-900 dark:bg-red-900/40 dark:text-red-100",
-} as const;
+const statusTone = (status: "generating" | "ready" | "failed") =>
+  status === "generating" ? "warning" : status === "ready" ? "positive" : "critical";
+
+const statusLabel = (status: "generating" | "ready" | "failed") =>
+  status === "generating" ? "Generating…" : status === "ready" ? "Ready" : "Failed";
 
 export function ReportsPage({
   workspaceId,
@@ -56,170 +61,187 @@ export function ReportsPage({
   const [frequency, setFrequency] = useState<ReportScheduleFrequency>("weekly");
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-semibold">Reports</h1>
-          <p className="text-muted-foreground text-sm">
-            Reports are frozen when generated: later monitoring never changes them.
-          </p>
-        </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href={`/workspaces/${workspaceId}/businesses/${businessId}`}>Back to business</Link>
-        </Button>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Reports"
+        description="Reports are frozen when generated: later monitoring never changes them."
+        actions={
+          <Button asChild variant="secondary" size="sm">
+            <Link href={`/workspaces/${workspaceId}/businesses/${businessId}`}>
+              Back to business
+            </Link>
+          </Button>
+        }
+      />
 
       {canGenerate && (
-        <form
-          className="flex flex-wrap items-end gap-3 rounded-lg border p-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            create.mutate({ reportType: type, days });
-          }}
-        >
-          <label className="flex flex-col gap-1 text-sm">
-            Report type
-            <select
-              className="bg-background h-9 rounded-md border px-2"
-              value={type}
-              onChange={(e) => {
-                const t = e.target.value as ReportType;
-                setType(t);
-                setDays(REPORT_DEFAULT_DAYS[t]);
+        <Card>
+          <CardContent>
+            <form
+              className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
+              onSubmit={(e) => {
+                e.preventDefault();
+                create.mutate({ reportType: type, days });
               }}
             >
-              {REPORT_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {REPORT_TYPE_LABELS[t]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-sm">
-            Period
-            <select
-              className="bg-background h-9 rounded-md border px-2"
-              value={days}
-              onChange={(e) => setDays(Number(e.target.value))}
-            >
-              {PERIODS.map((d) => (
-                <option key={d} value={d}>
-                  Last {d} days
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button type="submit" disabled={create.isPending}>
-            <FileText aria-hidden /> {create.isPending ? "Requesting…" : "Generate report"}
-          </Button>
-          {create.error && <Alert>{create.error.message}</Alert>}
-        </form>
+              <FormField id="report-type" label="Report type" className="sm:w-64">
+                <Select
+                  id="report-type"
+                  value={type}
+                  onChange={(e) => {
+                    const t = e.target.value as ReportType;
+                    setType(t);
+                    setDays(REPORT_DEFAULT_DAYS[t]);
+                  }}
+                >
+                  {REPORT_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {REPORT_TYPE_LABELS[t]}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField id="report-period" label="Period" className="sm:w-40">
+                <Select
+                  id="report-period"
+                  value={days}
+                  onChange={(e) => setDays(Number(e.target.value))}
+                >
+                  {PERIODS.map((d) => (
+                    <option key={d} value={d}>
+                      Last {d} days
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+              <Button
+                type="submit"
+                disabled={create.isPending}
+                className="sm:h-10 sm:w-auto"
+              >
+                <FileText aria-hidden /> {create.isPending ? "Requesting…" : "Generate report"}
+              </Button>
+              {create.error && <Alert className="w-full">{create.error.message}</Alert>}
+            </form>
+          </CardContent>
+        </Card>
       )}
 
       {canGenerate && (
-        <section className="space-y-4 rounded-lg border p-4">
-          <div>
-            <h2 className="font-medium">Scheduled reports</h2>
-            <p className="text-muted-foreground text-sm">
-              The worker generates a report each period and notifies workspace members. A schedule
-              starts one period from now; the report can also be downloaded as a PDF.
-            </p>
-          </div>
-          <form
-            className="flex flex-wrap items-end gap-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              saveSchedule.mutate({ reportType: scheduleType, frequency });
-            }}
-          >
-            <label className="flex flex-col gap-1 text-sm">
-              Report type
-              <select
-                className="bg-background h-9 rounded-md border px-2"
-                value={scheduleType}
-                onChange={(e) => setScheduleType(e.target.value as ReportType)}
-              >
-                {REPORT_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {REPORT_TYPE_LABELS[t]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              Frequency
-              <select
-                className="bg-background h-9 rounded-md border px-2"
-                value={frequency}
-                onChange={(e) => setFrequency(e.target.value as ReportScheduleFrequency)}
-              >
-                {REPORT_SCHEDULE_FREQUENCIES.map((f) => (
-                  <option key={f} value={f}>
-                    {REPORT_SCHEDULE_FREQUENCY_LABELS[f]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Button type="submit" variant="outline" disabled={saveSchedule.isPending}>
-              {saveSchedule.isPending ? "Saving…" : "Schedule report"}
-            </Button>
-            {saveSchedule.error && <Alert>{saveSchedule.error.message}</Alert>}
-          </form>
-          {schedules.isPending ? (
-            <Skeleton className="h-16" />
-          ) : schedules.error ? (
-            <ErrorState
-              message={schedules.error.message}
-              onRetry={() => void schedules.refetch()}
-            />
-          ) : schedules.data.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No scheduled reports yet.</p>
-          ) : (
-            <ul className="divide-y rounded-md border">
-              {schedules.data.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
+        <Card>
+          <CardHeader>
+            <div className="flex flex-col gap-1">
+              <CardTitle>Scheduled reports</CardTitle>
+              <CardDescription>
+                The worker generates a report each period and notifies workspace members. A
+                schedule starts one period from now; the report can also be downloaded as a PDF.
+              </CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <form
+              className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
+              onSubmit={(e) => {
+                e.preventDefault();
+                saveSchedule.mutate({ reportType: scheduleType, frequency });
+              }}
+            >
+              <FormField id="schedule-type" label="Report type" className="sm:w-64">
+                <Select
+                  id="schedule-type"
+                  value={scheduleType}
+                  onChange={(e) => setScheduleType(e.target.value as ReportType)}
                 >
-                  <div>
-                    <p className="font-medium">
-                      {REPORT_TYPE_LABELS[s.reportType]} ·{" "}
-                      {REPORT_SCHEDULE_FREQUENCY_LABELS[s.frequency]}
-                    </p>
-                    <p className="text-muted-foreground">
-                      {s.enabled
-                        ? s.nextRunAt
-                          ? `Next: ${new Date(s.nextRunAt).toLocaleString()}`
-                          : "Next: pending"
-                        : "Paused"}
-                      {s.lastRunAt && ` · last: ${new Date(s.lastRunAt).toLocaleDateString()}`}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={updateSchedule.isPending}
-                      onClick={() =>
-                        updateSchedule.mutate({ scheduleId: s.id, enabled: !s.enabled })
-                      }
-                    >
-                      {s.enabled ? "Pause" : "Resume"}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={deleteSchedule.isPending}
-                      onClick={() => deleteSchedule.mutate(s.id)}
-                    >
-                      Remove
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                  {REPORT_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {REPORT_TYPE_LABELS[t]}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField id="schedule-frequency" label="Frequency" className="sm:w-40">
+                <Select
+                  id="schedule-frequency"
+                  value={frequency}
+                  onChange={(e) => setFrequency(e.target.value as ReportScheduleFrequency)}
+                >
+                  {REPORT_SCHEDULE_FREQUENCIES.map((f) => (
+                    <option key={f} value={f}>
+                      {REPORT_SCHEDULE_FREQUENCY_LABELS[f]}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+              <Button
+                type="submit"
+                variant="secondary"
+                disabled={saveSchedule.isPending}
+                className="sm:h-10 sm:w-auto"
+              >
+                {saveSchedule.isPending ? "Saving…" : "Schedule report"}
+              </Button>
+              {saveSchedule.error && (
+                <Alert className="w-full">{saveSchedule.error.message}</Alert>
+              )}
+            </form>
+
+            {schedules.isPending ? (
+              <Skeleton className="h-16" />
+            ) : schedules.error ? (
+              <ErrorState
+                message={schedules.error.message}
+                onRetry={() => void schedules.refetch()}
+              />
+            ) : schedules.data.length === 0 ? (
+              <p className="text-ui text-ink-muted">No scheduled reports yet.</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-line rounded-md border border-line">
+                {schedules.data.map((s) => (
+                  <li
+                    key={s.id}
+                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-ui font-medium text-ink">
+                        {REPORT_TYPE_LABELS[s.reportType]} ·{" "}
+                        {REPORT_SCHEDULE_FREQUENCY_LABELS[s.frequency]}
+                      </p>
+                      <p className="text-caption text-ink-muted">
+                        {s.enabled
+                          ? s.nextRunAt
+                            ? `Next: ${new Date(s.nextRunAt).toLocaleString()}`
+                            : "Next: pending"
+                          : "Paused"}
+                        {s.lastRunAt && ` · last: ${new Date(s.lastRunAt).toLocaleDateString()}`}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={updateSchedule.isPending}
+                        onClick={() =>
+                          updateSchedule.mutate({ scheduleId: s.id, enabled: !s.enabled })
+                        }
+                      >
+                        {s.enabled ? "Pause" : "Resume"}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={deleteSchedule.isPending}
+                        onClick={() => deleteSchedule.mutate(s.id)}
+                        className="text-critical-ink hover:bg-critical-wash hover:text-critical-ink"
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
       )}
 
       {reports.isPending ? (
@@ -231,42 +253,41 @@ export function ReportsPage({
           Generate a report to capture visibility metrics for a period.
         </EmptyState>
       ) : (
-        <ul className="divide-y rounded-lg border">
-          {reports.data.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-              <div>
-                <p className="font-medium">
-                  {r.status === "ready" ? (
-                    <Link
-                      className="underline-offset-4 hover:underline"
-                      href={`/workspaces/${workspaceId}/reports/${r.id}`}
-                    >
-                      {r.title}
-                    </Link>
-                  ) : (
-                    REPORT_TYPE_LABELS[r.reportType]
-                  )}
-                </p>
-                <p className="text-muted-foreground text-sm">
-                  {fmtDate(r.periodStart)} – {fmtDate(r.periodEnd)}
-                  {r.generatedAt && ` · generated ${new Date(r.generatedAt).toLocaleString()}`}
-                </p>
-                {r.error && (
-                  <p className="text-sm text-red-700 dark:text-red-300">{r.error.message}</p>
-                )}
-              </div>
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[r.status]}`}
+        <Card className="overflow-hidden">
+          <ul className="divide-y divide-line">
+            {reports.data.map((r) => (
+              <li
+                key={r.id}
+                className="flex flex-wrap items-start justify-between gap-3 px-5 py-4"
               >
-                {r.status === "generating"
-                  ? "Generating…"
-                  : r.status === "ready"
-                    ? "Ready"
-                    : "Failed"}
-              </span>
-            </li>
-          ))}
-        </ul>
+                <div className="min-w-0 flex-1">
+                  <p className="text-ui font-medium text-ink">
+                    {r.status === "ready" ? (
+                      <Link
+                        className="underline decoration-line-strong underline-offset-4 transition-colors hover:text-brand hover:decoration-brand"
+                        href={`/workspaces/${workspaceId}/reports/${r.id}`}
+                      >
+                        {r.title}
+                      </Link>
+                    ) : (
+                      REPORT_TYPE_LABELS[r.reportType]
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-caption text-ink-muted">
+                    {fmtDate(r.periodStart)} – {fmtDate(r.periodEnd)}
+                    {r.generatedAt && ` · generated ${new Date(r.generatedAt).toLocaleString()}`}
+                  </p>
+                  {r.error && (
+                    <p className="mt-1 text-caption text-critical-ink">{r.error.message}</p>
+                  )}
+                </div>
+                <StatusPill tone={statusTone(r.status)} pulse={r.status === "generating"}>
+                  {statusLabel(r.status)}
+                </StatusPill>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
     </div>
   );

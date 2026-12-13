@@ -22,6 +22,13 @@ import {
   type SignUpValues,
 } from "./schemas";
 
+/** Quiet secondary action: forgot password, back to sign in. */
+const quietLink = "rounded-sm text-ui text-ink-muted transition-colors hover:text-ink";
+
+/** Cross-navigation between sign in and sign up. */
+const crossLink =
+  "rounded-sm text-ui font-semibold text-brand transition-colors hover:text-brand-hover hover:underline";
+
 function callbackUrl(next: string) {
   return `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 }
@@ -49,6 +56,7 @@ export function SignInForm({ next }: { next: string }) {
       <FormField id="email" label="Email" error={errors.email?.message}>
         <Input
           id="email"
+          size="lg"
           type="email"
           autoComplete="email"
           aria-invalid={!!errors.email}
@@ -59,6 +67,7 @@ export function SignInForm({ next }: { next: string }) {
       <FormField id="password" label="Password" error={errors.password?.message}>
         <Input
           id="password"
+          size="lg"
           type="password"
           autoComplete="current-password"
           aria-invalid={!!errors.password}
@@ -66,14 +75,14 @@ export function SignInForm({ next }: { next: string }) {
           {...register("password")}
         />
       </FormField>
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="mt-1 w-full" disabled={isSubmitting}>
         {isSubmitting ? "Signing in…" : "Sign in"}
       </Button>
-      <div className="flex justify-between text-sm">
-        <Link href="/forgot-password" className="text-muted-foreground hover:text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-line pt-4">
+        <Link href="/forgot-password" className={quietLink}>
           Forgot password?
         </Link>
-        <Link href="/sign-up" className="text-accent hover:underline">
+        <Link href="/sign-up" className={crossLink}>
           Create account
         </Link>
       </div>
@@ -114,11 +123,12 @@ export function SignUpForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       {formError && <Alert>{formError}</Alert>}
       <FormField id="displayName" label="Name (optional)" error={errors.displayName?.message}>
-        <Input id="displayName" autoComplete="name" {...register("displayName")} />
+        <Input id="displayName" size="lg" autoComplete="name" {...register("displayName")} />
       </FormField>
       <FormField id="email" label="Email" error={errors.email?.message}>
         <Input
           id="email"
+          size="lg"
           type="email"
           autoComplete="email"
           aria-invalid={!!errors.email}
@@ -134,6 +144,7 @@ export function SignUpForm() {
       >
         <Input
           id="password"
+          size="lg"
           type="password"
           autoComplete="new-password"
           aria-invalid={!!errors.password}
@@ -141,12 +152,12 @@ export function SignUpForm() {
           {...register("password")}
         />
       </FormField>
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="mt-1 w-full" disabled={isSubmitting}>
         {isSubmitting ? "Creating account…" : "Create account"}
       </Button>
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="border-t border-line pt-4 text-center text-ui text-ink-muted">
         Already have an account?{" "}
-        <Link href="/sign-in" className="text-accent hover:underline">
+        <Link href="/sign-in" className={crossLink}>
           Sign in
         </Link>
       </p>
@@ -177,9 +188,16 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <Alert tone="success">
-        If an account exists for that email, a password reset link is on its way.
-      </Alert>
+      <div className="flex flex-col gap-4">
+        <Alert tone="success">
+          If an account exists for that email, a password reset link is on its way.
+        </Alert>
+        <p className="text-center">
+          <Link href="/sign-in" className={quietLink}>
+            Back to sign in
+          </Link>
+        </p>
+      </div>
     );
   }
   return (
@@ -188,6 +206,7 @@ export function ForgotPasswordForm() {
       <FormField id="email" label="Email" error={errors.email?.message}>
         <Input
           id="email"
+          size="lg"
           type="email"
           autoComplete="email"
           aria-invalid={!!errors.email}
@@ -195,15 +214,14 @@ export function ForgotPasswordForm() {
           {...register("email")}
         />
       </FormField>
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="mt-1 w-full" disabled={isSubmitting}>
         {isSubmitting ? "Sending…" : "Send reset link"}
       </Button>
-      <Link
-        href="/sign-in"
-        className="text-center text-sm text-muted-foreground hover:text-foreground"
-      >
-        Back to sign in
-      </Link>
+      <div className="border-t border-line pt-4 text-center">
+        <Link href="/sign-in" className={quietLink}>
+          Back to sign in
+        </Link>
+      </div>
     </form>
   );
 }
@@ -228,9 +246,15 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       {formError && <Alert>{formError}</Alert>}
-      <FormField id="password" label="New password" error={errors.password?.message}>
+      <FormField
+        id="password"
+        label="New password"
+        error={errors.password?.message}
+        hint="At least 8 characters."
+      >
         <Input
           id="password"
+          size="lg"
           type="password"
           autoComplete="new-password"
           aria-invalid={!!errors.password}
@@ -241,6 +265,7 @@ export function ResetPasswordForm() {
       <FormField id="confirm" label="Confirm password" error={errors.confirm?.message}>
         <Input
           id="confirm"
+          size="lg"
           type="password"
           autoComplete="new-password"
           aria-invalid={!!errors.confirm}
@@ -248,7 +273,7 @@ export function ResetPasswordForm() {
           {...register("confirm")}
         />
       </FormField>
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="mt-1 w-full" disabled={isSubmitting}>
         {isSubmitting ? "Saving…" : "Set new password"}
       </Button>
     </form>

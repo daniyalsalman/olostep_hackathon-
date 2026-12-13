@@ -1,12 +1,30 @@
 "use client";
 
+import { can } from "@avp/auth";
 import { Building2, Gauge, Plus, Settings } from "lucide-react";
 import Link from "next/link";
 import { EmptyState, ErrorState, Skeleton } from "@/components/feedback/states";
+import { StatusPill, type BadgeTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { useWorkspace } from "../workspaces/hooks";
 import { useBusinesses } from "./hooks";
-import { can } from "@avp/auth";
+
+/**
+ * Status vocabulary for a business profile. `active` is the terminal state in the
+ * current schema; the extra keys keep older/newer API values rendering sensibly.
+ */
+const STATUS_TONES: Record<string, BadgeTone> = {
+  complete: "positive",
+  verified: "positive",
+  active: "positive",
+  partial: "warning",
+  draft: "warning",
+  archived: "neutral",
+};
+
+const statusTone = (status: string): BadgeTone => STATUS_TONES[status] ?? "neutral";
 
 export function BusinessList({ workspaceId }: { workspaceId: string }) {
   const workspace = useWorkspace(workspaceId);
@@ -15,64 +33,94 @@ export function BusinessList({ workspaceId }: { workspaceId: string }) {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold">{workspace.data?.name ?? "Businesses"}</h1>
-          <p className="text-sm text-muted-foreground">Businesses tracked in this workspace.</p>
-        </div>
-        <div className="flex gap-2">
-          <Button asChild size="sm" variant="outline">
-            <Link href={`/workspaces/${workspaceId}/usage`}>
-              <Gauge aria-hidden /> Usage
-            </Link>
-          </Button>
-          <Button asChild size="sm" variant="outline">
-            <Link href={`/workspaces/${workspaceId}/settings`}>
-              <Settings aria-hidden /> Settings
-            </Link>
-          </Button>
-          {canManage && (
-            <Button asChild size="sm">
-              <Link href={`/workspaces/${workspaceId}/businesses/new`}>
-                <Plus aria-hidden /> Add business
+      <PageHeader
+        title={workspace.data?.name ?? "Businesses"}
+        description="Businesses tracked in this workspace."
+        actions={
+          <>
+            <Button asChild size="sm" variant="secondary">
+              <Link href={`/workspaces/${workspaceId}/usage`}>
+                <Gauge aria-hidden /> Usage
               </Link>
             </Button>
-          )}
-        </div>
-      </div>
+            <Button asChild size="sm" variant="secondary">
+              <Link href={`/workspaces/${workspaceId}/settings`}>
+                <Settings aria-hidden /> Settings
+              </Link>
+            </Button>
+            {canManage && (
+              <Button asChild size="sm">
+                <Link href={`/workspaces/${workspaceId}/businesses/new`}>
+                  <Plus aria-hidden /> Add business
+                </Link>
+              </Button>
+            )}
+          </>
+        }
+      />
+
       {list.isPending ? (
-        <Skeleton className="h-24" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-36 rounded-lg" />
+          ))}
+        </div>
       ) : list.isError ? (
         <ErrorState message={list.error.message} onRetry={() => void list.refetch()} />
       ) : list.data.length === 0 ? (
-        <EmptyState title="No businesses yet">
+        <EmptyState
+          title="No businesses yet"
+          icon={<Building2 aria-hidden className="size-5" />}
+          action={
+            canManage ? (
+              <Button asChild size="sm">
+                <Link href={`/workspaces/${workspaceId}/businesses/new`}>
+                  <Plus aria-hidden /> Add business
+                </Link>
+              </Button>
+            ) : undefined
+          }
+        >
           {canManage
             ? "Add the business you want to measure in AI answers."
             : "An admin can add businesses to this workspace."}
         </EmptyState>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border">
-          {list.data.map((b) => (
-            <li key={b.id}>
-              <Link
-                href={`/workspaces/${workspaceId}/businesses/${b.id}`}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-muted"
-              >
-                <Building2 aria-hidden className="size-4 text-muted-foreground" />
-                <div className="flex flex-1 flex-col">
-                  <span className="text-sm font-medium">{b.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {[b.industry, b.country, b.website?.replace(/^https?:\/\//, "")]
-                      .filter(Boolean)
-                      .join(" · ") || "No details yet"}
-                  </span>
-                </div>
-                <span className="rounded-full border border-border px-2 py-0.5 text-xs capitalize text-muted-foreground">
-                  {b.profileStatus}
-                </span>
-              </Link>
-            </li>
-          ))}
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {list.data.map((b) => {
+            const domain = b.website?.replace(/^https?:\/\//, "");
+            const meta =
+              [b.industry, b.country, domain].filter(Boolean).join(" · ") || "No details yet";
+            return (
+              <li key={b.id}>
+                <Link
+                  href={`/workspaces/${workspaceId}/businesses/${b.id}`}
+                  className="group block h-full rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  <Card className="h-full transition-[transform,border-color,box-shadow] duration-200 ease-brand hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                    <CardContent className="flex h-full flex-col gap-4 p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-wash text-brand">
+                          <Building2 aria-hidden className="size-5" />
+                        </span>
+                        <StatusPill tone={statusTone(b.profileStatus)}>
+                          {b.profileStatus}
+                        </StatusPill>
+                      </div>
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <p className="line-clamp-2 text-lead font-semibold text-ink transition-colors group-hover:text-brand">
+                          {b.name}
+                        </p>
+                        <p className="truncate text-caption text-ink-muted" title={meta}>
+                          {meta}
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

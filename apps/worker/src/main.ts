@@ -25,6 +25,7 @@ import { startStrategistWorker } from "./strategist/worker";
 import { startReportWorker } from "./reports/worker";
 import { deliverPendingEmails } from "./alerts/evaluate";
 import { createResendSender } from "@avp/notifications";
+import { startOlostepOperationWorker } from "./olostep/worker";
 
 /**
  * Worker entrypoint: configuration, logging, Redis and database connectivity, health checks, queue
@@ -148,6 +149,12 @@ async function main(): Promise<void> {
         log,
       }),
       startCompetitorDiscoveryWorker({
+        connection: redis,
+        db: database.db,
+        olostepApiKey: env.OLOSTEP_API_KEY,
+        log,
+      }),
+      startOlostepOperationWorker({
         connection: redis,
         db: database.db,
         olostepApiKey: env.OLOSTEP_API_KEY,

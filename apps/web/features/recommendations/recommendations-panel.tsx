@@ -2,7 +2,12 @@
 
 import { Check, CircleHelp, Play, Sparkles, X } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
+import type { BadgeTone } from "@/components/ui/badge";
+import { Badge, StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionHeading } from "@/components/ui/card";
+import { Disclosure } from "@/components/ui/collapsible";
 import { ErrorState, Skeleton } from "@/components/feedback/states";
 import { isActiveJob } from "../research/hooks";
 import {
@@ -21,11 +26,26 @@ const STATUS_LABEL: Record<RecommendationStatus, string> = {
   dismissed: "Dismissed",
 };
 
+const STATUS_TONE: Record<RecommendationStatus, BadgeTone> = {
+  suggested: "neutral",
+  approved: "brand",
+  in_progress: "warning",
+  completed: "positive",
+  dismissed: "neutral",
+};
+
 const PRIORITY_LABEL: Record<RecommendationDto["priority"], string> = {
   low: "Low priority",
   medium: "Medium priority",
   high: "High priority",
   critical: "Critical priority",
+};
+
+const PRIORITY_TONE: Record<RecommendationDto["priority"], BadgeTone> = {
+  low: "neutral",
+  medium: "outline",
+  high: "warning",
+  critical: "critical",
 };
 
 function RecommendationCard({
@@ -58,79 +78,110 @@ function RecommendationCard({
   };
 
   return (
-    <article className="rounded-lg border border-border p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="font-medium">{recommendation.title}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{recommendation.description}</p>
+    <Card>
+      <CardHeader>
+        <div className="flex min-w-0 flex-col gap-1">
+          <CardTitle>{recommendation.title}</CardTitle>
+          <p className="text-ui leading-relaxed text-ink-muted">{recommendation.description}</p>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-1 text-xs">
-          <span className="rounded-full bg-muted px-2 py-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <StatusPill tone={STATUS_TONE[recommendation.status]}>
             {STATUS_LABEL[recommendation.status]}
-          </span>
-          <span className="rounded-full bg-muted px-2 py-1">
+          </StatusPill>
+          <Badge tone={PRIORITY_TONE[recommendation.priority]}>
             {PRIORITY_LABEL[recommendation.priority]}
-          </span>
+          </Badge>
         </div>
-      </div>
+      </CardHeader>
 
-      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-xs font-medium text-muted-foreground">Observed</dt>
-          <dd className="mt-1">{recommendation.observedFact}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium text-muted-foreground">What it may mean</dt>
-          <dd className="mt-1">{recommendation.inference}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium text-muted-foreground">Suggested actions</dt>
-          <dd>
-            <ul className="mt-1 list-inside list-disc">
-              {recommendation.suggestedActions.map((action) => (
-                <li key={action}>{action}</li>
-              ))}
-            </ul>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium text-muted-foreground">Confidence and effort</dt>
-          <dd className="mt-1">
-            {Math.round(recommendation.confidence * 100)}% · {recommendation.effort} effort
-          </dd>
-          <dt className="mt-2 text-xs font-medium text-muted-foreground">Limitations</dt>
-          <dd className="mt-1 text-muted-foreground">{recommendation.uncertainty}</dd>
-        </div>
-      </dl>
+      <CardContent className="flex flex-col gap-4">
+        <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          <div className="min-w-0">
+            <dt className="text-micro font-bold tracking-[0.08em] text-ink-muted uppercase">
+              Observed
+            </dt>
+            <dd className="mt-1 text-ui leading-relaxed text-ink-variant">
+              {recommendation.observedFact}
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-micro font-bold tracking-[0.08em] text-ink-muted uppercase">
+              What it may mean
+            </dt>
+            <dd className="mt-1 text-ui leading-relaxed text-ink-variant">
+              {recommendation.inference}
+            </dd>
+          </div>
+          <div className="min-w-0 sm:col-span-2">
+            <dt className="text-micro font-bold tracking-[0.08em] text-ink-muted uppercase">
+              Suggested actions
+            </dt>
+            <dd className="mt-1">
+              <ul className="flex list-disc flex-col gap-1 pl-4 text-ui leading-relaxed text-ink-variant">
+                {recommendation.suggestedActions.map((action) => (
+                  <li key={action}>{action}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-micro font-bold tracking-[0.08em] text-ink-muted uppercase">
+              Confidence and effort
+            </dt>
+            <dd className="mt-1 text-ui leading-relaxed text-ink-variant">
+              <span className="tabular font-semibold text-ink">
+                {Math.round(recommendation.confidence * 100)}%
+              </span>{" "}
+              · {recommendation.effort} effort
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-micro font-bold tracking-[0.08em] text-ink-muted uppercase">
+              Limitations
+            </dt>
+            <dd className="mt-1 text-ui leading-relaxed text-ink-muted">
+              {recommendation.uncertainty}
+            </dd>
+          </div>
+        </dl>
 
-      <details className="mt-4 border-t border-border pt-3 text-sm">
-        <summary className="cursor-pointer text-muted-foreground">
-          Supporting observations ({recommendation.evidence.length})
-        </summary>
-        <ul className="mt-2 flex flex-col gap-3">
-          {recommendation.evidence.map((evidence) => (
-            <li key={evidence.id} className="rounded-md bg-muted/40 p-3">
-              <p className="text-xs text-muted-foreground">
-                {evidence.provider} · {evidence.model} · {evidence.mode.replaceAll("_", " ")} ·{" "}
-                {new Date(evidence.observedAt).toLocaleString()}
-              </p>
-              <p className="mt-1 font-medium">Prompt: {evidence.promptText}</p>
-              <p className="mt-1 text-muted-foreground">{evidence.explanation}</p>
-              <blockquote className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap border-l-2 border-border pl-3 text-xs">
-                {evidence.answerText}
-              </blockquote>
-            </li>
-          ))}
-        </ul>
-      </details>
+        <Disclosure
+          className="border-t border-line pt-2"
+          summary={
+            <span className="text-caption font-semibold text-ink-muted">
+              Supporting observations ({recommendation.evidence.length})
+            </span>
+          }
+        >
+          <ul className="flex flex-col gap-3">
+            {recommendation.evidence.map((evidence) => (
+              <li
+                key={evidence.id}
+                className="flex flex-col gap-2 rounded-sm border border-line bg-canvas/60 p-3"
+              >
+                <p className="text-caption text-ink-muted">
+                  {`${evidence.provider} · ${evidence.model} · ${evidence.mode.replaceAll("_", " ")} · ${new Date(evidence.observedAt).toLocaleString()}`}
+                </p>
+                <p className="text-ui font-semibold text-ink">Prompt: {evidence.promptText}</p>
+                <p className="text-caption leading-relaxed text-ink-variant">
+                  {evidence.explanation}
+                </p>
+                <blockquote className="max-h-40 overflow-auto border-l-2 border-line-strong pl-3 text-caption leading-relaxed whitespace-pre-wrap text-ink-variant">
+                  {evidence.answerText}
+                </blockquote>
+              </li>
+            ))}
+          </ul>
+        </Disclosure>
+      </CardContent>
 
       {canManage && actions[recommendation.status] && (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <CardFooter className="justify-start gap-2">
           {actions[recommendation.status]?.map(({ label, status, icon: Icon }) => (
             <Button
               key={status}
               size="sm"
-              variant={status === "dismissed" ? "ghost" : "outline"}
+              variant={status === "dismissed" ? "ghost" : "secondary"}
               disabled={busy}
               onClick={() => onStatus(status)}
             >
@@ -147,9 +198,9 @@ function RecommendationCard({
               <X aria-hidden /> Dismiss
             </Button>
           )}
-        </div>
+        </CardFooter>
       )}
-    </article>
+    </Card>
   );
 }
 
@@ -169,66 +220,64 @@ export function RecommendationsPanel({
   const active = isActiveJob(latestJob);
 
   return (
-    <section className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-medium">AI visibility strategist</h2>
-          <p className="text-xs text-muted-foreground">Evidence-backed opportunities for review</p>
+    <section className="flex flex-col gap-4">
+      <SectionHeading
+        title="AI visibility strategist"
+        description="Evidence-backed opportunities for review"
+        actions={
+          canManage && (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={generate.isPending || active}
+              onClick={() => generate.mutate()}
+            >
+              <Sparkles aria-hidden /> {active ? "Analyzing…" : "Find opportunities"}
+            </Button>
+          )
+        }
+      />
+      {generate.isError && <Alert>{generate.error.message}</Alert>}
+      {update.isError && <Alert>{update.error.message}</Alert>}
+      {latestJob?.status === "failed" && latestJob.error && (
+        <Alert>Last analysis failed: {latestJob.error.message}</Alert>
+      )}
+      {query.isPending ? (
+        <Skeleton className="h-24" />
+      ) : query.isError ? (
+        <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />
+      ) : query.data.recommendations.length === 0 ? (
+        <div className="flex items-start gap-3 rounded-lg border border-dashed border-line-strong bg-white/60 px-5 py-6 shadow-soft">
+          <CircleHelp aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-muted" />
+          <p className="text-ui leading-relaxed text-ink-muted">
+            No opportunities yet. The first analysis needs the same approved non-branded prompt
+            observed in separate jobs, with a tracked competitor named in the answers. Results are
+            limited to evidence the platform can verify.
+          </p>
         </div>
-        {canManage && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={generate.isPending || active}
-            onClick={() => generate.mutate()}
-          >
-            <Sparkles aria-hidden /> {active ? "Analyzing…" : "Find opportunities"}
-          </Button>
-        )}
-      </div>
-      <div className="flex flex-col gap-3 rounded-lg border border-border p-4 text-sm">
-        {generate.isError && <Alert>{generate.error.message}</Alert>}
-        {update.isError && <Alert>{update.error.message}</Alert>}
-        {latestJob?.status === "failed" && latestJob.error && (
-          <Alert>Last analysis failed: {latestJob.error.message}</Alert>
-        )}
-        {query.isPending ? (
-          <Skeleton className="h-24" />
-        ) : query.isError ? (
-          <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />
-        ) : query.data.recommendations.length === 0 ? (
-          <div className="flex items-start gap-2 text-muted-foreground">
-            <CircleHelp aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <p>
-              No opportunities yet. The first analysis needs the same approved non-branded prompt
-              observed in separate jobs, with a tracked competitor named in the answers. Results are
-              limited to evidence the platform can verify.
+      ) : (
+        <div className="flex flex-col gap-4">
+          {query.data.jobs[0]?.status === "completed" && query.data.jobs[0].outputMetadata && (
+            <p className="text-caption text-ink-muted">
+              Latest analysis considered{" "}
+              {query.data.jobs[0].outputMetadata.observationsConsidered ?? 0} observations and
+              created {query.data.jobs[0].outputMetadata.recommendationsCreated ?? 0}{" "}
+              recommendations.
             </p>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {query.data.jobs[0]?.status === "completed" && query.data.jobs[0].outputMetadata && (
-              <p className="text-xs text-muted-foreground">
-                Latest analysis considered{" "}
-                {query.data.jobs[0].outputMetadata.observationsConsidered ?? 0} observations and
-                created {query.data.jobs[0].outputMetadata.recommendationsCreated ?? 0}{" "}
-                recommendations.
-              </p>
-            )}
-            {query.data.recommendations.map((recommendation) => (
-              <RecommendationCard
-                key={recommendation.id}
-                recommendation={recommendation}
-                canManage={canManage}
-                busy={update.isPending}
-                onStatus={(status) =>
-                  update.mutate({ recommendationId: recommendation.id, status })
-                }
-              />
-            ))}
-          </div>
-        )}
-      </div>
+          )}
+          {query.data.recommendations.map((recommendation) => (
+            <RecommendationCard
+              key={recommendation.id}
+              recommendation={recommendation}
+              canManage={canManage}
+              busy={update.isPending}
+              onStatus={(status) =>
+                update.mutate({ recommendationId: recommendation.id, status })
+              }
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

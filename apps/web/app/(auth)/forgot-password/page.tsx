@@ -5,11 +5,11 @@ export const metadata: Metadata = { title: "Reset password" };
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-lg font-semibold">Reset your password</h1>
-        <p className="text-sm text-muted-foreground">We will email you a link to set a new one.</p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-h3 font-bold tracking-[-0.02em] text-ink">Reset your password</h1>
+        <p className="text-ui text-ink-muted">We will email you a link to set a new one.</p>
+      </header>
       <ForgotPasswordForm />
     </div>
   );

@@ -4,6 +4,7 @@ import type { DefaultJobOptions } from "bullmq";
 export const QUEUE_NAMES = [
   "business-research",
   "external-research",
+  "olostep-operations",
   "prompt-intelligence",
   "llm-monitoring",
   "monitoring-runs",
@@ -30,6 +31,7 @@ export const DEFAULT_JOB_OPTIONS: DefaultJobOptions = {
 export const DEFAULT_CONCURRENCY: Record<QueueName, number> = {
   "business-research": 4,
   "external-research": 4,
+  "olostep-operations": 2,
   "prompt-intelligence": 2,
   "llm-monitoring": 8,
   "monitoring-runs": 4,

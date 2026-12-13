@@ -3,6 +3,11 @@
 import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { useAlertSettings, useSaveAlertSettings, type AlertSettingsDto } from "./hooks";
 
 /** Per-business alert thresholds (Module 17). Admins edit; others see the current values. */
@@ -31,65 +36,70 @@ function AlertSettingsForm({
 }) {
   const [form, setForm] = useState(initial);
   const save = useSaveAlertSettings(workspaceId, businessId);
+
   return (
-    <section className="space-y-3 rounded-lg border p-4">
-      <div>
-        <h2 className="font-semibold">Change alerts</h2>
-        <p className="text-muted-foreground text-sm">
-          After each run, results are compared with the previous run of the same configuration.
-          Alerts are sent only when both runs have enough valid responses and the change is large
-          enough.
-        </p>
-      </div>
+    <Card>
+      <CardHeader>
+        <div className="flex flex-col gap-1.5">
+          <CardTitle>Change alerts</CardTitle>
+          <p className="max-w-3xl text-ui leading-relaxed text-ink-muted">
+            After each run, results are compared with the previous run of the same configuration.
+            Alerts are sent only when both runs have enough valid responses and the change is large
+            enough.
+          </p>
+        </div>
+      </CardHeader>
       <form
-        className="flex flex-wrap items-end gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           save.mutate(form);
         }}
       >
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="size-4"
-            disabled={!canManage}
-            checked={form.enabled}
-            onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-          />
-          Change alerts enabled
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Minimum valid responses per run
-          <input
-            type="number"
-            min={5}
-            max={1000}
-            disabled={!canManage}
-            className="bg-background h-9 w-32 rounded-md border px-2"
-            value={form.minSample}
-            onChange={(e) => setForm({ ...form, minSample: Number(e.target.value) })}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Minimum change (percentage points)
-          <input
-            type="number"
-            min={1}
-            max={100}
-            disabled={!canManage}
-            className="bg-background h-9 w-32 rounded-md border px-2"
-            value={Math.round(form.changePoints * 100)}
-            onChange={(e) => setForm({ ...form, changePoints: Number(e.target.value) / 100 })}
-          />
-        </label>
+        <CardContent className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-canvas/60 px-4 py-3">
+            <Label htmlFor="change-alerts-enabled">Change alerts enabled</Label>
+            <Switch
+              id="change-alerts-enabled"
+              disabled={!canManage}
+              checked={form.enabled}
+              onCheckedChange={(checked) => setForm({ ...form, enabled: checked })}
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField id="min-sample" label="Minimum valid responses per run">
+              <Input
+                id="min-sample"
+                type="number"
+                min={5}
+                max={1000}
+                disabled={!canManage}
+                value={form.minSample}
+                onChange={(e) => setForm({ ...form, minSample: Number(e.target.value) })}
+              />
+            </FormField>
+            <FormField id="change-points" label="Minimum change (percentage points)">
+              <Input
+                id="change-points"
+                type="number"
+                min={1}
+                max={100}
+                disabled={!canManage}
+                value={Math.round(form.changePoints * 100)}
+                onChange={(e) => setForm({ ...form, changePoints: Number(e.target.value) / 100 })}
+              />
+            </FormField>
+          </div>
+          {save.error && <Alert>{save.error.message}</Alert>}
+          {save.isSuccess && <Alert tone="success">Saved.</Alert>}
+        </CardContent>
         {canManage && (
-          <Button type="submit" size="sm" disabled={save.isPending}>
-            {save.isPending ? "Saving…" : "Save"}
-          </Button>
+          <CardFooter className="justify-end">
+            <Button type="submit" size="sm" disabled={save.isPending}>
+              {save.isPending ? "Saving…" : "Save"}
+            </Button>
+          </CardFooter>
         )}
       </form>
-      {save.error && <Alert>{save.error.message}</Alert>}
-      {save.isSuccess && <Alert tone="success">Saved.</Alert>}
-    </section>
+    </Card>
   );
 }

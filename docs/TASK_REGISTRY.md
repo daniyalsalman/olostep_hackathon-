@@ -181,3 +181,21 @@ and ADR 0003 for the agreed scope and extension criteria.
 | P12-14 | Budget / per-run request limit enforcement and usage alerts         | COMPLETED (PGlite) | Checked before a run's first request; alert once per month per level                         |
 | P12-15 | Usage API, forecast, limits, usage page                             | IN_REVIEW          | Service tests pass; not yet viewed live                                                      |
 | P12-16 | Business-level budgets, provider-level limits, concurrency caps     | BACKLOG            | Workspace-level budget and per-run request limit only                                        |
+
+## Phase 13 — UI revamp (AthenaHQ visual system)
+
+| ID     | Task                                                                                   | Status    | Evidence / notes                                                                                                              |
+| ------ | -------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| P13-01 | Design tokens: measured ramp, shadows, motion, dark theme override                     | COMPLETED | `apps/web/app/globals.css`; light values unchanged, `.dark` overrides surface/ink/line/glass only                              |
+| P13-02 | Dual fonts: Space Grotesk + Open Sans via `next/font`                                  | COMPLETED | `app/layout.tsx`; both woff2 served from `/_next/static/media` (200 in the network panel)                                      |
+| P13-03 | Light / dark theme toggle, system default, no flash                                    | COMPLETED | `components/theme/*`; verified in browser: class `dark`, `localStorage.promptrank-theme=dark`, ink `#f4f4f7`                   |
+| P13-04 | Home page rebuilt on the reference order (18 sections)                                 | COMPLETED | `components/marketing/*`; browser check at 1440 and 390, light and dark; 72px h1, no horizontal overflow                      |
+| P13-05 | New marketing pages: pricing, platform, industries, enterprise, resources, about, contact, security, privacy, terms | COMPLETED | All return 200; marketing paths added to `lib/auth-paths.ts` so visitors can read them without a session                       |
+| P13-06 | Auth pages restyled with the reference split layout                                    | COMPLETED | `app/(auth)/layout.tsx`; labels and `role="alert"` unchanged for the e2e suite                                                 |
+| P13-07 | App shell: glass sidebar, grouped nav, theme toggle, dead link fixed                   | COMPLETED | `components/layout/*`; `/notifications` now points at `/settings/notifications`                                               |
+| P13-08 | New app routes: platforms, competitors, sources, recommendations, observations         | COMPLETED | Built on existing endpoints; empty states used when a workspace has no data yet                                                |
+| P13-09 | Placeholder policy: names, logos, prices and case studies are reference examples       | COMPLETED | Marked in the UI and in `docs/design/DESIGN.md`; replace before launch                                                         |
+| P13-10 | Side-by-side pixel parity with athenahq.ai                                             | BLOCKED   | The page's own HTML/CSS was not supplied, so the clone uses measured values. Remaining spacing deltas need the source files     |
+| P13-11 | Landing copy grounded in the shipped product; Olostep named as the web layer    | COMPLETED | Replaced invented logos, case studies, prices and model counts. No em dashes remain in `apps/web` copy |
+| P13-12 | Every API route has a page or action; Olostep jobs page added                 | COMPLETED | `/workspaces/:id/web-intelligence` links crawl, batch, answer, monitor and job list. Link audit: no internal href without a route |
+| P13-13 | Landing CTAs are Sign up and Login                                             | COMPLETED | Hero and final CTA use `/sign-up` and `/sign-in`; the email capture form is removed                                                     |

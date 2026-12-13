@@ -19,6 +19,14 @@ Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Progress: [docs/TASK
 | `packages/queue`         | Queue names, retry defaults, job payload contracts, Redis |
 | `packages/eslint-config` | Shared flat ESLint config                                 |
 
+## Olostep usage/ How we Used Olostep? 
+
+Olostep provides web intelligence through a server-side REST client used by BullMQ workers.
+The agent uses Map, Scrape, Crawl and Batch to discover and process business website content, and Search to discover competitors.
+Answer provides source-backed structured research, while Monitor enables recurring web monitoring.
+The web app creates authorized jobs and stores the results with workspace ownership, usage and cost metadata.
+
+
 ## Requirements
 
 - Node.js 24 (see `.nvmrc`), pnpm 10 (`corepack enable`)
@@ -37,7 +45,12 @@ pnpm test:e2e       # Playwright; run after `pnpm build` (first time: pnpm --fil
 pnpm check          # everything CI runs, except e2e
 ```
 
-Environment: copy `.env.example` to `apps/web/.env.local` and `apps/worker/.env`. The worker
+Environment: copy `.env.example` to `cd C:\Users\daniy\Downloads\olostep_hackathon-
+
+corepack enable
+corepack prepare pnpm@10.34.9 --activate
+pnpm install --frozen-lockfile
+pnpm dev` and `apps/worker/.env`. The worker
 refuses to start with invalid configuration and names the offending variables.
 
 Worker health: `GET :8081/health/live` (process up) and `GET :8081/health/ready` (Redis reachable,

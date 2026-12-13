@@ -1,19 +1,47 @@
 "use client";
 
+import { NOTIFICATION_TYPE_LABELS } from "@avp/shared";
 import Link from "next/link";
 import { useState } from "react";
-import { NOTIFICATION_TYPE_LABELS } from "@avp/shared";
+import { ErrorState, Skeleton } from "@/components/feedback/states";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { ErrorState, Skeleton } from "@/components/feedback/states";
+import { Card, CardFooter } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { PageHeader } from "@/components/ui/page-header";
+import { Table, TableShell, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { usePreferences, useSavePreferences, type PreferenceDto } from "./hooks";
+
+const CHANNELS = ["inApp", "email"] as const;
 
 export function NotificationPreferences({ workspaceId }: { workspaceId: string }) {
   const prefs = usePreferences(workspaceId);
-  if (prefs.isPending) return <Skeleton className="h-64" />;
-  if (prefs.error)
-    return <ErrorState message={prefs.error.message} onRetry={() => void prefs.refetch()} />;
-  return <PreferencesForm workspaceId={workspaceId} initial={prefs.data} />;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Notification preferences"
+        description="Applies to you in this workspace. Alert thresholds are set per business on its monitoring page."
+        actions={
+          <Button asChild variant="secondary" size="sm">
+            <Link href={`/workspaces/${workspaceId}/businesses`}>Back to workspace</Link>
+          </Button>
+        }
+      />
+      {prefs.isPending ? (
+        <Skeleton className="h-64" />
+      ) : prefs.error ? (
+        <ErrorState message={prefs.error.message} onRetry={() => void prefs.refetch()} />
+      ) : (
+        // Remount when the query data changes (refetch or save) so local toggles resync.
+        <PreferencesForm
+          key={JSON.stringify(prefs.data)}
+          workspaceId={workspaceId}
+          initial={prefs.data}
+        />
+      )}
+    </div>
+  );
 }
 
 function PreferencesForm({
@@ -25,67 +53,59 @@ function PreferencesForm({
 }) {
   const [rows, setRows] = useState(initial);
   const save = useSavePreferences(workspaceId);
+
   const toggle = (i: number, key: "inApp" | "email") =>
     setRows((r) => r.map((p, j) => (j === i ? { ...p, [key]: !p[key] } : p)));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-semibold">Notification preferences</h1>
-          <p className="text-muted-foreground text-sm">
-            Applies to you in this workspace. Alert thresholds are set per business on its
-            monitoring page.
-          </p>
-        </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href={`/workspaces/${workspaceId}/businesses`}>Back to workspace</Link>
-        </Button>
-      </div>
+    <Card className="overflow-hidden">
       <form
-        className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           save.mutate(rows);
         }}
       >
-        <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-left">
-              <tr>
-                <th className="px-3 py-2 font-medium">Alert</th>
-                <th className="px-3 py-2 text-center font-medium">In app</th>
-                <th className="px-3 py-2 text-center font-medium">Email</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
+        <TableShell className="rounded-none border-0">
+          <Table>
+            <THead>
+              <TR>
+                <TH>Alert</TH>
+                <TH className="text-center">In app</TH>
+                <TH className="text-center">Email</TH>
+              </TR>
+            </THead>
+            <TBody>
               {rows.map((p, i) => (
-                <tr key={p.type}>
-                  <td className="px-3 py-2">{NOTIFICATION_TYPE_LABELS[p.type]}</td>
-                  {(["inApp", "email"] as const).map((k) => (
-                    <td key={k} className="px-3 py-2 text-center">
-                      <input
-                        type="checkbox"
-                        className="size-4"
-                        aria-label={`${NOTIFICATION_TYPE_LABELS[p.type]}: ${k === "inApp" ? "in app" : "email"}`}
-                        checked={p[k]}
-                        onChange={() => toggle(i, k)}
-                      />
-                    </td>
+                <TR key={p.type}>
+                  <TD className="text-ink">{NOTIFICATION_TYPE_LABELS[p.type]}</TD>
+                  {CHANNELS.map((k) => (
+                    <TD key={k}>
+                      <div className="flex justify-center">
+                        <Checkbox
+                          aria-label={`${NOTIFICATION_TYPE_LABELS[p.type]}: ${k === "inApp" ? "in app" : "email"}`}
+                          checked={p[k]}
+                          onCheckedChange={() => toggle(i, k)}
+                        />
+                      </div>
+                    </TD>
                   ))}
-                </tr>
+                </TR>
               ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex items-center gap-3">
+            </TBody>
+          </Table>
+        </TableShell>
+        <CardFooter className="justify-end gap-3">
+          {save.error && <Alert className="mr-auto">{save.error.message}</Alert>}
+          {save.isSuccess && (
+            <Alert tone="success" className="mr-auto">
+              Saved.
+            </Alert>
+          )}
           <Button type="submit" disabled={save.isPending}>
             {save.isPending ? "Saving…" : "Save preferences"}
           </Button>
-          {save.isSuccess && <Alert tone="success">Saved.</Alert>}
-          {save.error && <Alert>{save.error.message}</Alert>}
-        </div>
+        </CardFooter>
       </form>
-    </div>
+    </Card>
   );
 }
