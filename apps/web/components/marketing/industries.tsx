@@ -100,9 +100,7 @@ export function Industries() {
             <span className="text-micro font-bold tracking-[0.1em] text-ink-muted uppercase">
               Definition
             </span>
-            <h3 className="text-h3 font-bold tracking-[-0.02em] text-ink">
-              {selected.label}
-            </h3>
+            <h3 className="text-h3 font-bold tracking-[-0.02em] text-ink">{selected.label}</h3>
             <p className="font-body text-lead leading-relaxed text-ink-variant">
               {selected.definition}
             </p>

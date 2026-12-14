@@ -28,7 +28,13 @@ export function Stat({
   className?: string;
 }) {
   const showDelta = typeof delta === "number" && Number.isFinite(delta);
-  const Direction = !showDelta ? Minus : delta > 0 ? ArrowUpRight : delta < 0 ? ArrowDownRight : Minus;
+  const Direction = !showDelta
+    ? Minus
+    : delta > 0
+      ? ArrowUpRight
+      : delta < 0
+        ? ArrowDownRight
+        : Minus;
 
   return (
     <div

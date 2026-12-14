@@ -10,12 +10,6 @@ export const POST = apiRoute(async (request: Request, { params }: Ctx) => {
   const { workspaceId } = await params;
   const input = parseInput(olostepCrawlSchema, await readJson(request));
   const ctx = await requireContext();
-  const result = await startOlostepJob(
-    ctx,
-    getEnqueue(),
-    workspaceId,
-    "olostep_crawl",
-    input,
-  );
+  const result = await startOlostepJob(ctx, getEnqueue(), workspaceId, "olostep_crawl", input);
   return ok(result, { status: 202 });
 });

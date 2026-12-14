@@ -11,8 +11,7 @@ const PAD = { left: 40, right: 14, top: 16, bottom: 30 };
 const GRID = [0, 0.25, 0.5, 0.75, 1] as const;
 const TOOLTIP_HALF = 88;
 
-const pct = (value: number | null) =>
-  value === null ? "-" : `${Math.round(value * 100)}%`;
+const pct = (value: number | null) => (value === null ? "-" : `${Math.round(value * 100)}%`);
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const longDate = (iso: string) =>
@@ -231,9 +230,7 @@ export function TrendChart({ points }: { points: VisibilityDto["trend"] }) {
                 key={`${item.point.key}-tick`}
                 x={xFor(index)}
                 y={HEIGHT - 8}
-                textAnchor={
-                  index === 0 ? "start" : index === data.length - 1 ? "end" : "middle"
-                }
+                textAnchor={index === 0 ? "start" : index === data.length - 1 ? "end" : "middle"}
                 className="fill-ink-muted text-micro"
               >
                 {shortDate(item.point.observedAt)}
@@ -254,9 +251,7 @@ export function TrendChart({ points }: { points: VisibilityDto["trend"] }) {
             transform: "translateX(-50%)",
           }}
         >
-          <p className="text-caption font-semibold text-ink">
-            {longDate(active.point.observedAt)}
-          </p>
+          <p className="text-caption font-semibold text-ink">{longDate(active.point.observedAt)}</p>
           <dl className="mt-1.5 grid gap-1 text-caption">
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-ink-muted">Mention rate</dt>

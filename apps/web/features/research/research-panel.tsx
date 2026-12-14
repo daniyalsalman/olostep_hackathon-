@@ -43,7 +43,9 @@ function JobSummary({ job }: { job: ResearchJobDto }) {
           <span className="text-caption text-ink-muted">{when}</span>
         </div>
         {active && (
-          <span className="tabular text-caption font-semibold text-ink-variant">{job.progress}%</span>
+          <span className="tabular text-caption font-semibold text-ink-variant">
+            {job.progress}%
+          </span>
         )}
       </div>
       {active && <Progress aria-label="Research progress" value={job.progress} />}

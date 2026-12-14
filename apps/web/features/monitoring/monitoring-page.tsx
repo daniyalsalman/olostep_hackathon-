@@ -432,8 +432,7 @@ export function MonitoringPage({
                                   {new Date(r.createdAt).toLocaleString()}
                                 </span>
                                 <span className="break-words">
-                                  {r.trigger} · {r.promptCount} prompts ·{" "}
-                                  {r.providers.join(", ")} ·{" "}
+                                  {r.trigger} · {r.promptCount} prompts · {r.providers.join(", ")} ·{" "}
                                   {isActiveRun(r) ? r.succeededTasks : done}/{r.totalTasks} answers
                                   {r.failedTasks ? ` (${r.failedTasks} failed)` : ""}
                                 </span>

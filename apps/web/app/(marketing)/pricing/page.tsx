@@ -20,7 +20,12 @@ const ROWS = [
   { feature: "Scheduled runs", free: "No", workspace: "Yes", enterprise: "Yes" },
   { feature: "Competitors", free: "No", workspace: "Yes", enterprise: "Yes" },
   { feature: "Recommendations", free: "Readout only", workspace: "Yes", enterprise: "Yes" },
-  { feature: "Reports and export", free: "No", workspace: "PDF, CSV, JSON", enterprise: "PDF, CSV, JSON" },
+  {
+    feature: "Reports and export",
+    free: "No",
+    workspace: "PDF, CSV, JSON",
+    enterprise: "PDF, CSV, JSON",
+  },
   { feature: "Roles", free: "Owner", workspace: "All four", enterprise: "All four" },
   { feature: "Row Level Security", free: "Yes", workspace: "Yes", enterprise: "Yes" },
   { feature: "Audit log", free: "No", workspace: "Yes", enterprise: "Yes" },
@@ -42,7 +47,9 @@ export default function PricingPage() {
 
       <Section className="pt-0">
         <Container>
-          <h2 className="text-h2-sm font-bold tracking-[-0.02em] text-ink">What each plan includes</h2>
+          <h2 className="text-h2-sm font-bold tracking-[-0.02em] text-ink">
+            What each plan includes
+          </h2>
           <p className="mt-2 max-w-2xl font-body text-ui text-ink-muted">
             Billing is not built yet. These rows describe the features that exist in the app today.
           </p>
@@ -70,7 +77,10 @@ export default function PricingPage() {
           </TableShell>
           <p className="mt-4 font-body text-micro text-ink-muted">
             Need a specific limit or control?{" "}
-            <Link href="/contact" className="font-semibold text-brand underline-offset-4 hover:underline">
+            <Link
+              href="/contact"
+              className="font-semibold text-brand underline-offset-4 hover:underline"
+            >
               Ask us
             </Link>
             .

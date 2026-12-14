@@ -189,8 +189,8 @@ export function ReportView({ workspaceId, reportId }: { workspaceId: string; rep
           <dt className="text-ink-muted">Responses</dt>
           <dd className="text-ink-variant">
             {s.methodology.observations.total} total · {s.methodology.observations.valid} valid ·{" "}
-            {s.methodology.observations.failed} failed ·{" "}
-            {s.methodology.observations.unclassified} unclassified
+            {s.methodology.observations.failed} failed · {s.methodology.observations.unclassified}{" "}
+            unclassified
           </dd>
         </dl>
         <ul className="list-disc space-y-1 pl-5 text-caption leading-relaxed text-ink-muted">

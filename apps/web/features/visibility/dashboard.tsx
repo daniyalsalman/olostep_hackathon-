@@ -302,8 +302,7 @@ export function VisibilityDashboard({
                 footer={
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-brand/15 pt-3 text-caption text-ink-muted">
                     <span>
-                      {trendPoints.length} monitoring{" "}
-                      {trendPoints.length === 1 ? "run" : "runs"}
+                      {trendPoints.length} monitoring {trendPoints.length === 1 ? "run" : "runs"}
                     </span>
                     {delta !== null && previousPoint ? (
                       <span>
@@ -368,8 +367,7 @@ export function VisibilityDashboard({
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <span className="text-ui font-semibold text-ink">{p.provider}</span>
                       <span className="text-caption text-ink-muted">
-                        Last answer{" "}
-                        {p.lastObservedAt ? formatDate(p.lastObservedAt) : "-"}
+                        Last answer {p.lastObservedAt ? formatDate(p.lastObservedAt) : "-"}
                       </span>
                     </div>
                     <span className="text-caption text-ink-muted">
@@ -508,10 +506,7 @@ export function VisibilityDashboard({
                           <TR key={c.key}>
                             <TD className="font-medium text-ink">{c.name}</TD>
                             <TD>
-                              <MetricCell
-                                label={`${c.name} mention rate`}
-                                rate={c.mentionRate}
-                              />
+                              <MetricCell label={`${c.name} mention rate`} rate={c.mentionRate} />
                             </TD>
                             <TD>
                               <MetricCell
@@ -526,10 +521,7 @@ export function VisibilityDashboard({
                               />
                             </TD>
                             <TD>
-                              <MetricCell
-                                label={`${c.name} appears with you`}
-                                rate={c.overlap}
-                              />
+                              <MetricCell label={`${c.name} appears with you`} rate={c.overlap} />
                             </TD>
                           </TR>
                         ))}
@@ -575,15 +567,10 @@ export function VisibilityDashboard({
                       <TR key={p.promptId}>
                         <TD className="max-w-md text-ink">
                           <p className="font-medium">{p.promptText}</p>
-                          <p className="mt-0.5 text-caption text-ink-muted">
-                            {label(p.category)}
-                          </p>
+                          <p className="mt-0.5 text-caption text-ink-muted">{label(p.category)}</p>
                         </TD>
                         <TD>
-                          <MetricCell
-                            label={`${p.promptText} mention rate`}
-                            rate={p.mentionRate}
-                          />
+                          <MetricCell label={`${p.promptText} mention rate`} rate={p.mentionRate} />
                         </TD>
                         <TD>
                           <MetricCell
@@ -626,9 +613,7 @@ export function VisibilityDashboard({
                             <span className="truncate text-ui font-medium text-ink">
                               {c.domain}
                             </span>
-                            <Badge tone={sourceTone(c.sourceType)}>
-                              {label(c.sourceType)}
-                            </Badge>
+                            <Badge tone={sourceTone(c.sourceType)}>{label(c.sourceType)}</Badge>
                           </div>
                           <Meter
                             className="mt-2"

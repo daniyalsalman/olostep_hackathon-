@@ -8,11 +8,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/feedback/states";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -98,11 +94,7 @@ function PromptRow({
         </p>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-        <Badge
-          tone="outline"
-          title={priorityTitle(p)}
-          className="tabular px-2 py-0.5"
-        >
+        <Badge tone="outline" title={priorityTitle(p)} className="tabular px-2 py-0.5">
           {p.priority}
         </Badge>
         {canManage && (
@@ -337,9 +329,7 @@ export function PromptLibrary({
                       title={t.status === "draft" ? "Nothing to review" : "No prompts here"}
                     >
                       {t.status === "draft" && (
-                        <p>
-                          Generate prompts from the business profile, or add your own below.
-                        </p>
+                        <p>Generate prompts from the business profile, or add your own below.</p>
                       )}
                     </EmptyState>
                   </CardContent>

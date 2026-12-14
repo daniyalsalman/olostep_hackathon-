@@ -35,10 +35,9 @@ export function Hero() {
           </h1>
 
           <p className="mt-6 max-w-2xl font-body text-lead leading-relaxed text-ink-variant sm:text-[1.125rem]">
-            promptRank records what OpenAI, Anthropic and Gemini answer when a buyer asks about
-            your category. Perplexity uses the same interface. Olostep gathers the web evidence:
-            the pages AI cites, the sources behind each answer, and the gaps it fills from another
-            site.
+            promptRank records what OpenAI, Anthropic and Gemini answer when a buyer asks about your
+            category. Perplexity uses the same interface. Olostep gathers the web evidence: the
+            pages AI cites, the sources behind each answer, and the gaps it fills from another site.
           </p>
 
           <div className="mt-8 flex w-full max-w-md flex-col items-center justify-center gap-2 sm:flex-row">

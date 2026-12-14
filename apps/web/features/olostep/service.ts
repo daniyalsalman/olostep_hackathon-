@@ -43,11 +43,7 @@ export async function startOlostepJob(
   return result;
 }
 
-export function getOlostepJob(
-  ctx: RequestContext,
-  workspaceId: string,
-  jobId: string,
-) {
+export function getOlostepJob(ctx: RequestContext, workspaceId: string, jobId: string) {
   return withUserContext(ctx.db, ctx, async (tx) => {
     assertCan(await requireMembership(tx, workspaceId), "businesses:read");
     const [job] = await loadOlostepJob(tx, workspaceId, jobId);

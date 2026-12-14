@@ -114,11 +114,7 @@ export function ReportsPage({
                   ))}
                 </Select>
               </FormField>
-              <Button
-                type="submit"
-                disabled={create.isPending}
-                className="sm:h-10 sm:w-auto"
-              >
+              <Button type="submit" disabled={create.isPending} className="sm:h-10 sm:w-auto">
                 <FileText aria-hidden /> {create.isPending ? "Requesting…" : "Generate report"}
               </Button>
               {create.error && <Alert className="w-full">{create.error.message}</Alert>}
@@ -133,8 +129,8 @@ export function ReportsPage({
             <div className="flex flex-col gap-1">
               <CardTitle>Scheduled reports</CardTitle>
               <CardDescription>
-                The worker generates a report each period and notifies workspace members. A
-                schedule starts one period from now; the report can also be downloaded as a PDF.
+                The worker generates a report each period and notifies workspace members. A schedule
+                starts one period from now; the report can also be downloaded as a PDF.
               </CardDescription>
             </div>
           </CardHeader>
@@ -180,9 +176,7 @@ export function ReportsPage({
               >
                 {saveSchedule.isPending ? "Saving…" : "Schedule report"}
               </Button>
-              {saveSchedule.error && (
-                <Alert className="w-full">{saveSchedule.error.message}</Alert>
-              )}
+              {saveSchedule.error && <Alert className="w-full">{saveSchedule.error.message}</Alert>}
             </form>
 
             {schedules.isPending ? (
@@ -256,10 +250,7 @@ export function ReportsPage({
         <Card className="overflow-hidden">
           <ul className="divide-y divide-line">
             {reports.data.map((r) => (
-              <li
-                key={r.id}
-                className="flex flex-wrap items-start justify-between gap-3 px-5 py-4"
-              >
+              <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
                 <div className="min-w-0 flex-1">
                   <p className="text-ui font-medium text-ink">
                     {r.status === "ready" ? (

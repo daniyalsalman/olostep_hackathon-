@@ -259,8 +259,7 @@
   --shadow-brand: 0 4px 14px 0 #8b7bff33;
   --shadow-glow: 0 0 10px 0 #8b7bff40;
   --shadow-glow-lg: 0 0 16px 0 #8b7bff59;
-  --shadow-glass:
-    0 0 30px 0 #00000066, inset 0 0 0 1px #ffffff17, inset 0 1px 0 0 #ffffff0f;
+  --shadow-glass: 0 0 30px 0 #00000066, inset 0 0 0 1px #ffffff17, inset 0 1px 0 0 #ffffff0f;
   --shadow-focus: 0 0 0 2px #0b0b0f, 0 0 0 4px #8b7bff;
 }
 

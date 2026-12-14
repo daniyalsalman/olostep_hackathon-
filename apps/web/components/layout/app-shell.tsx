@@ -45,7 +45,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const segments = pathname.split("/").filter(Boolean);
   const workspaceId = segments[0] === "workspaces" ? segments[1] : undefined;
   const businessCandidate = segments[2] === "businesses" ? segments[3] : undefined;
-  const businessId = businessCandidate && businessCandidate !== "new" ? businessCandidate : undefined;
+  const businessId =
+    businessCandidate && businessCandidate !== "new" ? businessCandidate : undefined;
   const section = businessId ? segments[4] : undefined;
 
   const workspaces = useWorkspaces();
@@ -108,11 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </>
             )}
             {workspaceId && businessId && (
-              <BusinessCrumb
-                workspaceId={workspaceId}
-                businessId={businessId}
-                section={section}
-              />
+              <BusinessCrumb workspaceId={workspaceId} businessId={businessId} section={section} />
             )}
           </nav>
 

@@ -11,12 +11,7 @@ export function BrandMark({ className, size = 28 }: { className?: string; size?:
       className={cn("shrink-0", className)}
     >
       <rect width="32" height="32" rx="8" fill="#4f39f6" />
-      <path
-        d="M9 22v-5M16 22V13M23 22V8"
-        stroke="#f8f8f8"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
+      <path d="M9 22v-5M16 22V13M23 22V8" stroke="#f8f8f8" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }

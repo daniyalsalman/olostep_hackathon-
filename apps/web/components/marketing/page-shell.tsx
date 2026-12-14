@@ -87,7 +87,11 @@ export function FeatureGrid({
 export function Prose({
   sections,
 }: {
-  sections: ReadonlyArray<{ heading: string; paragraphs?: readonly string[]; points?: readonly string[] }>;
+  sections: ReadonlyArray<{
+    heading: string;
+    paragraphs?: readonly string[];
+    points?: readonly string[];
+  }>;
 }) {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">

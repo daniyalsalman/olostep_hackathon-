@@ -64,7 +64,9 @@ export function SourcesPage({
     return [...map.values()].sort((a, b) => b.count - a.count);
   }, [observations.data]);
 
-  const filtered = sources.filter((source) => source.host.toLowerCase().includes(term.toLowerCase()));
+  const filtered = sources.filter((source) =>
+    source.host.toLowerCase().includes(term.toLowerCase()),
+  );
   const totalCitations = sources.reduce((sum, source) => sum + source.count, 0);
   const back = `/workspaces/${workspaceId}/businesses/${businessId}`;
 
@@ -88,7 +90,10 @@ export function SourcesPage({
           <Skeleton className="h-64" />
         </div>
       ) : observations.isError ? (
-        <ErrorState message={observations.error.message} onRetry={() => void observations.refetch()} />
+        <ErrorState
+          message={observations.error.message}
+          onRetry={() => void observations.refetch()}
+        />
       ) : sources.length === 0 ? (
         <EmptyState title="No citations recorded yet" icon={<Link2 aria-hidden />}>
           <p>
@@ -104,8 +109,16 @@ export function SourcesPage({
       ) : (
         <>
           <section aria-label="Citation summary" className="grid gap-3 sm:grid-cols-3">
-            <Stat label="Citations loaded" value={totalCitations.toString()} hint="Across the newest 100 answers" />
-            <Stat label="Unique hosts" value={sources.length.toString()} hint="Domains that earned a citation" />
+            <Stat
+              label="Citations loaded"
+              value={totalCitations.toString()}
+              hint="Across the newest 100 answers"
+            />
+            <Stat
+              label="Unique hosts"
+              value={sources.length.toString()}
+              hint="Domains that earned a citation"
+            />
             <Stat
               label="Top host"
               value={sources[0]?.count.toString() ?? "-"}
@@ -163,7 +176,9 @@ export function SourcesPage({
                     <div className="mt-1 h-1 overflow-hidden rounded-full bg-raised">
                       <div
                         className="h-full rounded-full bg-brand"
-                        style={{ width: `${Math.round((source.count / (sources[0]?.count || 1)) * 100)}%` }}
+                        style={{
+                          width: `${Math.round((source.count / (sources[0]?.count || 1)) * 100)}%`,
+                        }}
                       />
                     </div>
                   </li>

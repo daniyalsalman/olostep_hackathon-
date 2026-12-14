@@ -109,9 +109,20 @@ export function PlatformsPage({
         </EmptyState>
       ) : (
         <>
-          <section aria-label="Platform coverage" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat label="Platforms seen" value={rows.length.toString()} hint="In the newest 100 answers" />
-            <Stat label="Answers loaded" value={total.toString()} hint="Recorded, never sampled twice" />
+          <section
+            aria-label="Platform coverage"
+            className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+          >
+            <Stat
+              label="Platforms seen"
+              value={rows.length.toString()}
+              hint="In the newest 100 answers"
+            />
+            <Stat
+              label="Answers loaded"
+              value={total.toString()}
+              hint="Recorded, never sampled twice"
+            />
             <Stat
               label="Web grounded"
               value={rows.reduce((sum, row) => sum + row.grounded, 0).toString()}
@@ -133,28 +144,40 @@ export function PlatformsPage({
                     <span className="text-ui font-semibold text-ink">
                       {LABELS[row.provider] ?? row.provider}
                     </span>
-                    <Badge tone={successRate >= 90 ? "positive" : successRate >= 60 ? "warning" : "critical"}>
+                    <Badge
+                      tone={
+                        successRate >= 90 ? "positive" : successRate >= 60 ? "warning" : "critical"
+                      }
+                    >
                       {successRate}% ok
                     </Badge>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     <div className="rounded-md bg-canvas/70 px-2.5 py-2">
-                      <p className="text-micro tracking-[0.06em] text-ink-muted uppercase">Answers</p>
+                      <p className="text-micro tracking-[0.06em] text-ink-muted uppercase">
+                        Answers
+                      </p>
                       <p className="tabular text-ui font-semibold text-ink">{row.total}</p>
                     </div>
                     <div className="rounded-md bg-canvas/70 px-2.5 py-2">
-                      <p className="text-micro tracking-[0.06em] text-ink-muted uppercase">Grounded</p>
+                      <p className="text-micro tracking-[0.06em] text-ink-muted uppercase">
+                        Grounded
+                      </p>
                       <p className="tabular text-ui font-semibold text-ink">{row.grounded}</p>
                     </div>
                     <div className="rounded-md bg-canvas/70 px-2.5 py-2">
-                      <p className="text-micro tracking-[0.06em] text-ink-muted uppercase">Avg latency</p>
+                      <p className="text-micro tracking-[0.06em] text-ink-muted uppercase">
+                        Avg latency
+                      </p>
                       <p className="tabular text-ui font-semibold text-ink">
                         {(row.latency / row.total / 1000).toFixed(1)}s
                       </p>
                     </div>
                     <div className="rounded-md bg-canvas/70 px-2.5 py-2">
-                      <p className="text-micro tracking-[0.06em] text-ink-muted uppercase">Failed</p>
+                      <p className="text-micro tracking-[0.06em] text-ink-muted uppercase">
+                        Failed
+                      </p>
                       <p className="tabular text-ui font-semibold text-ink">{row.failed}</p>
                     </div>
                   </div>

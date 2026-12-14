@@ -53,7 +53,11 @@ export function ProductPreview() {
 
               <div className="mt-2 flex flex-col gap-2">
                 {[
-                  { domain: "comparison site", note: "Third party, cited in 41 answers", share: 78 },
+                  {
+                    domain: "comparison site",
+                    note: "Third party, cited in 41 answers",
+                    share: 78,
+                  },
                   { domain: "review thread", note: "Third party, cited in 27 answers", share: 52 },
                   { domain: "yourbrand.com", note: "Your site, cited in 9 answers", share: 22 },
                 ].map((row) => (

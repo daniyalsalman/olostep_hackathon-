@@ -22,7 +22,6 @@ export function startOlostepOperationWorker(opts: {
     log: opts.log,
     concurrency: 2,
     lockDuration: 360_000,
-    process: (input, log) =>
-      runOlostepOperation({ db: opts.db, olostep, log }, input),
+    process: (input, log) => runOlostepOperation({ db: opts.db, olostep, log }, input),
   });
 }

@@ -1,14 +1,7 @@
 "use client";
 
 import { can } from "@avp/auth";
-import {
-  Activity,
-  BarChart3,
-  FileText,
-  MessageSquareText,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { Activity, BarChart3, FileText, MessageSquareText, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -276,7 +269,10 @@ export function BusinessProfile({
           {b.services.length ? (
             <ul className="flex flex-col gap-2">
               {b.services.map((s) => (
-                <li key={s.id} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-ui">
+                <li
+                  key={s.id}
+                  className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-ui"
+                >
                   <span className="break-words text-ink">{s.name}</span>
                   <SourceBadge source={s.source} confidence={s.confidence} />
                 </li>
@@ -290,7 +286,10 @@ export function BusinessProfile({
           {b.products.length ? (
             <ul className="flex flex-col gap-2">
               {b.products.map((s) => (
-                <li key={s.id} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-ui">
+                <li
+                  key={s.id}
+                  className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-ui"
+                >
                   <span className="break-words text-ink">{s.name}</span>
                   <SourceBadge source={s.source} confidence={s.confidence} />
                 </li>
@@ -304,9 +303,13 @@ export function BusinessProfile({
           {b.locations.length ? (
             <ul className="flex flex-col gap-2">
               {b.locations.map((l) => (
-                <li key={l.id} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-ui">
+                <li
+                  key={l.id}
+                  className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-ui"
+                >
                   <span className="break-words text-ink">
-                    {[l.address, l.city, l.country].filter(Boolean).join(", ") || "Unnamed location"}
+                    {[l.address, l.city, l.country].filter(Boolean).join(", ") ||
+                      "Unnamed location"}
                   </span>
                   {l.isPrimary && <span className="text-caption text-ink-muted">primary</span>}
                   <SourceBadge source={l.source} confidence={l.confidence} />
@@ -321,7 +324,10 @@ export function BusinessProfile({
           {b.aliases.length || b.identifiers.length ? (
             <ul className="flex flex-col gap-2">
               {b.aliases.map((a) => (
-                <li key={a.id} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-ui">
+                <li
+                  key={a.id}
+                  className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-ui"
+                >
                   <span className="break-words text-ink">{a.alias}</span>
                   <span className="text-caption text-ink-muted">
                     ({a.aliasType.replace("_", " ")})
@@ -330,7 +336,10 @@ export function BusinessProfile({
                 </li>
               ))}
               {b.identifiers.map((i) => (
-                <li key={i.id} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-ui">
+                <li
+                  key={i.id}
+                  className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-ui"
+                >
                   <span className="break-all text-ink">{i.identifierValue}</span>
                   <span className="text-caption text-ink-muted">
                     ({i.identifierType.replace("_", " ")})

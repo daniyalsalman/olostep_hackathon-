@@ -99,8 +99,8 @@ export default function PlatformPage() {
                   Why is the competitor cited on the pricing prompt?
                 </p>
                 <p className="ml-auto w-fit max-w-[92%] rounded-lg bg-brand-wash px-3 py-2 font-body text-caption text-ink">
-                  They appear in 7 of 9 grounded answers. Their comparison page is the source in 5 of
-                  them. Your pricing page is cited once.
+                  They appear in 7 of 9 grounded answers. Their comparison page is the source in 5
+                  of them. Your pricing page is cited once.
                 </p>
               </div>
             </div>

@@ -33,7 +33,11 @@ export function RecommendationsPageView({
           </Button>
         }
       />
-      <RecommendationsPanel workspaceId={workspaceId} businessId={businessId} canManage={canManage} />
+      <RecommendationsPanel
+        workspaceId={workspaceId}
+        businessId={businessId}
+        canManage={canManage}
+      />
     </div>
   );
 }

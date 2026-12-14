@@ -52,7 +52,10 @@ export function FinalCta() {
 
           <p className="mt-6 font-body text-caption text-ink-muted">
             Already measuring?{" "}
-            <Link href="/sign-in" className="font-semibold text-brand underline-offset-4 hover:underline">
+            <Link
+              href="/sign-in"
+              className="font-semibold text-brand underline-offset-4 hover:underline"
+            >
               Sign in
             </Link>
           </p>

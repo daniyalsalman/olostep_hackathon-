@@ -53,8 +53,8 @@ export function SiteFooter() {
               with the sample size attached.
             </p>
             <p className="font-body text-caption text-ink-muted">
-              Provider answers from OpenAI, Anthropic and Gemini, plus Perplexity behind the
-              same interface. Web evidence from Olostep.
+              Provider answers from OpenAI, Anthropic and Gemini, plus Perplexity behind the same
+              interface. Web evidence from Olostep.
             </p>
           </div>
 

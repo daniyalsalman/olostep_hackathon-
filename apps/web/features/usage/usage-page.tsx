@@ -7,13 +7,7 @@ import { ErrorState, Skeleton } from "@/components/feedback/states";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  SectionHeading,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, SectionHeading } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";

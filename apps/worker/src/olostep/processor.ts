@@ -11,12 +11,7 @@ import {
 import type { OlostepClient } from "@avp/olostep";
 import type { Logger } from "pino";
 import { z } from "zod";
-import {
-  errorInfo,
-  PermanentJobError,
-  RetryableJobError,
-  toQueueError,
-} from "../jobs/errors";
+import { errorInfo, PermanentJobError, RetryableJobError, toQueueError } from "../jobs/errors";
 import type { JobInput } from "../jobs/queue-worker";
 
 export interface OlostepOperationDeps {
@@ -113,10 +108,7 @@ async function pollBatch(
   return { status: "running", total: 0, completed: 0, items: [] };
 }
 
-export async function runOlostepOperation(
-  deps: OlostepOperationDeps,
-  input: JobInput,
-) {
+export async function runOlostepOperation(deps: OlostepOperationDeps, input: JobInput) {
   const { db, olostep, log } = deps;
   const [job] = await loadOlostepJob(db, input.workspaceId, input.jobId);
   if (!job) throw new PermanentJobError("JOB_NOT_FOUND", "Olostep job not found");
@@ -145,10 +137,7 @@ export async function runOlostepOperation(
       const output = await pollCrawl(olostep, db, input.jobId, externalJobId);
       if (output.status === "running") {
         await setJobOutput(db, input.jobId, output);
-        throw new RetryableJobError(
-          "OLOSTEP_CRAWL_PENDING",
-          "Olostep crawl is still running",
-        );
+        throw new RetryableJobError("OLOSTEP_CRAWL_PENDING", "Olostep crawl is still running");
       }
       await markJobCompleted(db, input.jobId, output);
       log.info({ jobId: input.jobId, externalJobId, output }, "Olostep crawl completed");
@@ -170,10 +159,7 @@ export async function runOlostepOperation(
       const output = await pollBatch(olostep, db, input.jobId, externalJobId);
       if (output.status === "running") {
         await setJobOutput(db, input.jobId, output);
-        throw new RetryableJobError(
-          "OLOSTEP_BATCH_PENDING",
-          "Olostep batch is still running",
-        );
+        throw new RetryableJobError("OLOSTEP_BATCH_PENDING", "Olostep batch is still running");
       }
       await markJobCompleted(db, input.jobId, output);
       log.info({ jobId: input.jobId, externalJobId, output }, "Olostep batch completed");

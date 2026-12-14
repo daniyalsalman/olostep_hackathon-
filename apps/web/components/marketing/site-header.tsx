@@ -169,7 +169,11 @@ export function SiteHeader() {
               onClick={() => setMobile((value) => !value)}
               className="grid size-10 place-items-center rounded-full text-ink transition-colors hover:bg-white/70"
             >
-              {mobile ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
+              {mobile ? (
+                <X aria-hidden className="size-5" />
+              ) : (
+                <Menu aria-hidden className="size-5" />
+              )}
             </button>
           </div>
         </div>

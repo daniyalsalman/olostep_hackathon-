@@ -1,7 +1,11 @@
 import { Container, Section } from "./section";
 
 const FACTS = [
-  { value: "3", label: "adapters shipped", note: "OpenAI, Anthropic, Gemini. Perplexity uses the same interface." },
+  {
+    value: "3",
+    label: "adapters shipped",
+    note: "OpenAI, Anthropic, Gemini. Perplexity uses the same interface.",
+  },
   { value: "2", label: "testing modes", note: "Model only and web grounded, never merged" },
   { value: "11", label: "metrics", note: "Each with its own denominator and sample size" },
   { value: "7", label: "Olostep capabilities", note: "Maps, crawls, scrapes, searches and more" },

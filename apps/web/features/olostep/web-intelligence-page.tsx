@@ -266,7 +266,9 @@ export function WebIntelligencePage({ workspaceId }: { workspaceId: string }) {
             </span>
             <div>
               <p className="text-ui font-semibold text-ink">Monitor a query</p>
-              <p className="text-caption text-ink-muted">Watch the sources for a search over time.</p>
+              <p className="text-caption text-ink-muted">
+                Watch the sources for a search over time.
+              </p>
             </div>
           </div>
           <form onSubmit={onMonitor} className="flex flex-col gap-2 sm:flex-row">
@@ -317,8 +319,8 @@ export function WebIntelligencePage({ workspaceId }: { workspaceId: string }) {
       </Card>
 
       <p className="text-caption text-ink-muted">
-        Jobs run in the worker. The browser polls the job list; a failed provider call is stored with
-        its error code.
+        Jobs run in the worker. The browser polls the job list; a failed provider call is stored
+        with its error code.
       </p>
     </div>
   );

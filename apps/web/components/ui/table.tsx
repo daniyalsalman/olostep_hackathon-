@@ -20,7 +20,9 @@ export function TableShell({
 }
 
 export function Table({ className, ...props }: ComponentProps<"table">) {
-  return <table className={cn("w-full min-w-[40rem] border-collapse text-ui", className)} {...props} />;
+  return (
+    <table className={cn("w-full min-w-[40rem] border-collapse text-ui", className)} {...props} />
+  );
 }
 
 export function THead({ className, ...props }: ComponentProps<"thead">) {

@@ -70,13 +70,7 @@ function StatusPillFor({ status }: { status: string }) {
   );
 }
 
-export function MonitoringRunPage({
-  workspaceId,
-  runId,
-}: {
-  workspaceId: string;
-  runId: string;
-}) {
+export function MonitoringRunPage({ workspaceId, runId }: { workspaceId: string; runId: string }) {
   const workspace = useWorkspace(workspaceId);
   const detail = useRunDetail(workspaceId, runId, isActiveRun(detailForPolling(runId)));
   const run = detail.data?.run;
@@ -97,9 +91,7 @@ export function MonitoringRunPage({
   }
 
   if (detail.isError) {
-    return (
-      <ErrorState message={detail.error.message} onRetry={() => void detail.refetch()} />
-    );
+    return <ErrorState message={detail.error.message} onRetry={() => void detail.refetch()} />;
   }
 
   if (!run) {
@@ -113,8 +105,12 @@ export function MonitoringRunPage({
 
   const observations = detail.data?.observations ?? [];
   const base = businessId ? `/workspaces/${workspaceId}/businesses/${businessId}` : null;
-  const progress = run.totalTasks > 0 ? ((run.succeededTasks + run.failedTasks) / run.totalTasks) * 100 : 0;
-  const entityCount = observations.reduce((total, observation) => total + observation.entities.length, 0);
+  const progress =
+    run.totalTasks > 0 ? ((run.succeededTasks + run.failedTasks) / run.totalTasks) * 100 : 0;
+  const entityCount = observations.reduce(
+    (total, observation) => total + observation.entities.length,
+    0,
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -283,7 +279,13 @@ function ObservationCard({
     <Card variant="flush" className="overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
         <StatusPill
-          tone={observation.status === "success" ? "positive" : observation.status === "partial" ? "warning" : "critical"}
+          tone={
+            observation.status === "success"
+              ? "positive"
+              : observation.status === "partial"
+                ? "warning"
+                : "critical"
+          }
         >
           {observation.status}
         </StatusPill>

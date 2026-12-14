@@ -181,7 +181,10 @@ export function ObservationsPage({
         </EmptyState>
       ) : (
         <>
-          <section aria-label="Observation summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <section
+            aria-label="Observation summary"
+            className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+          >
             <Stat
               label="Answers loaded"
               value={all.length.toString()}
@@ -192,15 +195,15 @@ export function ObservationsPage({
               value={grounded.toString()}
               hint={`${all.length - grounded} model-only`}
             />
-            <Stat
-              label="Failed"
-              value={failed.toString()}
-              hint="Kept, never discarded"
-            />
+            <Stat label="Failed" value={failed.toString()} hint="Kept, never discarded" />
             <Stat
               label="Average latency"
               value={averageLatency === null ? "-" : `${(averageLatency / 1000).toFixed(1)}s`}
-              hint={succeeded.length ? `Across ${succeeded.length} successful answers` : "No successes yet"}
+              hint={
+                succeeded.length
+                  ? `Across ${succeeded.length} successful answers`
+                  : "No successes yet"
+              }
             />
           </section>
 
@@ -337,7 +340,9 @@ function ObservationRow({
         className="flex w-full flex-col gap-2 px-4 py-3.5 text-left transition-colors hover:bg-canvas/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand"
       >
         <span className="flex flex-wrap items-center gap-2">
-          <StatusPill tone={tone}>{STATUS_LABELS[observation.status] ?? observation.status}</StatusPill>
+          <StatusPill tone={tone}>
+            {STATUS_LABELS[observation.status] ?? observation.status}
+          </StatusPill>
           <Badge tone="outline">{providerLabel(observation.provider)}</Badge>
           <span className="text-caption text-ink-variant">{observation.model}</span>
           <span aria-hidden className="text-ink-muted">
@@ -387,7 +392,9 @@ function ObservationRow({
 
           {citations.length > 0 && (
             <div className="mt-4">
-              <p className="text-caption font-semibold text-ink">Cited sources ({citations.length})</p>
+              <p className="text-caption font-semibold text-ink">
+                Cited sources ({citations.length})
+              </p>
               <ul className="mt-2 flex flex-col gap-1.5">
                 {citations.map((citation, index) => {
                   const href = safeUrl(citation.url);

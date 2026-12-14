@@ -9,13 +9,7 @@ import { Controller, useFieldArray, useForm, type FieldPath } from "react-hook-f
 import type { z } from "zod";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckboxField } from "@/components/ui/checkbox";
 import { FormField } from "@/components/ui/form-field";
 import { Input, Select, Textarea } from "@/components/ui/input";
@@ -466,10 +460,7 @@ export function BusinessWizard({
                         {...register(`aliases.${i}.alias`)}
                       />
                       <div className="w-full sm:w-40 sm:shrink-0">
-                        <Select
-                          aria-label="Alias type"
-                          {...register(`aliases.${i}.aliasType`)}
-                        >
+                        <Select aria-label="Alias type" {...register(`aliases.${i}.aliasType`)}>
                           {ALIAS_TYPES.map((t) => (
                             <option key={t} value={t}>
                               {t.replace("_", " ")}
@@ -491,10 +482,7 @@ export function BusinessWizard({
                   {identifiers.fields.map((f, i) => (
                     <Row key={f.id} onRemove={() => identifiers.remove(i)}>
                       <div className="w-full sm:w-40 sm:shrink-0">
-                        <Select
-                          aria-label="Type"
-                          {...register(`identifiers.${i}.identifierType`)}
-                        >
+                        <Select aria-label="Type" {...register(`identifiers.${i}.identifierType`)}>
                           {IDENTIFIER_TYPES.map((t) => (
                             <option key={t} value={t}>
                               {t.replace("_", " ")}
@@ -576,7 +564,9 @@ function Collection({
 function Row({ children, onRemove }: { children: ReactNode; onRemove: () => void }) {
   return (
     <div className="flex min-w-0 flex-col gap-2 rounded-md border border-line bg-canvas/60 p-2.5 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+        {children}
+      </div>
       <Button
         type="button"
         size="icon-sm"

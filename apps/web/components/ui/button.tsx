@@ -16,7 +16,8 @@ export const buttonVariants = cva(
       variant: {
         primary: "bg-brand text-on-brand shadow-brand hover:bg-brand-hover",
         default: "bg-ink text-canvas hover:bg-ink/90",
-        secondary: "border border-line bg-white text-ink shadow-soft hover:border-line-strong hover:bg-canvas",
+        secondary:
+          "border border-line bg-white text-ink shadow-soft hover:border-line-strong hover:bg-canvas",
         outline:
           "border border-line bg-white text-ink shadow-soft hover:border-line-strong hover:bg-canvas",
         glass: "glass text-ink hover:bg-white/80",

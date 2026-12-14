@@ -8,10 +8,7 @@ export type BusinessJobType =
   "business_research" | "competitor_discovery" | "prompt_generation" | "llm_observation";
 
 export type OlostepJobType =
-  | "olostep_crawl"
-  | "olostep_batch"
-  | "olostep_answer"
-  | "olostep_monitor";
+  "olostep_crawl" | "olostep_batch" | "olostep_answer" | "olostep_monitor";
 
 export async function requestOlostepJob(
   tx: Database,

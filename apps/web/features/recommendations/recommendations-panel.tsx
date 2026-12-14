@@ -271,9 +271,7 @@ export function RecommendationsPanel({
               recommendation={recommendation}
               canManage={canManage}
               busy={update.isPending}
-              onStatus={(status) =>
-                update.mutate({ recommendationId: recommendation.id, status })
-              }
+              onStatus={(status) => update.mutate({ recommendationId: recommendation.id, status })}
             />
           ))}
         </div>

@@ -25,7 +25,9 @@ export default function ContactPage() {
         <Container>
           <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
             <Panel tone="solid" className="p-5 sm:p-7">
-              <h2 className="text-h3 font-bold tracking-[-0.02em] text-ink">Tell us about the brand</h2>
+              <h2 className="text-h3 font-bold tracking-[-0.02em] text-ink">
+                Tell us about the brand
+              </h2>
               <p className="mt-1.5 font-body text-ui text-ink-muted">
                 This form is a design demo. It does not send yet.
               </p>
@@ -48,7 +50,12 @@ export default function ContactPage() {
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="contact-company">Company</Label>
-                    <Input id="contact-company" name="company" autoComplete="organization" size="lg" />
+                    <Input
+                      id="contact-company"
+                      name="company"
+                      autoComplete="organization"
+                      size="lg"
+                    />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="contact-size">Team size</Label>

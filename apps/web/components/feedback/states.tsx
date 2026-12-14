@@ -5,12 +5,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 export function Skeleton({ className }: { className?: string }) {
-  return (
-    <div
-      aria-hidden
-      className={cn("animate-pulse rounded-md bg-raised/80", className)}
-    />
-  );
+  return <div aria-hidden className={cn("animate-pulse rounded-md bg-raised/80", className)} />;
 }
 
 export function Spinner({ className, label = "Loading" }: { className?: string; label?: string }) {

@@ -5,7 +5,8 @@ import { Container, Section } from "@/components/marketing/section";
 
 export const metadata: Metadata = {
   title: "Security",
-  description: "How promptRank isolates workspaces, stores provider answers and keeps keys server-side.",
+  description:
+    "How promptRank isolates workspaces, stores provider answers and keeps keys server-side.",
 };
 
 const SECTIONS = [

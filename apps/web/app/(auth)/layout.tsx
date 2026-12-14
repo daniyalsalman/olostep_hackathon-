@@ -77,11 +77,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         />
 
         <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col justify-between gap-10">
-          <Wordmark
-            href="/"
-            size="md"
-            className="text-on-brand [&_span]:text-on-brand"
-          />
+          <Wordmark href="/" size="md" className="text-on-brand [&_span]:text-on-brand" />
 
           <div className="flex flex-col gap-7">
             <div className="flex flex-col gap-3">
