@@ -4,7 +4,6 @@ const PUBLIC_EXACT = new Set([
   "/sign-in",
   "/sign-up",
   "/forgot-password",
-  "/reset-password",
   "/check-email",
   // Marketing pages. They are public by design so a visitor can read the product
   // before creating an account.

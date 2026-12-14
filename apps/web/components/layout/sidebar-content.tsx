@@ -78,15 +78,51 @@ function BusinessNav({
   const base = `/workspaces/${workspaceId}/businesses/${businessId}`;
   const tabs = [
     { href: base, label: "Overview", icon: <LayoutGrid aria-hidden className={iconClass} /> },
-    { href: `${base}/visibility`, label: "Visibility", icon: <BarChart3 aria-hidden className={iconClass} /> },
-    { href: `${base}/platforms`, label: "AI platforms", icon: <Bot aria-hidden className={iconClass} /> },
-    { href: `${base}/prompts`, label: "Prompts", icon: <MessageSquareText aria-hidden className={iconClass} /> },
-    { href: `${base}/monitoring`, label: "Monitoring", icon: <Activity aria-hidden className={iconClass} /> },
-    { href: `${base}/competitors`, label: "Competitors", icon: <Swords aria-hidden className={iconClass} /> },
-    { href: `${base}/sources`, label: "Sources", icon: <Link2 aria-hidden className={iconClass} /> },
-    { href: `${base}/recommendations`, label: "Recommendations", icon: <Sparkles aria-hidden className={iconClass} /> },
-    { href: `${base}/reports`, label: "Reports", icon: <FileText aria-hidden className={iconClass} /> },
-    { href: `${base}/observations`, label: "Observations", icon: <MessagesSquare aria-hidden className={iconClass} /> },
+    {
+      href: `${base}/visibility`,
+      label: "Visibility",
+      icon: <BarChart3 aria-hidden className={iconClass} />,
+    },
+    {
+      href: `${base}/platforms`,
+      label: "AI platforms",
+      icon: <Bot aria-hidden className={iconClass} />,
+    },
+    {
+      href: `${base}/prompts`,
+      label: "Prompts",
+      icon: <MessageSquareText aria-hidden className={iconClass} />,
+    },
+    {
+      href: `${base}/monitoring`,
+      label: "Monitoring",
+      icon: <Activity aria-hidden className={iconClass} />,
+    },
+    {
+      href: `${base}/competitors`,
+      label: "Competitors",
+      icon: <Swords aria-hidden className={iconClass} />,
+    },
+    {
+      href: `${base}/sources`,
+      label: "Sources",
+      icon: <Link2 aria-hidden className={iconClass} />,
+    },
+    {
+      href: `${base}/recommendations`,
+      label: "Recommendations",
+      icon: <Sparkles aria-hidden className={iconClass} />,
+    },
+    {
+      href: `${base}/reports`,
+      label: "Reports",
+      icon: <FileText aria-hidden className={iconClass} />,
+    },
+    {
+      href: `${base}/observations`,
+      label: "Observations",
+      icon: <MessagesSquare aria-hidden className={iconClass} />,
+    },
   ];
 
   return (
@@ -205,7 +241,7 @@ export function SidebarContent({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-line pt-2">
+      <div className="flex items-center justify-between gap-2 border-t border-line bg-canvas pt-2">
         <AccountMenu name={me?.displayName} email={me?.email} workspaceId={workspaceId} />
         <ThemeToggle />
       </div>
