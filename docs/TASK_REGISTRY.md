@@ -133,7 +133,7 @@ and full workspace checks pass. Supabase and Redis end-to-end verification is al
 
 | ID     | Task                                                                                                   | Status    | Evidence / notes                                                |
 | ------ | ------------------------------------------------------------------------------------------------------ | --------- | --------------------------------------------------------------- |
-| P10-01 | Visibility dashboard: tiles with definitions + sample, trend, providers, competitors, prompts, sources | IN_REVIEW | Built and type-checked; not yet viewed with live data (no keys) |
+| P10-01 | Visibility dashboard: tiles with definitions + sample, trend, providers, competitors, prompts, sources | IN_REVIEW | Built and type-checked; rendered from live OpenRouter observations in Chromium (2026-12-14) with tiles, trend, provider/competitor tables, per-prompt table and sources; awaiting design review |
 
 ## Phase 11 — AI Visibility Strategist (initial deterministic core)
 
@@ -144,7 +144,7 @@ and full workspace checks pass. Supabase and Redis end-to-end verification is al
 | P11-03 | Discovery-gap and grounded-citation-gap analyzers                                        | COMPLETED (PGlite) | Shared metrics; successful classified observations in ≥2 completed runs; findings segmented by prompt/provider/mode; evidence-linked                                                                                                                                          |
 | P11-04 | Recommendations API and user review panel                                                | IN_REVIEW          | Read, generate, approve, dismiss, start and complete; full workspace checks pass                                                                                                                                                                                              |
 | P11-05 | Integrate monitoring, classifications and visibility metrics; evaluate candidate quality | IN_REVIEW          | Loader and analyzer integrated; thresholds covered by unit tests; no labeled precision evaluation yet                                                                                                                                                                         |
-| P11-06 | Live Supabase/Redis/provider end-to-end verification                                     | IN_PROGRESS        | 2026-12-13: migrations 0030–0031 applied to Supabase; Redis reads/writes; worker `/health/ready` ok; live OpenRouter answer; report generated from live DB; browser sign-in and schedule CRUD. Still unverified: full monitoring run through Olostep and real Resend delivery |
+| P11-06 | Live Supabase/Redis/provider end-to-end verification                                     | IN_PROGRESS        | 2026-12-14: full authenticated UI walkthrough against live Supabase — sign-in, businesses, prompts, visibility, monitoring "Run now" (real OpenRouter run, 3/3 answers), reports generate → view → CSV/PDF export, settings, notification preferences, usage, business edit/new; no console or 5xx errors. Still unverified: monitoring through the Olostep crawl path and real Resend delivery (stub sender only) |
 
 The initial strategist slice is not Phase 11 complete. Its findings are deterministic signals from
 observed answers, not population-wide rankings or proof of causation. Review `PHASE_11_STRATEGIST_PLAN.md`
@@ -157,9 +157,9 @@ and ADR 0003 for the agreed scope and extension criteria.
 | P12-01 | `reports` table, RLS, `app.request_report` (analyst+, bounded period)                 | COMPLETED (PGlite)  | Migrations 0024–0025; write-once snapshot, tenant isolation and role tests                                                                                                                                                           |
 | P12-02 | Pure snapshot builder (7 report types, segments never merged) + CSV export            | COMPLETED           | `@avp/shared` reports.ts; 4 unit tests incl. CSV escaping / formula injection                                                                                                                                                        |
 | P12-03 | `reporting` worker                                                                    | COMPLETED (PGlite)  | Idempotent on redelivery; failures mark report failed on final attempt                                                                                                                                                               |
-| P12-04 | Reports API, list/generate page, report view, CSV/JSON export, print view, server PDF | IN_REVIEW           | Service tests pass, including reopening the generated PDF (`pdf-lib`); reports page viewed in a browser against live Supabase, but CSV/PDF export not exercised live                                                                 |
+| P12-04 | Reports API, list/generate page, report view, CSV/JSON export, print view, server PDF | COMPLETED (live browser) | Service tests pass, including reopening the generated PDF (`pdf-lib`); exercised in Chromium against live Supabase (2026-12-14): generate from the UI, report view with metrics, CSV export (46 lines, header `mode,cohort`), PDF export (3,578 bytes, `application/pdf`), print view |
 | P12-05 | Scheduled reports, server-side PDF export and email delivery                          | COMPLETED (live DB) | Migrations 0030–0031 applied live; scheduler tick created a report and advanced the schedule; `report_ready` notification fanned out with report links and "Open report" CTA. Resend delivery not sent (rendered with a stub sender) |
-| P12-17 | Scheduled-report API and reports-page controls (add, pause/resume, remove)            | COMPLETED (browser) | Add, pause, resume and remove exercised in Chromium against live Supabase; API returned the expected DTOs after each step                                                                                                            |
+| P12-17 | Scheduled-report API and reports-page controls (add, pause/resume, remove)            | COMPLETED (browser) | Add, pause, resume and remove exercised in Chromium against live Supabase; API returned the expected DTOs after each step. 2026-12-14: full UI walkthrough re-ran reports page and exports cleanly                                     |
 
 ## Phase 12b — Notifications and alerting (Module 17)
 
@@ -168,7 +168,7 @@ and ADR 0003 for the agreed scope and extension criteria.
 | P12-06 | Notifications, preferences, alert thresholds; recipient-only RLS              | COMPLETED (PGlite) | Migrations 0026–0027; dedup per (user, key); preference privacy and admin-only threshold tests |
 | P12-07 | Run-comparison alert detector (declines, competitor gains, dropped queries)   | COMPLETED          | `@avp/shared` alerts.ts; min-sample + change thresholds; segments never merged; 4 unit tests   |
 | P12-08 | Worker: evaluate after every run, fan-out, email delivery on scheduler tick   | COMPLETED (PGlite) | Never fails a run; Resend when configured, otherwise `skipped`                                 |
-| P12-09 | API, header bell, preferences page, alert-threshold card                      | IN_REVIEW          | Service tests pass; not yet viewed live                                                        |
+| P12-09 | API, header bell, preferences page, alert-threshold card                      | IN_REVIEW          | Service tests pass; header bell (3 unread), notification-preferences page and monitoring alert-threshold card viewed live in Chromium on 2026-12-14 (preference saving not exercised live) |
 | P12-10 | New-competitor, source-change, factual-error and usage alerts; Slack/webhooks | BACKLOG            | Types reserved in `NOTIFICATION_TYPES`; producers not wired yet                                |
 
 ## Phase 12c — Usage and cost management (Module 18)
@@ -179,7 +179,7 @@ and ADR 0003 for the agreed scope and extension criteria.
 | P12-12 | Pricing configuration separate from logic; run preflight estimate   | COMPLETED          | `@avp/shared` pricing.ts; unit tests                                                         |
 | P12-13 | Record LLM usage on observation save; Olostep usage via job context | COMPLETED (PGlite) | `AsyncLocalStorage` job context in the queue adapter; no IDs threaded through provider calls |
 | P12-14 | Budget / per-run request limit enforcement and usage alerts         | COMPLETED (PGlite) | Checked before a run's first request; alert once per month per level                         |
-| P12-15 | Usage API, forecast, limits, usage page                             | IN_REVIEW          | Service tests pass; not yet viewed live                                                      |
+| P12-15 | Usage API, forecast, limits, usage page                             | IN_REVIEW          | Service tests pass; usage page rendered live in Chromium on 2026-12-14 (6 requests, $0.0013 estimated, weekly forecast, budget controls); saving limits not exercised live |
 | P12-16 | Business-level budgets, provider-level limits, concurrency caps     | BACKLOG            | Workspace-level budget and per-run request limit only                                        |
 
 ## Phase 13 — UI revamp (AthenaHQ visual system)
